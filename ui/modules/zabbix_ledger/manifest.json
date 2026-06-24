@@ -1,0 +1,47 @@
+{
+    "_comment": "Zabbix Device Ledger (设备台账) — fully customizable asset management module",
+    "manifest_version": 2.0,
+    "id": "zabbix-ledger",
+    "name": "Zabbix Device Ledger",
+    "version": "1.0.0",
+    "namespace": "ZabbixLedger",
+    "author": "Major",
+    "url": "https://github.com/X-Mars/zabbix_modules",
+    "description": "Device asset ledger with customizable table headers. All columns are user-defined. Supports batch import/export via CSV.",
+    "actions": {
+        "ledger.view": {
+            "class": "LedgerView",
+            "view": "ledger.view"
+        },
+        "ledger.save": {
+            "class": "LedgerSave"
+        },
+        "ledger.delete": {
+            "class": "LedgerDelete"
+        },
+        "ledger.batchdelete": {
+            "class": "LedgerBatchDelete"
+        },
+        "ledger.field.save": {
+            "class": "LedgerFieldSave"
+        },
+        "ledger.field.delete": {
+            "class": "LedgerFieldDelete"
+        },
+        "ledger.field.batch": {
+            "class": "LedgerFieldBatch"
+        },
+        "ledger.field.batchdelete": {
+            "class": "LedgerFieldBatchDelete"
+        },
+        "ledger.import": {
+            "class": "LedgerImport"
+        },
+        "ledger.export": {
+            "class": "LedgerExport"
+        },
+        "ledger.template": {
+            "class": "LedgerTemplate"
+        }
+    }
+}

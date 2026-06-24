@@ -1,0 +1,60 @@
+<?php
+/**
+ * 设备台账 — 保存设备控制器（新增/编辑，AJAX 接口）
+ * 接收 POST 中的 field_N 参数作为自定义字段值
+ */
+
+namespace Modules\ZabbixLedger\Actions;
+
+use CController;
+
+require_once dirname(__DIR__) . '/lib/LedgerDb.php';
+require_once dirname(__DIR__) . '/lib/LanguageManager.php';
+
+use Modules\ZabbixLedger\Lib\LedgerDb;
+use Modules\ZabbixLedger\Lib\LanguageManager;
+
+class LedgerSave extends CController {
+
+    public function init(): void {
+        if (method_exists($this, 'disableCsrfValidation')) $this->disableCsrfValidation();
+        elseif (method_exists($this, 'disableSIDvalidation')) $this->disableSIDvalidation();
+    }
+
+    /** 校验：device_id 可选（新增时不传） */
+    protected function checkInput(): bool {
+        return $this->validateInput(['device_id' => 'int32']);
+    }
+
+    protected function checkPermissions(): bool {
+        return $this->getUserType() >= USER_TYPE_ZABBIX_USER;
+    }
+
+    protected function doAction(): void {
+        // 从 POST 中提取所有 field_N 参数作为自定义字段值
+        $fieldValues = [];
+        foreach ($_POST as $key => $value) {
+            if (strpos($key, 'field_') === 0) {           // 匹配 field_123 格式
+                $fid = (int)substr($key, 6);              // 提取字段 ID
+                if ($fid > 0) $fieldValues[$fid] = (string)$value;
+            }
+        }
+
+        // 构建设备数据
+        $device = [
+            'device_id'    => $this->getInput('device_id', null),  // 有则更新，无则新增
+            'hostid'       => $_POST['hostid'] ?? null,             // 关联主机 ID（可选）
+            'field_values' => $fieldValues,                        // 自定义字段值
+        ];
+
+        try {
+            $saved = LedgerDb::saveDevice($device);
+            header('Content-Type: application/json');
+            echo json_encode(['success' => true, 'device_id' => $saved['device_id']], JSON_UNESCAPED_UNICODE);
+        } catch (\Throwable $e) {
+            header('Content-Type: application/json');
+            echo json_encode(['success' => false, 'error' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+        }
+        exit;
+    }
+}

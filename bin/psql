@@ -1,0 +1,5 @@
+#!/bin/bash
+# Zabbix development helper — connect to container PostgreSQL
+# Usage: ./bin/psql [psql_options...]
+
+PGPASSWORD=zabbix_pwd exec psql -h 127.0.0.1 -p 5433 -U zabbix -d zabbix "$@"
