@@ -20,7 +20,7 @@ class LedgerFieldSave extends CController {
     }
 
     protected function checkInput(): bool {
-        $ret = $this->validateInput(['field_id' => 'required|int32', 'name' => 'required|string', 'field_type' => 'string', 'options' => 'string', 'required' => 'in 0,1']);
+        $ret = $this->validateInput(['field_id' => 'required|int32', 'name' => 'required|string', 'field_type' => 'string', 'options' => 'string', 'required' => 'in 0,1', 'is_pk' => 'in 0,1']);
         if (!$ret) { echo json_encode(['success' => false, 'error' => LanguageManager::t('invalid_input')], JSON_UNESCAPED_UNICODE); exit; }
         return $ret;
     }
@@ -35,6 +35,7 @@ class LedgerFieldSave extends CController {
             'field_type' => $this->getInput('field_type', 'text'),       // 字段类型
             'options'    => $this->getInput('options', null),             // select 选项 JSON
             'required'   => (int)$this->getInput('required', 0),         // 是否必填
+            'is_pk'      => (int)($this->getInput('is_pk', 0)),          // 是否主键（导入去重用）
         ];
 
         try {

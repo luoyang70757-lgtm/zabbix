@@ -1,0 +1,51 @@
+{
+    "_comment": "Zabbix IP Address Management (IPAM) — IP address planning and domain management module",
+    "manifest_version": 2.0,
+    "id": "zabbix-ipam",
+    "name": "Zabbix IP Address Management",
+    "version": "1.0.0",
+    "namespace": "ZabbixIpam",
+    "author": "Major",
+    "url": "https://github.com/X-Mars/zabbix_modules",
+    "description": "IP Address Management module with two sub-modules: IP Overall Planning and IP Domain Name Management. Fully customizable table headers with batch import/export via CSV.",
+    "actions": {
+        "ipam.planning": {
+            "class": "IpamView",
+            "view": "ipam.view"
+        },
+        "ipam.domain": {
+            "class": "IpamView",
+            "view": "ipam.view"
+        },
+        "ipam.save": {
+            "class": "IpamSave"
+        },
+        "ipam.delete": {
+            "class": "IpamDelete"
+        },
+        "ipam.batchdelete": {
+            "class": "IpamBatchDelete"
+        },
+        "ipam.field.save": {
+            "class": "IpamFieldSave"
+        },
+        "ipam.field.delete": {
+            "class": "IpamFieldDelete"
+        },
+        "ipam.field.batch": {
+            "class": "IpamFieldBatch"
+        },
+        "ipam.field.batchdelete": {
+            "class": "IpamFieldBatchDelete"
+        },
+        "ipam.import": {
+            "class": "IpamImport"
+        },
+        "ipam.export": {
+            "class": "IpamExport"
+        },
+        "ipam.template": {
+            "class": "IpamTemplate"
+        }
+    }
+}

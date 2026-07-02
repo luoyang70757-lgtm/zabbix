@@ -38,6 +38,7 @@
  * 扫描 ./audio 目录，返回所有可用的 MP3 音频文件。
  * 返回格式：[文件名(不含扩展名) => 完整文件名]
  */
+function getSounds() {
 	$file_list = [];
 	$dir = scandir('./audio');
 

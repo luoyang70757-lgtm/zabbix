@@ -34,18 +34,23 @@ $css = '
 :root { --ledger-bg: #f5f6fa; --ledger-card: #fff; --ledger-border: #e2e6ed; --ledger-text: #1a1a2e; --ledger-muted: #6b7280; --ledger-primary: #2563eb; --ledger-primary-hover: #1d4ed8; --ledger-danger: #dc2626; --ledger-success: #16a34a; --ledger-radius: 8px; --ledger-shadow: 0 1px 3px rgba(0,0,0,0.06); }
 body { background: var(--ledger-bg); }
 .ledger-container { max-width: 1400px; margin: 0 auto; padding: 20px; }
-.ledger-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+.ledger-header { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 16px; gap: 8px; }
 .ledger-title { font-size: 22px; font-weight: 700; color: var(--ledger-text); margin: 0; }
-.ledger-stats { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
-.ledger-stat-card { background: var(--ledger-card); border: 1px solid var(--ledger-border); border-radius: var(--ledger-radius); padding: 16px 20px; box-shadow: var(--ledger-shadow); min-width: 140px; }
-.ledger-stat-value { font-size: 28px; font-weight: 700; color: var(--ledger-primary); }
-.ledger-stat-label { font-size: 13px; color: var(--ledger-muted); margin-top: 2px; }
+#page-title-general { background: var(--ledger-primary); color: #fff; padding: 8px 16px; border-radius: 6px; font-size: 16px; display: inline-block; }
+.ledger-top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+.ledger-stats { display: flex; gap: 12px; flex-wrap: wrap; }
+.ledger-stat-card { background: var(--ledger-card); border: 1px solid var(--ledger-border); border-radius: var(--ledger-radius); padding: 8px 16px; box-shadow: var(--ledger-shadow); display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.ledger-stat-value { font-size: 20px; font-weight: 700; color: var(--ledger-primary); }
+.ledger-stat-label { font-size: 13px; color: var(--ledger-muted); }
 .ledger-search-bar { display: flex; gap: 8px; margin-bottom: 16px; align-items: center; }
 .ledger-search-bar input { flex: 1; max-width: 400px; padding: 8px 12px; border: 1px solid var(--ledger-border); border-radius: 6px; font-size: 14px; outline: none; }
 .ledger-search-bar input:focus { border-color: var(--ledger-primary); box-shadow: 0 0 0 2px rgba(37,99,235,0.15); }
-.ledger-btn { padding: 8px 16px; border: none; border-radius: 6px; font-size: 14px; cursor: pointer; font-weight: 500; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px; }
+.ledger-btn { padding: 8px 16px; border: none; border-radius: 6px; font-size: 14px; cursor: pointer; font-weight: 500; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; line-height: 1.2; font-family: inherit; height: 36px; }
+a.ledger-btn { display: inline-flex; align-items: center; box-sizing: border-box; text-decoration: none; line-height: 1.2; font-family: inherit; height: 36px; }
+.ledger-search-bar input { height: 36px; box-sizing: border-box; }
 .ledger-btn-primary { background: var(--ledger-primary); color: #fff; }
 .ledger-btn-primary:hover { background: var(--ledger-primary-hover); }
+a.ledger-btn-primary, a.ledger-btn-primary:hover { color: #fff; text-decoration: none; }
 .ledger-btn-success { background: var(--ledger-success); color: #fff; }
 .ledger-btn-danger { background: var(--ledger-danger); color: #fff; }
 .ledger-btn-outline { background: #fff !important; color: var(--ledger-text) !important; border: 1px solid var(--ledger-border); }
@@ -127,30 +132,29 @@ $styleTag = new CTag('style', true, $css);
 // ── Container ──
 $container = (new CDiv())->addClass('ledger-container');
 
-// Header
-$header = (new CDiv())->addClass('ledger-header');
-$header->addItem(new CTag('h1', true, $pageTitle));
-$header->addItem(
+// Top bar: stats (left) + action buttons (right)
+$topBar = (new CDiv())->addClass('ledger-top-bar');
+
+$stats = (new CDiv())->addClass('ledger-stats');
+$stats->addItem((new CDiv())->addItem((new CSpan($totalCount))->addClass('ledger-stat-value'))->addItem((new CSpan(LanguageManager::t('devices')))->addClass('ledger-stat-label'))->addClass('ledger-stat-card'));
+$stats->addItem((new CDiv())->addItem((new CSpan(count($fields)))->addClass('ledger-stat-value'))->addItem((new CSpan(LanguageManager::t('fields')))->addClass('ledger-stat-label'))->addClass('ledger-stat-card'));
+$topBar->addItem($stats);
+
+$topBar->addItem(
     (new CDiv())
         ->addItem((new CTag('button', true, LanguageManager::t('Manage Fields')))->setAttribute('onclick', 'FieldManager.openModal()')->addClass('ledger-btn ledger-btn-primary'))
         ->addItem((new CTag('button', true, '+ ' . LanguageManager::t('Add Device')))->setAttribute('onclick', 'DeviceManager.openAdd()')->addClass('ledger-btn ledger-btn-primary')->setAttribute('style', 'margin-left:8px'))
         ->addItem((new CTag('button', true, LanguageManager::t('Import')))->setAttribute('onclick', 'ImportManager.openModal()')->addClass('ledger-btn ledger-btn-primary')->setAttribute('style', 'margin-left:8px'))
 );
-$container->addItem($header);
-
-// Stats
-$stats = (new CDiv())->addClass('ledger-stats');
-$stats->addItem((new CDiv())->addItem((new CSpan($totalCount))->addClass('ledger-stat-value'))->addItem((new CDiv(LanguageManager::t('devices')))->addClass('ledger-stat-label'))->addClass('ledger-stat-card'));
-$stats->addItem((new CDiv())->addItem((new CSpan(count($fields)))->addClass('ledger-stat-value'))->addItem((new CDiv(LanguageManager::t('fields')))->addClass('ledger-stat-label'))->addClass('ledger-stat-card'));
-$container->addItem($stats);
+$container->addItem($topBar);
 
 // Search
 $searchForm = (new CForm())->setMethod('get')->setAction('zabbix.php');
 $searchForm->addItem((new CInput('hidden', 'action', $ledgerAction)));
 $searchForm->addItem((new CDiv())->addClass('ledger-search-bar')
     ->addItem((new CTextBox('search', $search))->setAttribute('placeholder', LanguageManager::t('search_placeholder')))
-    ->addItem((new CButton('submit', LanguageManager::t('Search')))->addClass('ledger-btn ledger-btn-primary'))
-    ->addItem($search !== '' ? (new CLink('Clear', "zabbix.php?action={$ledgerAction}"))->addClass('ledger-btn ledger-btn-outline') : null)
+    ->addItem((new CButton('search_btn', LanguageManager::t('Search')))->addClass('ledger-btn ledger-btn-primary')->setAttribute('onclick', 'this.form.submit()'))
+    ->addItem($search !== '' ? (new CLink(LanguageManager::t('Clear'), "zabbix.php?action={$ledgerAction}"))->addClass('ledger-btn ledger-btn-primary') : null)
 );
 $container->addItem($searchForm);
 
@@ -344,8 +348,10 @@ $importNoData     = addslashes(LanguageManager::t('import_no_data'));
 $previewLabel     = addslashes(LanguageManager::t('Preview'));
 $skipLabel        = addslashes('-- ' . LanguageManager::t('Skip'));
 $importSuccess    = addslashes(LanguageManager::t('import_success'));
+$importSkipped    = addslashes(LanguageManager::t('import_skipped'));
 $importFailed     = addslashes(LanguageManager::t('import_failed'));
 $confirmImport    = addslashes(LanguageManager::t('Confirm Import'));
+$pkLabel          = addslashes(LanguageManager::t('pk_label'));
 $fieldNameRequired  = addslashes(LanguageManager::t('field_name_required'));
 $confirmBatchDelete  = addslashes(LanguageManager::t('confirm_batch_delete'));
 $confirmBatchDeleteDevices = addslashes(LanguageManager::t('confirm_batch_delete_devices'));
@@ -508,6 +514,7 @@ $js = <<<JS
                 var info = document.createElement('div'); info.className = 'field-info';
                 info.innerHTML = '<span class="field-name">'+FieldManager.esc(field.name)+'</span> <span class="field-meta">('+(i18n[field.field_type]||field.field_type);
                 if(field.required==1) info.innerHTML+=', required';
+                if(field.is_pk==1) info.innerHTML+=', 🔑 PK';
                 if(field.field_type==='select'&&field.options){try{var o=JSON.parse(field.options);if(Array.isArray(o))info.innerHTML+=': '+o.join(', ')}catch(e){}}
                 info.innerHTML+=')</span>'; row.appendChild(info);
                 var btns = document.createElement('div');
@@ -534,6 +541,17 @@ $js = <<<JS
                 if (t === field.field_type) o.selected = true; sel.appendChild(o);
             });
             row.appendChild(sel);
+            // ── PK toggle ──
+            var pkLabel = document.createElement('label');
+            pkLabel.style.cssText = 'display:flex;align-items:center;gap:4px;font-size:12px;white-space:nowrap;color:var(--ledger-muted)';
+            var pkCb = document.createElement('input');
+            pkCb.type = 'checkbox';
+            pkCb.checked = (field.is_pk == 1);
+            pkCb.style.margin = '0';
+            pkLabel.appendChild(pkCb);
+            pkLabel.appendChild(document.createTextNode('PK'));
+            pkLabel.title = '{$pkLabel}';
+            row.appendChild(pkLabel);
             var saveBtn = document.createElement('button');
             saveBtn.className = 'ledger-btn ledger-btn-primary ledger-btn-sm';
             saveBtn.textContent = '{$saveLabel}';
@@ -544,11 +562,12 @@ $js = <<<JS
                 fd.append('name', inp.value.trim());
                 fd.append('field_type', sel.value);
                 fd.append('required', field.required || 0);
+                fd.append('is_pk', pkCb.checked ? '1' : '0');
                 if (field.options) fd.append('options', field.options);
                 fetch('zabbix.php', {method:'POST', body:fd})
                     .then(function(r){return r.json()})
                     .then(function(d){
-                        if(d.success){ field.name = d.field.name; field.field_type = d.field.field_type; FieldManager.renderList(); }
+                        if(d.success){ field.name = d.field.name; field.field_type = d.field.field_type; field.is_pk = d.field.is_pk; FieldManager.renderList(); }
                         else alert(d.error || '{$saveFailedLabel}');
                     });
             };
@@ -621,7 +640,13 @@ $js = <<<JS
                     if(lines.length<2){document.getElementById('import-preview').innerHTML='<p style="color:var(--ledger-danger)">{$importNoData}</p>';return}
                     var allRows=[]; for(var i=0;i<lines.length;i++){var cols=ImportManager.parseCSVLine(lines[i]); if(cols.length>0)allRows.push(cols)}
                     if(allRows.length<2){document.getElementById('import-preview').innerHTML='<p style="color:var(--ledger-danger)">{$importNoData}</p>';return}
-                    ImportManager._headers=allRows[0]; ImportManager._rows=allRows.slice(1).map(function(row){var o={};ImportManager._headers.forEach(function(h,i){o[row[i]||'']=row[i]||''});return o});
+                    // 去除 BOM 字符（﻿）和首尾空格
+                    ImportManager._headers = allRows[0].map(function(h){return (h||'').replace(/^﻿/,'').trim()});
+                    ImportManager._rows = allRows.slice(1).map(function(row){
+                        var o={};
+                        ImportManager._headers.forEach(function(h,i){ o[h] = (row[i]||'').trim(); });
+                        return o;
+                    });
                     ImportManager.renderPreview(); document.getElementById('import-confirm-btn').disabled=false;
                 }; reader.readAsText(file);
             }
@@ -679,7 +704,7 @@ $js = <<<JS
             // Manual mapping overrides
             document.querySelectorAll('#import-preview select[data-col]').forEach(function(s){if(s.value)fd.append('map_'+s.getAttribute('data-col'),s.value)});
             fetch('zabbix.php',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(d){
-                if(d.success){var msg='{$importSuccess}'.replace('{imported}',d.imported).replace('{total}',d.total);if(d.errors&&d.errors.length)msg+='\\n'+d.errors.join('\\n');alert(msg);location.reload()}
+                if(d.success){var msg='{$importSuccess}'.replace('{imported}',d.imported).replace('{total}',d.total);if(d.skipped>0)msg+='\\n'+'{$importSkipped}'.replace('{skipped}',d.skipped);if(d.errors&&d.errors.length)msg+='\\n'+d.errors.join('\\n');alert(msg);location.reload()}
                 else{alert(d.error||'{$importFailed}');btn.disabled=false;btn.textContent='{$confirmImport}'}
             }).catch(function(){alert('{$importFailed}');btn.disabled=false;btn.textContent='{$confirmImport}'});
         },

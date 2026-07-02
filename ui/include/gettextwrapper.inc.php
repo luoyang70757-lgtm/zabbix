@@ -44,7 +44,6 @@
  * 当 gettext 扩展不可用时，提供回退的存根函数，
  * 确保用户至少能看到英文界面。
  */
- */
 if (!function_exists('_')) {
 	/**
 	 * Stub gettext function in case gettext is not available.

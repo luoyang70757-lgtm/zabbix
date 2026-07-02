@@ -73,7 +73,7 @@
  *
  * 支持 MySQL、PostgreSQL、Oracle 三种数据库后端，
  * 支持 TLS/SSL 加密连接，自动检测数据库类型并实例化对应的后端类。
- */
+ *
  *
  * @param string $error returns a message in case of an error
  * @param bool   $debug turns On or Off trace calls when making connections. Suggested debug mode Off during Zabbix setup

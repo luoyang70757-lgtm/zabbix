@@ -1,0 +1,83 @@
+<?php
+/**
+ * IP地址管理 — 主页面控制器
+ * 支持两种模式：planning（IP总体规划）和 domain（IP域名管理）
+ * 渲染数据表格，支持动态表头、搜索、分页
+ */
+
+namespace Modules\ZabbixIpam\Actions;
+
+use CController;
+use CControllerResponseData;
+
+require_once dirname(__DIR__) . '/lib/IpamDb.php';
+require_once dirname(__DIR__) . '/lib/LanguageManager.php';
+
+use Modules\ZabbixIpam\Lib\IpamDb;
+use Modules\ZabbixIpam\Lib\LanguageManager;
+
+class IpamView extends CController {
+
+    private const PAGE_SIZE_DEFAULT = 10;
+    private const PAGE_SIZE_MAX = 500;
+
+    public function init(): void {
+        if (method_exists($this, 'disableCsrfValidation')) $this->disableCsrfValidation();
+        elseif (method_exists($this, 'disableSIDvalidation')) $this->disableSIDvalidation();
+    }
+
+    protected function checkInput(): bool {
+        return $this->validateInput(['search' => 'string', 'page' => 'int32', 'page_size' => 'int32']);
+    }
+
+    protected function checkPermissions(): bool {
+        return $this->getUserType() >= USER_TYPE_ZABBIX_USER;
+    }
+
+    protected function doAction(): void {
+        IpamDb::install();
+
+        // 从路由名检测页面类型：ipam.planning → planning（IP总体规划）, ipam.domain → domain
+        $action  = $this->getAction();
+        $type    = (strpos($action, 'domain') !== false) ? 'domain' : 'planning';
+        $search  = trim((string)$this->getInput('search', ''));
+        $page     = max(1, (int)$this->getInput('page', 1));
+        $pageSize = (int)$this->getInput('page_size', self::PAGE_SIZE_DEFAULT);
+        $pageSize = max(10, min(self::PAGE_SIZE_MAX, $pageSize));
+
+        // 获取自定义字段
+        $fields = IpamDb::getFields($type);
+
+        // 计算分页
+        $totalCount = IpamDb::getItemCount($type, $search);
+        $totalPages = max(1, (int)ceil($totalCount / $pageSize));
+        $page       = min($page, $totalPages);
+        $offset     = ($page - 1) * $pageSize;
+
+        // 查询记录列表
+        $items = IpamDb::getItems([
+            'mode'   => $type,
+            'search' => $search,
+            'limit'  => $pageSize,
+            'offset' => $offset,
+        ]);
+
+        // 构建响应数据
+        $response = new CControllerResponseData([
+            'fields'      => $fields,
+            'items'       => $items,
+            'search'      => $search,
+            'page'        => $page,
+            'page_size'   => $pageSize,
+            'total_count' => $totalCount,
+            'total_pages' => $totalPages,
+            'type'        => $type,  // 'planning' 或 'domain'
+        ]);
+
+        $pageTitle = ($type === 'domain')
+            ? LanguageManager::t('ip_domain_management')
+            : LanguageManager::t('ip_address_planning');
+        $response->setTitle($pageTitle);
+        $this->setResponse($response);
+    }
+}

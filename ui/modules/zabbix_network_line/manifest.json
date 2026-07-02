@@ -1,0 +1,47 @@
+{
+    "_comment": "Zabbix Network Dedicated Line (网络专线) management module",
+    "manifest_version": 2.0,
+    "id": "zabbix-network-line",
+    "name": "Zabbix Network Dedicated Line",
+    "version": "1.0.0",
+    "namespace": "ZabbixNetworkLine",
+    "author": "Major",
+    "url": "https://github.com/X-Mars/zabbix_modules",
+    "description": "Network dedicated line management module with fully customizable table headers. Supports batch import/export via CSV/XLSX. Compatible with MySQL and PostgreSQL.",
+    "actions": {
+        "netlin.view": {
+            "class": "NetlinView",
+            "view": "netlin.view"
+        },
+        "netlin.save": {
+            "class": "NetlinSave"
+        },
+        "netlin.delete": {
+            "class": "NetlinDelete"
+        },
+        "netlin.batchdelete": {
+            "class": "NetlinBatchDelete"
+        },
+        "netlin.field.save": {
+            "class": "NetlinFieldSave"
+        },
+        "netlin.field.delete": {
+            "class": "NetlinFieldDelete"
+        },
+        "netlin.field.batch": {
+            "class": "NetlinFieldBatch"
+        },
+        "netlin.field.batchdelete": {
+            "class": "NetlinFieldBatchDelete"
+        },
+        "netlin.import": {
+            "class": "NetlinImport"
+        },
+        "netlin.export": {
+            "class": "NetlinExport"
+        },
+        "netlin.template": {
+            "class": "NetlinTemplate"
+        }
+    }
+}

@@ -46,14 +46,6 @@
  *
  * @return int  颜色索引
  */
- *
- * @param   resource  $image      image reference
- * @param   array     $bgColor    background color, array of RGB
- * @param   array     $fgColor    foreground color, array of RGB
- * @param   float     $alpha      transparency index in range of 0-1, 1 returns unchanged fgColor color
- *
- * @return int  A color index.
- */
 function zbx_colormix($image, $bgColor, $fgColor, $alpha) {
 	$r = $bgColor[0] + ($fgColor[0] - $bgColor[0]) * $alpha;
 	$g = $bgColor[1] + ($fgColor[1] - $bgColor[1]) * $alpha;

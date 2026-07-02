@@ -1,0 +1,59 @@
+<?php
+/**
+ * IP地址管理 — 保存记录控制器（新增/编辑，AJAX 接口）
+ * 接收 POST 中的 field_N 参数作为自定义字段值
+ */
+
+namespace Modules\ZabbixIpam\Actions;
+
+use CController;
+
+require_once dirname(__DIR__) . '/lib/IpamDb.php';
+require_once dirname(__DIR__) . '/lib/LanguageManager.php';
+
+use Modules\ZabbixIpam\Lib\IpamDb;
+use Modules\ZabbixIpam\Lib\LanguageManager;
+
+class IpamSave extends CController {
+
+    public function init(): void {
+        if (method_exists($this, 'disableCsrfValidation')) $this->disableCsrfValidation();
+        elseif (method_exists($this, 'disableSIDvalidation')) $this->disableSIDvalidation();
+    }
+
+    protected function checkInput(): bool {
+        return $this->validateInput(['item_id' => 'int32']);
+    }
+
+    protected function checkPermissions(): bool {
+        return $this->getUserType() >= USER_TYPE_ZABBIX_USER;
+    }
+
+    protected function doAction(): void {
+        $fieldValues = [];
+        foreach ($_POST as $key => $value) {
+            if (strpos($key, 'field_') === 0) {
+                $fid = (int)substr($key, 6);
+                if ($fid > 0) $fieldValues[$fid] = (string)$value;
+            }
+        }
+
+        $mode = $_POST['mode'] ?? 'planning';
+
+        $item = [
+            'item_id'      => $this->getInput('item_id', null),
+            'mode'         => $mode,
+            'field_values' => $fieldValues,
+        ];
+
+        try {
+            $saved = IpamDb::saveItem($item);
+            header('Content-Type: application/json');
+            echo json_encode(['success' => true, 'item_id' => $saved['item_id']], JSON_UNESCAPED_UNICODE);
+        } catch (\Throwable $e) {
+            header('Content-Type: application/json');
+            echo json_encode(['success' => false, 'error' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+        }
+        exit;
+    }
+}

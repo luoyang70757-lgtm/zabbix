@@ -34,7 +34,6 @@
 /**
  * 当宏无法解析时用于替换的字符串。
  */
- */
 define('UNRESOLVED_MACRO_STRING', '*'._('UNKNOWN').'*');
 
 /**

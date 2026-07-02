@@ -81,7 +81,8 @@ class LedgerImport extends CController {
 
             $headers = fgetcsv($h); // 读取表头行
             if (!$headers) { fclose($h); echo json_encode(['success' => false, 'error' => LanguageManager::t('import_empty_file')], JSON_UNESCAPED_UNICODE); exit; }
-            $headers = array_map('trim', $headers);
+            // 去除 BOM 和首尾空格
+            $headers = array_map(fn($v) => preg_replace('/^\xEF\xBB\xBF/', '', trim((string)$v)), $headers);
 
             $rows = [];
             while (($line = fgetcsv($h)) !== false) { // 逐行读取
@@ -114,7 +115,7 @@ class LedgerImport extends CController {
         if (empty($fieldMap)) $fieldMap = self::autoMap($headers);
 
         $result = LedgerDb::importDevices($rows, $fieldMap);
-        echo json_encode(['success' => true, 'imported' => $result['imported'], 'total' => count($rows), 'errors' => $result['errors']], JSON_UNESCAPED_UNICODE);
+        echo json_encode(['success' => true, 'imported' => $result['imported'], 'skipped' => $result['skipped'] ?? 0, 'total' => count($rows), 'errors' => $result['errors']], JSON_UNESCAPED_UNICODE);
         exit;
     }
 

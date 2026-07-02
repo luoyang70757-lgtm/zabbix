@@ -2,8 +2,8 @@
 /**
  * 设备台账模块 — 数据库操作层
  *
- * 封装所有 PostgreSQL 数据库操作：建表、字段 CRUD、设备 CRUD、
- * 批量操作、导入导出。通过 Zabbix 全局 $DB 配置获取连接。
+ * 同时支持 PostgreSQL 和 MySQL。
+ * 自动从 Zabbix 全局 $DB 配置检测数据库类型，生成对应 SQL 语法。
  *
  * 数据表（首次访问自动创建）：
  *   ledger_fields       — 自定义字段定义
@@ -18,79 +18,187 @@ class LedgerDb {
     /** @var \PDO|null 共享的 PDO 数据库连接，单例复用 */
     private static ?\PDO $pdo = null;
 
-    /**
-     * 获取或创建到 Zabbix PostgreSQL 的 PDO 连接
-     * 从全局 $DB 变量读取连接参数（由 zabbix.conf.php 设置）
-     */
-    public static function getPdo(): \PDO {
-        // 已存在则直接返回，避免重复连接
-        if (self::$pdo !== null) {
-            return self::$pdo;
+    /** @var string|null 缓存数据库类型 */
+    private static ?string $dbType = null;
+
+    // ─────────────────────────────────────────────
+    //  数据库类型检测
+    // ─────────────────────────────────────────────
+
+    public static function dbType(): string {
+        if (self::$dbType === null) {
+            global $DB;
+            self::$dbType = isset($DB['TYPE']) && $DB['TYPE'] === 'MYSQL' ? 'MYSQL' : 'POSTGRESQL';
         }
+        return self::$dbType;
+    }
 
-        global $DB; // Zabbix 配置文件定义的数据库连接数组
+    public static function isMysql(): bool {
+        return self::dbType() === 'MYSQL';
+    }
 
-        // 读取连接参数，未设置则使用默认值
+    public static function isPostgres(): bool {
+        return self::dbType() === 'POSTGRESQL';
+    }
+
+    // ─────────────────────────────────────────────
+    //  SQL 语法适配
+    // ─────────────────────────────────────────────
+
+    private static function serialType(): string {
+        return self::isMysql() ? 'BIGINT AUTO_INCREMENT' : 'BIGSERIAL';
+    }
+
+    private static function likeOp(): string {
+        return self::isMysql() ? 'LIKE' : 'ILIKE';
+    }
+
+    /**
+     * 执行 INSERT 并返回完整记录
+     */
+    private static function insertAndFetch(\PDO $pdo, string $table, array $columns, array $params, string $pk = 'field_id'): array {
+        $cols = implode(',', $columns);
+        $vals = implode(',', array_map(fn($c) => ":{$c}", $columns));
+        if (self::isPostgres()) {
+            $stmt = $pdo->prepare("INSERT INTO {$table} ({$cols}) VALUES ({$vals}) RETURNING *");
+            $stmt->execute($params);
+            return $stmt->fetch();
+        }
+        $stmt = $pdo->prepare("INSERT INTO {$table} ({$cols}) VALUES ({$vals})");
+        $stmt->execute($params);
+        $id = (int)$pdo->lastInsertId();
+        $q = $pdo->prepare("SELECT * FROM {$table} WHERE {$pk}=?");
+        $q->execute([$id]);
+        return $q->fetch();
+    }
+
+    /**
+     * 执行 UPDATE 并返回完整记录
+     */
+    private static function updateAndFetch(\PDO $pdo, string $table, array $columns, array $params, string $pk = 'field_id'): array {
+        if (self::isPostgres()) {
+            $set = implode(',', array_map(fn($c) => "{$c}=:{$c}", $columns));
+            $sql = "UPDATE {$table} SET {$set} WHERE {$pk}=:{$pk} RETURNING *";
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute($params);
+            return $stmt->fetch();
+        }
+        // MySQL: UPDATE then SELECT
+        $set = implode(',', array_map(fn($c) => "{$c}=:{$c}", $columns));
+        $sql = "UPDATE {$table} SET {$set} WHERE {$pk}=:{$pk}";
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+        $id = (int)$params[$pk];
+        $q = $pdo->prepare("SELECT * FROM {$table} WHERE {$pk}=?");
+        $q->execute([$id]);
+        return $q->fetch();
+    }
+
+    private static function upsertSql(string $table): string {
+        if (self::isPostgres()) {
+            return "INSERT INTO {$table} (device_id,field_id,value) VALUES (:d,:f,:v) ON CONFLICT (device_id,field_id) DO UPDATE SET value=EXCLUDED.value";
+        }
+        return "INSERT INTO {$table} (device_id,field_id,value) VALUES (:d,:f,:v) ON DUPLICATE KEY UPDATE value=VALUES(value)";
+    }
+
+    // ─────────────────────────────────────────────
+    //  PDO 连接
+    // ─────────────────────────────────────────────
+
+    public static function getPdo(): \PDO {
+        if (self::$pdo !== null) return self::$pdo;
+
+        global $DB;
+
         $host     = $DB['SERVER'] ?? '127.0.0.1';
-        $port     = (!empty($DB['PORT']) && $DB['PORT'] !== '0') ? $DB['PORT'] : '5432';
         $dbname   = $DB['DATABASE'] ?? 'zabbix';
         $user     = $DB['USER'] ?? 'zabbix';
         $password = $DB['PASSWORD'] ?? '';
         $schema   = $DB['SCHEMA'] ?? '';
 
-        // 构建 PDO DSN 连接字符串
-        $dsn = "pgsql:host={$host};port={$port};dbname={$dbname}";
-
-        // PDO 配置：异常模式 + 关联数组返回 + 禁用预处理模拟
-        self::$pdo = new \PDO($dsn, $user, $password, [
-            \PDO::ATTR_ERRMODE            => \PDO::ERRMODE_EXCEPTION,
-            \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC,
-            \PDO::ATTR_EMULATE_PREPARES   => false,
-        ]);
-
-        // 如果指定了 PostgreSQL schema，设置搜索路径
-        if ($schema !== '') {
-            self::$pdo->exec("SET search_path TO {$schema}, public");
+        if (self::isMysql()) {
+            $port = (!empty($DB['PORT']) && $DB['PORT'] !== '0') ? $DB['PORT'] : '3306';
+            $dsn = "mysql:host={$host};port={$port};dbname={$dbname};charset=utf8";
+            self::$pdo = new \PDO($dsn, $user, $password, [
+                \PDO::ATTR_ERRMODE            => \PDO::ERRMODE_EXCEPTION,
+                \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC,
+                \PDO::ATTR_EMULATE_PREPARES   => false,
+            ]);
+        } else {
+            $port = (!empty($DB['PORT']) && $DB['PORT'] !== '0') ? $DB['PORT'] : '5432';
+            $dsn = "pgsql:host={$host};port={$port};dbname={$dbname}";
+            self::$pdo = new \PDO($dsn, $user, $password, [
+                \PDO::ATTR_ERRMODE            => \PDO::ERRMODE_EXCEPTION,
+                \PDO::ATTR_DEFAULT_FETCH_MODE => \PDO::FETCH_ASSOC,
+                \PDO::ATTR_EMULATE_PREPARES   => false,
+            ]);
+            if ($schema !== '') {
+                self::$pdo->exec("SET search_path TO {$schema}, public");
+            }
         }
 
         return self::$pdo;
     }
 
-    /**
-     * 自动创建数据表（幂等操作，可重复调用）
-     * 使用 IF NOT EXISTS 确保已有表不会被重建
-     */
+    // ─────────────────────────────────────────────
+    //  自动建表
+    // ─────────────────────────────────────────────
+
     public static function install(): void {
         $pdo = self::getPdo();
+        $serial = self::serialType();
 
-        // 自定义字段定义表：字段名、类型、排序、选项、是否必填、所属模式
-        $pdo->exec('CREATE TABLE IF NOT EXISTS ledger_fields (
-            field_id    BIGSERIAL PRIMARY KEY,
+        $pdo->exec("CREATE TABLE IF NOT EXISTS ledger_fields (
+            field_id    {$serial} PRIMARY KEY,
             name        VARCHAR(128) NOT NULL,
-            field_type  VARCHAR(16) NOT NULL DEFAULT \'text\',
+            field_type  VARCHAR(16) NOT NULL DEFAULT 'text',
             sort_order  INTEGER NOT NULL DEFAULT 0,
             options     TEXT DEFAULT NULL,
             required    INTEGER NOT NULL DEFAULT 0,
-            mode        VARCHAR(16) NOT NULL DEFAULT \'offline\',
+            mode        VARCHAR(16) NOT NULL DEFAULT 'offline',
+            is_pk       INTEGER NOT NULL DEFAULT 0,
             created_at  TIMESTAMP NOT NULL DEFAULT NOW()
-        )');
+        )");
 
-        // 设备记录表：仅 ID + 时间戳，所有业务数据存储在 field_values 中
-        $pdo->exec('CREATE TABLE IF NOT EXISTS ledger_devices (
-            device_id   BIGSERIAL PRIMARY KEY,
+        // 兼容已有表：is_pk 列可能不存在
+        try {
+            $pdo->exec("ALTER TABLE ledger_fields ADD COLUMN IF NOT EXISTS is_pk INTEGER NOT NULL DEFAULT 0");
+        } catch (\Throwable $e) {
+            try {
+                $pdo->exec("ALTER TABLE ledger_fields ADD COLUMN is_pk INTEGER NOT NULL DEFAULT 0");
+            } catch (\Throwable $e2) {}
+        }
+
+        $pdo->exec("CREATE TABLE IF NOT EXISTS ledger_devices (
+            device_id   {$serial} PRIMARY KEY,
             hostid      BIGINT DEFAULT NULL,
             created_at  TIMESTAMP NOT NULL DEFAULT NOW(),
             updated_at  TIMESTAMP NOT NULL DEFAULT NOW()
-        )');
+        )");
 
-        // EAV 字段值表：device_id + field_id 唯一约束，外键级联删除
-        $pdo->exec('CREATE TABLE IF NOT EXISTS ledger_field_values (
-            value_id    BIGSERIAL PRIMARY KEY,
-            device_id   BIGINT NOT NULL REFERENCES ledger_devices(device_id) ON DELETE CASCADE,
-            field_id    BIGINT NOT NULL REFERENCES ledger_fields(field_id) ON DELETE CASCADE,
-            value       TEXT DEFAULT \'\',
-            UNIQUE(device_id, field_id)
-        )');
+        $pdo->exec("CREATE TABLE IF NOT EXISTS ledger_field_values (
+            value_id    {$serial} PRIMARY KEY,
+            device_id   BIGINT NOT NULL,
+            field_id    BIGINT NOT NULL,
+            value       TEXT DEFAULT '',
+            UNIQUE (device_id, field_id)
+        )");
+
+        // 外键 + 唯一约束
+        if (self::isMysql()) {
+            try { $pdo->exec("ALTER TABLE ledger_field_values ADD CONSTRAINT fk_lv_device FOREIGN KEY (device_id) REFERENCES ledger_devices(device_id) ON DELETE CASCADE"); } catch (\Throwable $e) {}
+            try { $pdo->exec("ALTER TABLE ledger_field_values ADD CONSTRAINT fk_lv_field FOREIGN KEY (field_id) REFERENCES ledger_fields(field_id) ON DELETE CASCADE"); } catch (\Throwable $e) {}
+        } else {
+            try { $pdo->exec("ALTER TABLE ledger_field_values ADD CONSTRAINT fk_lv_device FOREIGN KEY (device_id) REFERENCES ledger_devices(device_id) ON DELETE CASCADE"); } catch (\Throwable $e) {}
+            try { $pdo->exec("ALTER TABLE ledger_field_values ADD CONSTRAINT fk_lv_field FOREIGN KEY (field_id) REFERENCES ledger_fields(field_id) ON DELETE CASCADE"); } catch (\Throwable $e) {}
+        }
+        try {
+            $pdo->exec("CREATE UNIQUE INDEX IF NOT EXISTS uk_ldev_field ON ledger_field_values (device_id, field_id)");
+        } catch (\Throwable $e) {
+            try { $pdo->exec("ALTER TABLE ledger_field_values ADD CONSTRAINT uk_ldev_field UNIQUE (device_id, field_id)"); } catch (\Throwable $e2) {}
+        }
+        // 兼容已有旧表：直接添加 UNIQUE 约束
+        try { $pdo->exec("ALTER TABLE ledger_field_values ADD CONSTRAINT uk_ldev_field_mig UNIQUE (device_id, field_id)"); } catch (\Throwable $e) {}
     }
 
     // ══════════════════════════════════════
@@ -101,7 +209,7 @@ class LedgerDb {
     public static function getFields(string $mode = 'offline'): array {
         $stmt = self::getPdo()->prepare('SELECT * FROM ledger_fields WHERE mode=? ORDER BY sort_order, field_id');
         $stmt->execute([$mode]);
-        return $stmt->fetchAll(); // 返回关联数组
+        return $stmt->fetchAll();
     }
 
     /** 新增或更新字段，有 field_id 则更新，无则新增 */
@@ -109,19 +217,33 @@ class LedgerDb {
         $pdo = self::getPdo();
 
         if (!empty($field['field_id'])) {
-            // 更新已有字段：只改名称、类型、选项、必填
-            $stmt = $pdo->prepare('UPDATE ledger_fields SET name=:name, field_type=:field_type, options=:options, required=:required WHERE field_id=:field_id AND mode=:mode RETURNING *');
-            $stmt->execute(['field_id' => (int)$field['field_id'], 'name' => $field['name'], 'field_type' => $field['field_type'] ?? 'text', 'options' => $field['options'] ?? null, 'required' => (int)($field['required'] ?? 0), 'mode' => $mode]);
-        } else {
-            // 新增字段：sort_order = 当前最大 + 1
-            $max = (int)$pdo->query("SELECT COALESCE(MAX(sort_order),-1) FROM ledger_fields WHERE mode='{$mode}'")->fetchColumn();
-            $stmt = $pdo->prepare('INSERT INTO ledger_fields (name,field_type,sort_order,options,required,mode) VALUES (:name,:type,:ord,:opt,:req,:mode) RETURNING *');
-            $stmt->execute(['name' => $field['name'], 'type' => $field['field_type'] ?? 'text', 'ord' => $max + 1, 'opt' => $field['options'] ?? null, 'req' => (int)($field['required'] ?? 0), 'mode' => $mode]);
+            return self::updateAndFetch($pdo, 'ledger_fields',
+                ['name', 'field_type', 'options', 'required', 'is_pk', 'field_id'],
+                [
+                    'field_id'   => (int)$field['field_id'],
+                    'name'       => $field['name'],
+                    'field_type' => $field['field_type'] ?? 'text',
+                    'options'    => $field['options'] ?? null,
+                    'required'   => (int)($field['required'] ?? 0),
+                    'is_pk'      => (int)($field['is_pk'] ?? 0),
+                ], 'field_id');
         }
-        return $stmt->fetch(); // RETURNING * 返回完整记录
+
+        $max = (int)$pdo->query("SELECT COALESCE(MAX(sort_order),-1) FROM ledger_fields WHERE mode='{$mode}'")->fetchColumn();
+        return self::insertAndFetch($pdo, 'ledger_fields',
+            ['name', 'field_type', 'sort_order', 'options', 'required', 'is_pk', 'mode'],
+            [
+                'name'       => $field['name'],
+                'field_type' => $field['field_type'] ?? 'text',
+                'sort_order' => $max + 1,
+                'options'    => $field['options'] ?? null,
+                'required'   => (int)($field['required'] ?? 0),
+                'is_pk'      => (int)($field['is_pk'] ?? 0),
+                'mode'       => $mode,
+            ], 'field_id');
     }
 
-    /** 删除单个字段，外键级联自动删除关联的 field_values */
+    /** 删除单个字段 */
     public static function deleteField(int $id): bool {
         $stmt = self::getPdo()->prepare('DELETE FROM ledger_fields WHERE field_id=?');
         $stmt->execute([$id]);
@@ -130,28 +252,40 @@ class LedgerDb {
 
     /** 批量删除多个字段 */
     public static function batchDeleteFields(array $ids): int {
-        $p = implode(',', array_fill(0, count($ids), '?')); // 生成占位符 ?,?,?
+        $p = implode(',', array_fill(0, count($ids), '?'));
         $stmt = self::getPdo()->prepare("DELETE FROM ledger_fields WHERE field_id IN ({$p})");
         $stmt->execute($ids);
         return $stmt->rowCount();
     }
 
-    /** 重新排序字段，为每个 ID 分配新的 sort_order */
+    /** 重新排序字段 */
     public static function reorderFields(array $orderedIds): bool {
         $stmt = self::getPdo()->prepare('UPDATE ledger_fields SET sort_order=? WHERE field_id=?');
         foreach ($orderedIds as $i => $id) $stmt->execute([$i, (int)$id]);
         return true;
     }
 
-    /** 批量创建字段，一次 SQL 调用创建多条 */
+    /** 批量创建字段 */
     public static function batchCreateFields(array $defs, string $mode = 'offline'): array {
         $pdo = self::getPdo();
         $max = (int)$pdo->query("SELECT COALESCE(MAX(sort_order),-1) FROM ledger_fields WHERE mode='{$mode}'")->fetchColumn();
-        $stmt = $pdo->prepare('INSERT INTO ledger_fields (name,field_type,sort_order,options,required,mode) VALUES (:n,:t,:o,:opt,:r,:mode) RETURNING *');
         $created = [];
+
+        $stmt = $pdo->prepare("INSERT INTO ledger_fields (name,field_type,sort_order,options,required,is_pk,mode) VALUES (:n,:t,:o,:opt,:r,:is_pk,:mode)");
         foreach ($defs as $i => $d) {
-            $stmt->execute(['n' => $d['name'], 't' => $d['field_type'] ?? 'text', 'o' => $max + 1 + $i, 'opt' => $d['options'] ?? null, 'r' => (int)($d['required'] ?? 0), 'mode' => $mode]);
-            $created[] = $stmt->fetch();
+            $stmt->execute([
+                'n'      => $d['name'],
+                't'      => $d['field_type'] ?? 'text',
+                'o'      => $max + 1 + $i,
+                'opt'    => $d['options'] ?? null,
+                'r'      => (int)($d['required'] ?? 0),
+                'is_pk'  => (int)($d['is_pk'] ?? 0),
+                'mode'   => $mode,
+            ]);
+            $id = (int)$pdo->lastInsertId();
+            $q = $pdo->prepare("SELECT * FROM ledger_fields WHERE field_id=?");
+            $q->execute([$id]);
+            $created[] = $q->fetch();
         }
         return $created;
     }
@@ -163,18 +297,19 @@ class LedgerDb {
     /** 获取设备总数，支持搜索过滤 */
     public static function getDeviceCount(string $search = '', ?bool $online = null): int {
         $pdo = self::getPdo();
+        $like = self::likeOp();
         $where = [];
         $bindings = [];
 
-        if ($online === true) $where[] = 'd.hostid IS NOT NULL';        // 在线设备
-        elseif ($online === false) $where[] = 'd.hostid IS NULL';      // 离线设备
+        if ($online === true) $where[] = 'd.hostid IS NOT NULL';
+        elseif ($online === false) $where[] = 'd.hostid IS NULL';
 
         if ($search !== '') {
-            $where[] = 'fv.value ILIKE :s';                             // 模糊搜索
+            $where[] = "fv.value {$like} :s";
             $bindings['s'] = '%' . $search . '%';
         }
 
-        if (empty($where)) return (int)$pdo->query('SELECT COUNT(*) FROM ledger_devices')->fetchColumn();
+        if (empty($where)) return (int)$pdo->query("SELECT COUNT(*) FROM ledger_devices")->fetchColumn();
 
         $sql = 'SELECT COUNT(DISTINCT d.device_id) FROM ledger_devices d';
         if ($search !== '') $sql .= ' LEFT JOIN ledger_field_values fv ON d.device_id=fv.device_id';
@@ -186,12 +321,11 @@ class LedgerDb {
 
     /**
      * 获取设备列表（分页 + 搜索 + 排序）
-     * 分两次查询：先取设备，再批量取字段值（避免 N+1 问题）
      */
     public static function getDevices(array $params = []): array {
         $pdo = self::getPdo();
+        $like = self::likeOp();
 
-        // 解析参数，设置默认值
         $search    = $params['search'] ?? '';
         $online    = $params['online'] ?? null;
         $groupid   = $params['groupid'] ?? null;
@@ -200,11 +334,9 @@ class LedgerDb {
         $limit     = $params['limit'] ?? 10;
         $offset    = $params['offset'] ?? 0;
 
-        // 校验排序参数
         if (!in_array($sortorder, ['ASC', 'DESC'])) $sortorder = 'DESC';
         if (!in_array($sort, ['device_id', 'created_at', 'updated_at'])) $sort = 'device_id';
 
-        // 构建 SQL 查询
         $sql = 'SELECT DISTINCT d.device_id, d.hostid, d.created_at, d.updated_at FROM ledger_devices d';
         $joins = [];
         $where = [];
@@ -215,7 +347,7 @@ class LedgerDb {
 
         if ($search !== '') {
             $joins[] = 'LEFT JOIN ledger_field_values fv ON d.device_id=fv.device_id';
-            $where[] = 'fv.value ILIKE :s';
+            $where[] = "fv.value {$like} :s";
             $bindings['s'] = '%' . $search . '%';
         }
 
@@ -236,15 +368,15 @@ class LedgerDb {
         $stmt->execute();
         $devices = $stmt->fetchAll();
 
-        if (empty($devices)) return []; // 无数据直接返回
+        if (empty($devices)) return [];
 
-        // 批量获取字段值 — 一次查询代替 N 次
+        // 批量获取字段值
         $ids = array_column($devices, 'device_id');
+        $map = [];
         if (!empty($ids)) {
             $ph = implode(',', array_fill(0, count($ids), '?'));
             $fv = $pdo->prepare("SELECT device_id, field_id, value FROM ledger_field_values WHERE device_id IN ({$ph})");
             $fv->execute($ids);
-            $map = [];
             foreach ($fv->fetchAll() as $r) $map[$r['device_id']][$r['field_id']] = $r['value'];
         }
 
@@ -253,17 +385,16 @@ class LedgerDb {
         $hostMap = [];
         if (!empty($hostIds)) {
             $ph2 = implode(',', array_fill(0, count($hostIds), '?'));
-            $hs = $pdo->prepare("SELECT h.hostid, h.host, h.name, h.status, string_agg(g.name, ', ' ORDER BY g.name) AS groups FROM hosts h LEFT JOIN hosts_groups hg ON h.hostid=hg.hostid LEFT JOIN hstgrp g ON hg.groupid=g.groupid WHERE h.hostid IN ({$ph2}) GROUP BY h.hostid, h.host, h.name, h.status");
+            $hs = $pdo->prepare("SELECT h.hostid, h.host, h.name, h.status FROM hosts h WHERE h.hostid IN ({$ph2})");
             $hs->execute(array_values($hostIds));
             foreach ($hs->fetchAll() as $hr) $hostMap[$hr['hostid']] = $hr;
         }
 
-        // 合并字段值和主机信息到设备数据
         foreach ($devices as &$d) {
             $d['field_values'] = $map[$d['device_id']] ?? [];
-            $d['host_info']    = $hostMap[$d['hostid']] ?? null;
+            $d['host_info']    = ($d['hostid'] !== null && isset($hostMap[$d['hostid']])) ? $hostMap[$d['hostid']] : null;
         }
-        unset($d); // 解除引用
+        unset($d);
 
         return $devices;
     }
@@ -276,7 +407,6 @@ class LedgerDb {
         $d = $stmt->fetch();
         if (!$d) return null;
 
-        // 获取该设备的字段值
         $fv = $pdo->prepare('SELECT field_id, value FROM ledger_field_values WHERE device_id=?');
         $fv->execute([$id]);
         $d['field_values'] = [];
@@ -284,26 +414,34 @@ class LedgerDb {
         return $d;
     }
 
-    /** 新增或更新设备，同时保存自定义字段值（upsert） */
+    /** 新增或更新设备，同时保存自定义字段值 */
     public static function saveDevice(array $device): array {
         $pdo = self::getPdo();
-        $fieldValues = $device['field_values'] ?? [];   // 自定义字段值 {field_id => value}
+        $fieldValues = $device['field_values'] ?? [];
         $hostid = !empty($device['hostid']) ? (int)$device['hostid'] : null;
 
         if (!empty($device['device_id'])) {
-            // 更新已有设备
-            $stmt = $pdo->prepare('UPDATE ledger_devices SET hostid=:h, updated_at=NOW() WHERE device_id=:d RETURNING *');
-            $stmt->execute(['h' => $hostid, 'd' => (int)$device['device_id']]);
+            $saved = self::updateAndFetch($pdo, 'ledger_devices',
+                ['hostid', 'device_id'],
+                ['hostid' => $hostid, 'device_id' => (int)$device['device_id']],
+                'device_id');
         } else {
-            // 新增设备
-            $stmt = $pdo->prepare('INSERT INTO ledger_devices (hostid) VALUES (:h) RETURNING *');
-            $stmt->execute(['h' => $hostid]);
+            if (self::isPostgres()) {
+                $stmt = $pdo->prepare("INSERT INTO ledger_devices (hostid) VALUES (:h) RETURNING *");
+                $stmt->execute(['h' => $hostid]);
+                $saved = $stmt->fetch();
+            } else {
+                $stmt = $pdo->prepare("INSERT INTO ledger_devices (hostid) VALUES (?)");
+                $stmt->execute([$hostid]);
+                $id = (int)$pdo->lastInsertId();
+                $q = $pdo->prepare("SELECT * FROM ledger_devices WHERE device_id=?");
+                $q->execute([$id]);
+                $saved = $q->fetch();
+            }
         }
-        $saved = $stmt->fetch();
 
-        // Upsert 字段值：存在则更新，不存在则插入
         if (!empty($fieldValues)) {
-            $upsert = $pdo->prepare('INSERT INTO ledger_field_values (device_id,field_id,value) VALUES (:d,:f,:v) ON CONFLICT (device_id,field_id) DO UPDATE SET value=EXCLUDED.value');
+            $upsert = $pdo->prepare(self::upsertSql('ledger_field_values'));
             foreach ($fieldValues as $fid => $val) {
                 $upsert->execute(['d' => (int)$saved['device_id'], 'f' => (int)$fid, 'v' => $val]);
             }
@@ -313,7 +451,7 @@ class LedgerDb {
         return $saved;
     }
 
-    /** 删除单条设备，外键级联自动删除关联的 field_values */
+    /** 删除单条设备 */
     public static function deleteDevice(int $id): bool {
         $stmt = self::getPdo()->prepare('DELETE FROM ledger_devices WHERE device_id=?');
         $stmt->execute([$id]);
@@ -328,49 +466,97 @@ class LedgerDb {
         return $stmt->rowCount();
     }
 
+    // ══════════════════════════════════════
+    //  批量导入
+    // ══════════════════════════════════════
+
     /**
-     * 批量导入设备（CSV / XLSX 数据）
-     * 使用事务确保原子性：全部成功或全部回滚
+     * 批量导入设备，支持主键去重
+     * @return array ['imported' => int, 'skipped' => int, 'errors' => array]
      */
     public static function importDevices(array $rows, array $fieldMap): array {
         $pdo = self::getPdo();
         $imported = 0;
+        $skipped  = 0;
         $errors   = [];
 
-        // 预编译 SQL 以提高批量性能
-        $devStmt = $pdo->query('INSERT INTO ledger_devices DEFAULT VALUES RETURNING device_id');
-        $valStmt = $pdo->prepare('INSERT INTO ledger_field_values (device_id,field_id,value) VALUES (:d,:f,:v)');
+        // 查找主键字段
+        $pkFieldId = null;
+        try {
+            $pkFieldId = (int)$pdo->query("SELECT field_id FROM ledger_fields WHERE is_pk=1 AND mode='offline' LIMIT 1")->fetchColumn();
+        } catch (\Throwable $e) {}
 
-        $pdo->beginTransaction(); // 开启事务
+        // 预加载 PK 值
+        $existingPkValues = [];
+        if ($pkFieldId > 0) {
+            try {
+                $stmt = $pdo->prepare("SELECT DISTINCT value FROM ledger_field_values WHERE field_id=? AND value IS NOT NULL AND value!=''");
+                $stmt->execute([$pkFieldId]);
+                foreach ($stmt->fetchAll(\PDO::FETCH_COLUMN) as $val) {
+                    $existingPkValues[$val] = true;
+                }
+            } catch (\Throwable $e) { $pkFieldId = null; }
+        }
+
+        // 检查 PK 映射
+        $pkMapColumn = null;
+        if ($pkFieldId > 0) {
+            foreach ($fieldMap as $col => $fid) {
+                if ($fid === $pkFieldId) { $pkMapColumn = $col; break; }
+            }
+        }
+
+        $upsert = $pdo->prepare(self::upsertSql('ledger_field_values'));
+
+        $pdo->beginTransaction();
         try {
             foreach ($rows as $i => $row) {
-                $devStmt->execute();
-                $deviceId = $devStmt->fetchColumn(); // 获取新建设备 ID
+                // PK 去重
+                if ($pkMapColumn !== null && isset($row[$pkMapColumn])) {
+                    $pkVal = trim((string)$row[$pkMapColumn]);
+                    if ($pkVal !== '' && isset($existingPkValues[$pkVal])) {
+                        $errors[] = "Row " . ($i + 1) . ": duplicate PK value '" . substr($pkVal, 0, 80) . "', skipped";
+                        $skipped++;
+                        continue;
+                    }
+                }
+
+                // 插入设备
+                if (self::isPostgres()) {
+                    $stmt = $pdo->prepare("INSERT INTO ledger_devices DEFAULT VALUES RETURNING device_id");
+                } else {
+                    $stmt = $pdo->prepare("INSERT INTO ledger_devices () VALUES ()");
+                }
+                $stmt->execute();
+                $deviceId = (int)$pdo->lastInsertId();
                 $hasData = false;
 
-                // 遍历映射关系，写入字段值
+                // 写入字段值
                 foreach ($row as $col => $value) {
                     $val = trim((string)$value);
                     $target = $fieldMap[$col] ?? null;
                     if ($target === null || $val === '' || !is_int($target)) continue;
-                    $valStmt->execute(['d' => (int)$deviceId, 'f' => $target, 'v' => $val]);
+                    $upsert->execute(['d' => (int)$deviceId, 'f' => $target, 'v' => $val]);
                     $hasData = true;
                 }
 
                 if (!$hasData) {
-                    // 无数据则回滚该设备
-                    $pdo->prepare('DELETE FROM ledger_devices WHERE device_id=?')->execute([$deviceId]);
+                    $pdo->prepare("DELETE FROM ledger_devices WHERE device_id=?")->execute([$deviceId]);
                     $errors[] = "Row " . ($i + 1) . ": no mapped data, skipped";
                 } else {
                     $imported++;
+                    if ($pkMapColumn !== null && isset($row[$pkMapColumn])) {
+                        $pkVal = trim((string)$row[$pkMapColumn]);
+                        if ($pkVal !== '') $existingPkValues[$pkVal] = true;
+                    }
                 }
             }
-            $pdo->commit(); // 全部成功，提交事务
+            $pdo->commit();
         } catch (\Throwable $e) {
-            $pdo->rollBack(); // 出错回滚
+            $pdo->rollBack();
             $errors[] = $e->getMessage();
         }
 
-        return ['imported' => $imported, 'errors' => $errors];
+        return ['imported' => $imported, 'skipped' => $skipped, 'errors' => $errors];
     }
 }

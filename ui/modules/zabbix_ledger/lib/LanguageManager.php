@@ -78,11 +78,16 @@ class LanguageManager {
             'confirm_batch_delete_devices' => '确定要删除选中的 {count} 台设备吗？此操作不可撤销。',
             'Filter' => '筛选',
             'Close' => '关闭',
+            'Clear' => '清除',
             'Batch Create' => '批量创建',
             'Skip' => '跳过',
-            'drag_csv_hint' => '支持 CSV 文件，第一行为表头。自动匹配同名字段。',
+            'drag_csv_hint' => '支持 CSV 文件，第一行为表头。自动匹配同名字段。已设置主键的字段将自动去重。',
             'Reorder fields by dragging' => '拖拽排序字段',
             'Sort by this column' => '点击列头排序',
+            'Primary Key' => '主键',
+            'pk_hint' => '标记为主键后，导入时将根据该字段值自动去重',
+            'pk_label' => '主键（导入去重）',
+            'import_skipped' => '跳过 {skipped} 条重复记录',
         ],
         'en_US' => [
             'Device Ledger' => 'Device Ledger',
@@ -157,11 +162,16 @@ class LanguageManager {
             'confirm_batch_delete_devices' => 'Are you sure you want to delete {count} selected devices? This cannot be undone.',
             'Filter' => 'Filter',
             'Close' => 'Close',
+            'Clear' => 'Clear',
             'Batch Create' => 'Batch Create',
             'Skip' => 'Skip',
-            'drag_csv_hint' => 'Supports CSV files with header row. Columns matching field names are auto-mapped.',
+            'drag_csv_hint' => 'Supports CSV files with header row. Columns matching field names are auto-mapped. PK fields are auto-deduplicated.',
             'Reorder fields by dragging' => 'Reorder fields by dragging',
             'Sort by this column' => 'Sort by this column',
+            'Primary Key' => 'Primary Key',
+            'pk_hint' => 'When set as PK, duplicates will be skipped during import based on this field',
+            'pk_label' => 'Primary Key (dedup)',
+            'import_skipped' => '{skipped} duplicate records skipped',
         ],
     ];
 
@@ -224,8 +234,14 @@ class LanguageManager {
         try {
             global $DB;
             if (isset($DB['SERVER'], $DB['USER'], $DB['PASSWORD'], $DB['DATABASE'])) {
-                $port = !empty($DB['PORT']) && $DB['PORT'] !== '0' ? $DB['PORT'] : '5432';
-                $dsn = 'pgsql:host=' . $DB['SERVER'] . ';port=' . $port . ';dbname=' . $DB['DATABASE'];
+                $dbType = $DB['TYPE'] ?? 'POSTGRESQL';
+                if ($dbType === 'MYSQL') {
+                    $port = !empty($DB['PORT']) && $DB['PORT'] !== '0' ? $DB['PORT'] : '3306';
+                    $dsn = 'mysql:host=' . $DB['SERVER'] . ';port=' . $port . ';dbname=' . $DB['DATABASE'] . ';charset=utf8';
+                } else {
+                    $port = !empty($DB['PORT']) && $DB['PORT'] !== '0' ? $DB['PORT'] : '5432';
+                    $dsn = 'pgsql:host=' . $DB['SERVER'] . ';port=' . $port . ';dbname=' . $DB['DATABASE'];
+                }
                 return new \PDO($dsn, $DB['USER'], $DB['PASSWORD'], [
                     \PDO::ATTR_TIMEOUT => 5,
                     \PDO::ATTR_ERRMODE => \PDO::ERRMODE_EXCEPTION,
