@@ -4,8 +4,11 @@ namespace Modules\ZabbixRack;
 
 // 动态导入版本兼容工具
 require_once __DIR__ . '/lib/ZabbixVersion.php';
+require_once __DIR__ . '/lib/DbSetup.php';
+
 use Modules\ZabbixRack\Lib\ZabbixVersion;
 use Modules\ZabbixRack\Lib\LanguageManager;
+use Modules\ZabbixRack\Lib\DbSetup;
 use CMenu;
 use CMenuItem;
 
@@ -26,14 +29,22 @@ if (class_exists('Zabbix\Core\CModule')) {
 class Module extends ModuleBase {
 
     public function init(): void {
+        // 初始化数据库表
+        try {
+            DbSetup::checkTables();
+            DbSetup::autoMigrate();
+        } catch (\Exception $e) {
+            error_log('Zabbix Rack Module: DB setup failed - ' . $e->getMessage());
+        }
+
         $lm = new LanguageManager();
-        
+
         // 兼容不同版本的菜单注册方式
         try {
             // 尝试使用APP类 (Zabbix 6和7都支持)
             if (class_exists('APP')) {
                 $app = class_exists('APP') ? new \ReflectionClass('APP') : null;
-                
+
                 if ($app && $app->hasMethod('Component')) {
                     // Zabbix 7.0+ 方式
                     \APP::Component()->get('menu.main')

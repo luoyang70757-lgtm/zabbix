@@ -57,14 +57,20 @@ class HostRackManager {
             'output' => ['hostid', 'host', 'name', 'status'],
             'selectTags' => 'extend',
             self::getSelectGroupsParam() => ['groupid', 'name'],
-            'selectInterfaces' => ['ip', 'dns', 'type', 'main'],
+            'selectInterfaces' => 'extend',
             'tags' => [
                 ['tag' => self::TAG_ROOM, 'value' => $roomName, 'operator' => self::getTagsOperatorEqual()],
                 ['tag' => self::TAG_RACK, 'value' => $rackName, 'operator' => self::getTagsOperatorEqual()]
             ],
             'evaltype' => self::getTagEvalTypeAndOr()
         ]);
-        
+
+        // 检查 API 返回值
+        if (!is_array($hosts)) {
+            error_log('HostRackManager::getHostsInRack - API returned non-array: ' . (is_object($hosts) ? get_class($hosts) : gettype($hosts)));
+            return [];
+        }
+
         $result = [];
         foreach ($hosts as $host) {
             $uStart = null;
@@ -218,7 +224,7 @@ class HostRackManager {
         $options = [
             'output' => ['hostid', 'host', 'name', 'status'],
             self::getSelectGroupsParam() => ['groupid', 'name'],
-            'selectInterfaces' => ['ip', 'dns', 'type', 'main'],
+            'selectInterfaces' => 'extend',
             'selectTags' => 'extend',
             'sortfield' => 'name',
             'sortorder' => 'ASC',
@@ -347,7 +353,7 @@ class HostRackManager {
         $options = [
             'output' => ['hostid', 'host', 'name', 'status'],
             'selectTags' => 'extend',
-            'selectInterfaces' => ['ip', 'dns', 'type', 'main'],
+            'selectInterfaces' => 'extend',
             'search' => [
                 'name' => $keyword,
                 'host' => $keyword
