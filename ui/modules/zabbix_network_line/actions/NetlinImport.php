@@ -9,9 +9,11 @@ use CController;
 require_once dirname(__DIR__) . '/lib/NetlinDb.php';
 require_once dirname(__DIR__) . '/lib/LanguageManager.php';
 require_once dirname(__DIR__) . '/lib/XlsxReader.php';
+require_once dirname(__DIR__) . '/lib/AuditLog.php';
 use Modules\ZabbixNetworkLine\Lib\NetlinDb;
 use Modules\ZabbixNetworkLine\Lib\LanguageManager;
 use Modules\ZabbixNetworkLine\Lib\XlsxReader;
+use Modules\ZabbixNetworkLine\Lib\AuditLog;
 
 class NetlinImport extends CController {
 
@@ -104,6 +106,7 @@ class NetlinImport extends CController {
         if (empty($fieldMap)) $fieldMap = self::autoMap($headers);
 
         $result = NetlinDb::importItems($rows, $fieldMap);
+        AuditLog::log('netlin', 'import', 'record', 'imported=' . $result['imported'] . ' total=' . count($rows));
         echo json_encode(['success' => true, 'imported' => $result['imported'], 'total' => count($rows), 'errors' => $result['errors']], JSON_UNESCAPED_UNICODE);
         exit;
     }

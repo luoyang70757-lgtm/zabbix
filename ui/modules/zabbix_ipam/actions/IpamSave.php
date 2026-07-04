@@ -10,6 +10,8 @@ use CController;
 
 require_once dirname(__DIR__) . '/lib/IpamDb.php';
 require_once dirname(__DIR__) . '/lib/LanguageManager.php';
+require_once dirname(__DIR__) . '/lib/AuditLog.php';
+use Modules\ZabbixIpam\Lib\AuditLog;
 
 use Modules\ZabbixIpam\Lib\IpamDb;
 use Modules\ZabbixIpam\Lib\LanguageManager;
@@ -49,6 +51,9 @@ class IpamSave extends CController {
         try {
             $saved = IpamDb::saveItem($item);
             header('Content-Type: application/json');
+            $action = $item['item_id'] ? 'update' : 'create';
+            $itemId = $saved['item_id'] ?? 0;
+            AuditLog::log('ipam', $action, 'record', $mode . ' item_id=' . $itemId);
             echo json_encode(['success' => true, 'item_id' => $saved['item_id']], JSON_UNESCAPED_UNICODE);
         } catch (\Throwable $e) {
             header('Content-Type: application/json');

@@ -1,75 +1,107 @@
-# Zabbix Device Ledger (设备台账)
+# Zabbix 设备台账 (zabbix_ledger)
 
-A Zabbix 7.0 module for managing device/asset records with fully customizable table headers.
+设备台账管理模块，表头完全可自定义。位于 **Inventory → Device Ledger** 菜单下。
 
-## Features
+## 功能特性
 
-- **Fully customizable columns** — All table headers are user-defined via Manage Fields
-- **Field types** — Text, Number, Select (dropdown), Date
-- **Batch import** — CSV import with auto-matching column names
-- **Batch export** — Export selected/all devices to CSV
-- **Template download** — Download CSV template with current field headers
-- **Batch operations** — Select all/deselect, batch delete fields and devices
-- **Search** — Full-text search across all field values
-- **Pagination** — Automatic pagination with configurable page size
+| 功能 | 说明 |
+|------|------|
+| **自定义字段** | 完全动态的表头设计——运行时增删改文本/数字/下拉选择/日期字段 |
+| **EAV 数据模型** | 实体-属性-值存储模式，每条设备记录可持有任意字段值，无需变更数据库结构 |
+| **批量导入** | 支持 CSV 和 XLSX 文件上传，自动按列名匹配字段 |
+| **CSV 导出** | 导出全部或选中设备为 UTF-8 BOM 格式 CSV（兼容 Excel） |
+| **批量操作** | 支持批量删除、编辑、导出多条记录 |
+| **搜索与分页** | 跨所有字段值的全文搜索，支持切换每页显示条数 |
+| **审计日志** | 所有增删改查导入操作自动记录到 `audit_log` 表 |
+| **多数据库支持** | 自动从 Zabbix 全局 `$DB` 配置检测 MySQL 和 PostgreSQL |
+| **双语界面** | 简体中文和英文，根据用户语言偏好自动切换 |
+| **Zabbix 兼容** | 兼容 Zabbix 6.0 和 7.x 版本（自动检测） |
 
-## Installation
+## 项目结构
 
-1. Copy the `zabbix_ledger` folder to your Zabbix `modules/` directory:
-   ```
-   cp -r zabbix_ledger /usr/share/zabbix/modules/
-   ```
+```
+zabbix_ledger/
+├── Module.php                     # 模块入口——注册菜单到 Inventory 下
+├── manifest.json                  # 模块元数据与动作路由（11 个动作）
+├── actions/
+│   ├── LedgerView.php             # 主页面控制器——渲染设备表格
+│   ├── LedgerSave.php             # 创建/更新设备记录（AJAX）
+│   ├── LedgerDelete.php           # 删除单条设备记录（AJAX）
+│   ├── LedgerBatchDelete.php      # 批量删除设备记录（AJAX）
+│   ├── LedgerExport.php           # CSV 导出——全部或指定 ID
+│   ├── LedgerImport.php           # CSV/XLSX 导入——自动映射+列匹配
+│   ├── LedgerTemplate.php         # 下载 CSV 导入模板
+│   ├── LedgerFieldSave.php        # 保存自定义字段定义（AJAX）
+│   ├── LedgerFieldDelete.php      # 删除自定义字段（AJAX）
+│   ├── LedgerFieldBatch.php       # 批量创建自定义字段（AJAX）
+│   └── LedgerFieldBatchDelete.php # 批量删除自定义字段（AJAX）
+├── lib/
+│   ├── LedgerDb.php               # 数据库层——PDO、自动建表、EAV 增删改查
+│   ├── LanguageManager.php        # 国际化——简体中文和英文
+│   ├── AuditLog.php               # 审计日志——IPAM/设备台账/网络专线共用
+│   ├── XlsxReader.php             # 纯 PHP XLSX 解析器——零外部依赖
+│   ├── ViewRenderer.php           # 视图兼容层（Zabbix 6.0 / 7.0）
+│   └── ZabbixVersion.php          # 版本检测与抽象层
+├── views/
+│   └── ledger.view.php            # SPA 风格视图——表格、弹窗、JS 逻辑
+└── README.md                      # 本文档
+```
 
-2. In Zabbix web interface, go to **Administration → General → Modules → Scan directory**
+## 数据库结构
 
-3. The module "Zabbix Device Ledger" will appear — click **Enable**
+首次访问时自动创建三张表（幂等 `CREATE TABLE IF NOT EXISTS`）：
 
-4. Access via sidebar: **Inventory → Device Ledger**
+```
+ledger_fields          — 自定义字段定义
+  field_id     BIGINT 主键（AUTO_INCREMENT / BIGSERIAL）
+  name         VARCHAR(128) NOT NULL
+  field_type   VARCHAR(16) NOT NULL DEFAULT 'text'   — text | number | select | date
+  sort_order   INTEGER NOT NULL DEFAULT 0
+  options      TEXT DEFAULT NULL                      — select 类型的 JSON 选项数组
+  required     INTEGER NOT NULL DEFAULT 0
+  created_at   TIMESTAMP NOT NULL DEFAULT NOW()
 
-Database tables are auto-created on first access (PostgreSQL).
+ledger_devices         — 设备记录
+  device_id    BIGINT 主键
+  created_at   TIMESTAMP NOT NULL DEFAULT NOW()
+  updated_at   TIMESTAMP NOT NULL DEFAULT NOW()
 
-## Requirements
+ledger_field_values    — EAV 字段值（级联删除）
+  value_id     BIGINT 主键
+  device_id    BIGINT NOT NULL REFERENCES devices(device_id) ON DELETE CASCADE
+  field_id     BIGINT NOT NULL REFERENCES fields(field_id) ON DELETE CASCADE
+  value        TEXT DEFAULT ''
+  UNIQUE (device_id, field_id)
 
-- Zabbix 7.0.x (also compatible with 6.0.x)
-- PHP 8.0+
-- PostgreSQL (tables auto-created via `CREATE TABLE IF NOT EXISTS`)
+audit_log              — 统一审计日志（IPAM/设备台账/网络专线共用）
+```
 
-## Usage
+所有表同时支持 MySQL 和 PostgreSQL 语法。
 
-### Define custom fields
-Click "管理表头" (Manage Fields) → enter field names (one per line) → select type → Batch Create
+## 安装
 
-### Add a device
-Click "+ 添加设备" (Add Device) → fill in custom fields → Save
+1. 将 `zabbix_ledger` 目录复制到 Zabbix 的 `ui/modules/` 目录。
+2. 启用模块：**Administration → General → Modules → Scan directory → Add module**。
+3. 首次访问时自动创建数据表。
 
-### Import CSV
-Click "批量导入" (Import) → select CSV file → preview auto-matched columns → Confirm Import
+> **说明**：模块直接使用 Zabbix 全局 `$DB` 配置中的凭据建立 PDO 连接。
 
-CSV format: first row is headers (must match field names), subsequent rows are data.
+## 使用方法
 
-### Export
-Select devices via checkboxes → "导出选中" (Export Selected), or click without selection to export all.
+- **定义自定义字段**：点击 **Manage Fields**（管理表头）→ 输入字段名（每行一个）→ 选择类型 → 批量创建
+- **添加设备**：点击 **+ Add Device**（添加设备）→ 填写自定义字段 → 保存
+- **导入**：点击 **Import**（批量导入）→ 选择 CSV/XLSX 文件 → 预览自动映射的列 → 确认导入
+- **导出**：勾选设备后点击 **Export Selected**（导出选中）
+- **下载模板**：在导入弹窗中点击 **Download Template**（下载模板）
 
-## Database Tables
+## 权限
 
-Three tables are auto-created in the Zabbix database:
+所有操作至少需要 `USER_TYPE_ZABBIX_USER`（已认证的 Zabbix 用户）权限。
 
-- `ledger_fields` — Custom field definitions (name, type, order, options)
-- `ledger_devices` — Device records (ID, timestamps)
-- `ledger_field_values` — EAV field values (device_id, field_id, value)
+## 本地化
 
-## Migration
-
-This module is self-contained. To migrate to another Zabbix instance:
-
-1. Copy `zabbix_ledger/` to the new instance's `modules/` directory
-2. Scan and enable the module
-3. To migrate data, export from old instance via CSV (Export button) and import on new instance
-4. For PostgreSQL dump, export these tables:
-   ```sql
-   pg_dump -t ledger_fields -t ledger_devices -t ledger_field_values > ledger_data.sql
-   ```
+语言根据 Zabbix 用户偏好自动检测（会话 → 数据库 → 默认 `zh_CN`）。
 
 ## License
 
-AGPL-3.0
+本项目遵循 Zabbix 的许可证。

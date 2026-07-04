@@ -8,8 +8,10 @@ namespace Modules\ZabbixNetworkLine\Actions;
 use CController;
 require_once dirname(__DIR__) . '/lib/NetlinDb.php';
 require_once dirname(__DIR__) . '/lib/LanguageManager.php';
+require_once dirname(__DIR__) . '/lib/AuditLog.php';
 use Modules\ZabbixNetworkLine\Lib\NetlinDb;
 use Modules\ZabbixNetworkLine\Lib\LanguageManager;
+use Modules\ZabbixNetworkLine\Lib\AuditLog;
 
 class NetlinFieldBatchDelete extends CController {
 
@@ -32,6 +34,8 @@ class NetlinFieldBatchDelete extends CController {
 
         try {
             $deleted = NetlinDb::batchDeleteFields($ids);
+            $delFids = explode(',', $_POST['ids'] ?? '');
+            AuditLog::log('netlin', 'field_delete', 'field', 'batch ' . count($delFids) . ' fields');
             echo json_encode(['success' => true, 'deleted' => $deleted], JSON_UNESCAPED_UNICODE);
         } catch (\Throwable $e) {
             echo json_encode(['success' => false, 'error' => $e->getMessage()], JSON_UNESCAPED_UNICODE);

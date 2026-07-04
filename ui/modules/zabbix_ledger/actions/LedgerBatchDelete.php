@@ -9,8 +9,10 @@ namespace Modules\ZabbixLedger\Actions;
 use CController;
 require_once dirname(__DIR__) . '/lib/LedgerDb.php';
 require_once dirname(__DIR__) . '/lib/LanguageManager.php';
+require_once dirname(__DIR__) . '/lib/AuditLog.php';
 use Modules\ZabbixLedger\Lib\LedgerDb;
 use Modules\ZabbixLedger\Lib\LanguageManager;
+use Modules\ZabbixLedger\Lib\AuditLog;
 
 class LedgerBatchDelete extends CController {
 
@@ -34,6 +36,8 @@ class LedgerBatchDelete extends CController {
 
         try {
             $deleted = LedgerDb::batchDeleteDevices($ids);
+            $delIds = explode(',', $_POST['ids'] ?? '');
+            AuditLog::log('ledger', 'delete', 'record', 'batch ' . count($delIds) . ' records');
             echo json_encode(['success' => true, 'deleted' => $deleted], JSON_UNESCAPED_UNICODE);
         } catch (\Throwable $e) {
             echo json_encode(['success' => false, 'error' => $e->getMessage()], JSON_UNESCAPED_UNICODE);

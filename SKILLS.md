@@ -1,136 +1,214 @@
-# 本机已安装 Skills 说明文档
+# 项目模块概览
 
-> 生成日期：2026-06-09 | 本机：macOS (Darwin 24.6.0)
+> 更新日期：2026-07-04 | 本机：macOS (Darwin 24.6.0)
 
 ---
 
-## 一、Zabbix 前端模块（6 个）
+## 一、Zabbix 前端模块（10 个）
 
 位置：`ui/modules/` | 访问：`http://127.0.0.1:8080` → Administration → General → Modules → Scan directory
 
-### 1. Zabbix CMDB（配置管理数据库）`v1.1.0`
+### 1. Zabbix IP Address Management（IP 地址管理）`v1.0.0`
 
-- **ID**：`zabbix-cmdb`
-- **功能**：主机信息集中查看，支持按名称/IP搜索，按分组筛选，显示CPU/内存/接口信息
-- **访问路径**：Inventory → CMDB
-- **路由**：`zabbix.php?action=cmdb` / `zabbix.php?action=cmdb.groups`
-
-### 2. Zabbix Graph Trees（图表树）`v1.0.0`
-
-- **ID**：`zabbix-graphtrees`
-- **功能**：树形结构浏览主机分组和监控项，SVG实时图表，多图表tooltip同步，自动刷新
-- **访问路径**：Monitoring → Graph Trees
-- **路由**：`zabbix.php?action=graphtrees` / `graphtrees.data`
-
-### 3. Zabbix JumpServer（堡垒机集成）`v1.0.0`
-
-- **ID**：`zabbix-jumpserver`
-- **功能**：同步Zabbix主机到JumpServer堡垒机，一键推送，自动识别平台，告警状态显示
-- **访问路径**：资产记录 → JumpServer
-- **路由**：`zabbix.php?action=jumpserver` / `jumpserver.push` / `jumpserver.fetchids`
-
-### 4. Zabbix Rack（机柜管理）`v1.1.0`
-
-- **ID**：`zabbix-rack`
-- **功能**：数据中心机柜可视化，机房/机柜管理，U位占用状态，主机搜索分配
-- **访问路径**：Inventory → Rack Management
-- **路由**：`zabbix.php?action=rack.view` / `rack.manage`
-
-### 5. Zabbix Reports（报表系统）`v1.1.0`
-
-- **ID**：`zabbix-reports`
-- **功能**：日报/周报/月报生成，报警统计，CPU/内存TOP10，PDF导出，邮件推送
-- **访问路径**：Reports → Zabbix Reports
-- **路由**：`zabbix.php?action=reports.daily` / `reports.weekly` / `reports.monthly` / `reports.custom`
-
-### 6. Zabbix SNMP（SNMP 助手）`v1.0.0` ⭐ 已增强
-
-- **ID**：`zabbix-snmp`
-- **功能**：MIB浏览器、SNMP Walk、OID解析、一键创建监控项、批量创建SNMP模板
-- **访问路径**：Data collection → SNMP Assistant → Zabbix Mibs / Zabbix Walk
-- **路由**：`zabbix.php?action=snmp` / `snmp.walk` / `snmp.source`
-- **本次修复**：
-  - 添加 brew net-snmp MIB 目录扫描（`/usr/local/Cellar/net-snmp/*/share/snmp/mibs`）
-  - 修复 LanguageManager MySQL 硬编码→Zabbix API
-  - 修复分支OID测试回退 snmpwalk（`ifMIB` 等树节点）
-  - 支持 macOS 本地 SNMP 服务
+- **ID**：`zabbix-ipam`
+- **目录**：`zabbix_ipam/`
+- **功能**：IP 地址规划管理。三个子页面：IP 总体规划、IP 域名管理、IP-F5 映射配置。完全自定义表头，EAV 数据模型，CSV/XLSX 导入导出，列宽拖动，审计日志，多数据库支持（MySQL/PostgreSQL）
+- **菜单路径**：Inventory → IP Address Management
+- **路由**：
+  - 页面：`ipam.planning` / `ipam.domain` / `ipam.f5map`
+  - CRUD：`ipam.save` / `ipam.delete` / `ipam.batchdelete`
+  - 字段管理：`ipam.field.save` / `ipam.field.delete` / `ipam.field.batch` / `ipam.field.batchdelete`
+  - 导入导出：`ipam.import` / `ipam.export` / `ipam.template`
+- **数据库表**：`ipam_planning_fields/items/values`、`ipam_domain_*`、`ipam_f5map_*`、`audit_log`
+- **依赖**：无（纯 PHP + PDO，自带 XLSX 解析器）
 
 ---
 
-## 二、CyberSecurity-Skills 安全技能库（195 个技能）
+### 2. Zabbix Device Ledger（设备台账）`v1.0.0`
 
-位置：`/Users/major/Desktop/CyberSecurity-Skills` | 版本：2.4.0 | 框架：PTES
+- **ID**：`zabbix-ledger`
+- **目录**：`zabbix_ledger/`
+- **功能**：设备资产台账管理。完全自定义表头，EAV 数据模型，CSV/XLSX 导入导出，批量操作，搜索分页，审计日志
+- **菜单路径**：Inventory → Device Ledger
+- **路由**：
+  - 页面：`ledger.view`
+  - CRUD：`ledger.save` / `ledger.delete` / `ledger.batchdelete`
+  - 字段管理：`ledger.field.save` / `ledger.field.delete` / `ledger.field.batch` / `ledger.field.batchdelete`
+  - 导入导出：`ledger.import` / `ledger.export` / `ledger.template`
+- **数据库表**：`ledger_fields`、`ledger_devices`、`ledger_field_values`、`audit_log`
+- **依赖**：无
 
-### 查询工具用法
+---
+
+### 3. Zabbix Network Dedicated Line（网络专线）`v1.0.0`
+
+- **ID**：`zabbix-network-line`
+- **目录**：`zabbix_network_line/`
+- **功能**：网络专线链路信息管理。完全自定义表头，EAV 数据模型，CSV/XLSX 导入导出，列宽拖动，审计日志，多数据库支持
+- **菜单路径**：Inventory → Network Dedicated Line
+- **路由**：
+  - 页面：`netlin.view`
+  - CRUD：`netlin.save` / `netlin.delete` / `netlin.batchdelete`
+  - 字段管理：`netlin.field.save` / `netlin.field.delete` / `netlin.field.batch` / `netlin.field.batchdelete`
+  - 导入导出：`netlin.import` / `netlin.export` / `netlin.template`
+- **数据库表**：`netline_fields`、`netline_items`、`netline_values`、`audit_log`
+- **依赖**：无
+
+---
+
+### 4. Zabbix CMDB（配置管理数据库）`v1.1.0`
+
+- **ID**：`zabbix-cmdb`
+- **目录**：`zabbix_cmdb/`
+- **功能**：主机信息集中查看。支持按名称/IP 搜索，按分组筛选。自动查找 CPU 数量、内存总量、CPU 使用率、操作系统、内核版本等多类监控项
+- **菜单路径**：Inventory → CMDB → 主机列表 / 主机分组
+- **路由**：`cmdb` / `cmdb.groups` / `cmdb.debug`
+- **数据库表**：无（通过 Zabbix API 读取）
+- **依赖**：无
+
+---
+
+### 5. Zabbix Graph Trees（图表树）`v1.0.0`
+
+- **ID**：`zabbix-graphtrees`
+- **目录**：`zabbix_graphtrees/`
+- **功能**：树形结构浏览主机分组和监控项，SVG 折线图实时展示，多图表 tooltip 同步，自动刷新（5-60 秒），多种时间范围（1 小时至 30 天），短范围 < 7 天用 History、长范围用 Trend 自动切换
+- **菜单路径**：Monitoring → Graph Trees
+- **路由**：`graphtrees` / `graphtrees.data`
+- **数据库表**：无（通过 Zabbix API 读取）
+- **依赖**：无
+
+---
+
+### 6. Zabbix JumpServer（堡垒机集成）`v1.0.0`
+
+- **ID**：`zabbix-jumpserver`
+- **目录**：`zabbix_jumpserver/`
+- **功能**：同步 Zabbix 主机和分组到 JumpServer 堡垒机。一键推送所有主机/分组，自动识别平台（Linux/Windows），告警状态显示，一键连接 JumpServer 资产。资产 ID 以主机标签（`jumpserver_asset_id`）持久化。支持 HTTP Signature（hmac-sha256）认证
+- **菜单路径**：Inventory → JumpServer
+- **路由**：`jumpserver` / `jumpserver.push` / `jumpserver.fetchids`
+- **配置**：`data/config.json`（JumpServer 地址、AccessKey、组织 ID）
+- **数据库表**：无（通过 Zabbix API + JumpServer REST API 交互）
+- **依赖**：Zabbix Web 服务器需能访问 JumpServer
+
+---
+
+### 7. Zabbix Rack（机柜管理）`v1.1.0`
+
+- **ID**：`zabbix-rack`
+- **目录**：`zabbix_rack/`
+- **功能**：数据中心机柜可视化管理。机房/机柜 CRUD，U 位分配与冲突检测，告警状态联动着色（六色标准），30 秒自动刷新告警，概览卡片模式，主机悬停提示。数据存储在数据库（`rack_room` / `rack_rack` 表），旧版 `config.json` 自动迁移
+- **菜单路径**：Inventory → Rack Management → 机柜视图 / 机柜配置
+- **路由**：
+  - 页面：`rack.view` / `rack.manage`
+  - CRUD：`room.save` / `room.delete` / `rack.save` / `rack.delete`
+  - 主机：`host.assign` / `host.remove` / `hosts.get` / `host.problems`
+  - 告警：`rack.problems.refresh`
+- **数据库表**：`rack_room`、`rack_rack`（通过 Zabbix DB API）
+- **依赖**：无（纯 PHP + Zabbix API）
+
+---
+
+### 8. Zabbix Reports（报表系统）`v1.1.0`
+
+- **ID**：`zabbix-reports`
+- **目录**：`zabbix_reports/`
+- **功能**：日报/周报/月报/自定义报表生成。报警统计、CPU 使用率 Top 10、内存使用率 Top 10。支持 TCPDF/FPDF/HTML 三层回退 PDF 导出，邮件推送（HTML 格式）
+- **菜单路径**：Reports → Zabbix Reports → 日报 / 周报 / 月报 / 自定义报表
+- **路由**：
+  - 页面：`reports.daily` / `reports.weekly` / `reports.monthly` / `reports.custom`
+  - 导出：`reports.daily.export` / `reports.weekly.export` / `reports.monthly.export` / `reports.custom.export`
+  - 邮件：`reports.daily.send` / `reports.weekly.send` / `reports.monthly.send`
+  - 工具：`reports.debug` / `reports.scan` / `reports.test` / `reports.keytest`
+- **数据库表**：无（通过 Zabbix API 读取）
+- **依赖**：可选 TCPDF / FPDF（无则使用 HTML 回退）
+
+---
+
+### 9. Zabbix SNMP（SNMP 助手）`v1.0.0`
+
+- **ID**：`zabbix-snmp`
+- **目录**：`zabbix_snmp/`
+- **功能**：MIB 浏览器（自动扫描系统 MIB 目录、解析 OID）、SNMP Walk（自动获取主机 SNMP 参数、结果表格化、客户端分页）、一键创建监控项、批量创建 SNMP 模板。支持宏解析（`{$SNMP_COMMUNITY}`）
+- **菜单路径**：Data collection → SNMP Assistant → Zabbix Mibs / Zabbix Walk
+- **路由**：`snmp` / `snmp.walk` / `snmp.source` / `snmp.item.create` / `snmp.template.create`
+- **默认 MIB 目录**：`/usr/share/snmp/mibs`、`/usr/local/share/snmp/mibs`、`/usr/local/Cellar/net-snmp/*/share/snmp/mibs` 等（全平台自动检测）
+- **数据库表**：无（通过 Zabbix API + net-snmp 命令行工具）
+- **依赖**：`net-snmp` 工具集（`snmpwalk`、`snmpget`、`snmptranslate`）、`php-snmp` 扩展
+
+---
+
+### 10. Discovery Neighbors Popup（LLDP/CDP 邻居发现）`v1.0.0`
+
+- **ID**：`discovery_neighbors_popup`
+- **目录**：`zabbix_discovery-neighbors/`
+- **功能**：在主机上下文菜单中扩展"邻居发现"弹窗。通过 SNMP 实时查询 LLDP/CDP/EDP 邻居，SVG 交互式拓扑可视化（按协议着色），自动匹配 Zabbix 已注册主机（可点击跳转），递归按需发现非 Zabbix 设备，自动宏解析（`{$SNMP_COMMUNITY}`）
+- **菜单路径**：主机右键菜单 → Links → Ver Vizinhos (LLDP/CDP)
+- **路由**：`menu.popup` / `discovery.popup`
+- **数据库表**：无（通过 SNMP + Zabbix API）
+- **依赖**：`php-snmp` 扩展、网络设备需开启 SNMP v1/v2c 及 LLDP/CDP/EDP
+- **作者**：[Peterson Basso](https://github.com/petersonbasso)（外部贡献，MIT 协议）
+
+---
+
+## 二、快速参考
+
+### 通用管理入口
 
 ```bash
-cd /Users/major/Desktop/CyberSecurity-Skills
+# Zabbix 前端
+open http://127.0.0.1:8080          # Admin / zabbix
 
-# 列出全部 39 个模块
-python3 skill_query.py list-modules
-
-# 搜索技能
-python3 skill_query.py search --keyword "SQL注入"
-python3 skill_query.py search --keyword "漏洞扫描"
-python3 skill_query.py search --keyword "权限提升"
-
-# 查看指定技能详情
-python3 skill_query.py get-skill --id 03-002
-
-# 列出模块下的技能
-python3 skill_query.py list-skills --module 03
-python3 skill_query.py list-skills --module 16
-
-# 验证技能完整性
-python3 skill_query.py validate
-
-# 技能列表
-python3 skill_query.py list-all
+# 模块管理
+http://127.0.0.1:8080/zabbix.php?action=module.list
 ```
 
-### 模块速查表
+### 模块功能入口
 
-| ID | 模块 | 英文 | 技能数 |
-|----|------|------|--------|
-| 01 | 信息搜集 | Reconnaissance | 7 |
-| 02 | 漏洞扫描 | Vulnerability Scanning | 6 |
-| 03 | 漏洞利用 | Exploitation | 9 |
-| 04 | 权限提升 | Privilege Escalation | 4 |
-| 05 | 后渗透 | Post-Exploitation | 4 |
-| 06 | 横向移动 | Lateral Movement | 3 |
-| 07 | 持久化 | Persistence | 5 |
-| 08 | 痕迹清除 | Covering Tracks | 4 |
-| 09 | 报告撰写 | Reporting | 5 |
-| 10 | 移动安全 | Mobile Security | 2 |
-| 11 | 无线安全 | Wireless Security | 1 |
-| 12 | 代码审计 | Code Audit | 9 |
-| 13 | 逆向工程 | Reverse Engineering | 3 |
-| 14 | 安全审计 | Security Audit | 7 |
-| 15 | 应急响应 | Incident Response | 7 |
-| 16 | 大模型安全 | LLM Security | 10 |
-| 17 | 云安全 | Cloud Security | 8 |
-| 18 | 安全开发运维 | DevSecOps | 6 |
-| 19 | 工控安全 | ICS/OT Security | 6 |
-| 20 | 区块链/Web3 | Blockchain/Web3 | 6 |
-| 21 | 物联网安全 | IoT Security | 6 |
-| 22 | 数据安全与隐私 | Data Security & Privacy | 6 |
-| 23 | 社会工程学 | Social Engineering | 5 |
-| 24 | 红蓝对抗 | Red/Blue Team | 5 |
-| 25 | 供应链安全 | Supply Chain Security | 5 |
-| 26 | 漏洞管理 | Vulnerability Management | 6 |
-| 27 | 操作系统安全 | OS Security | 6 |
-| 28 | 威胁狩猎 | Threat Hunting | 4 |
-| 29 | 威胁情报 | Threat Intelligence | 4 |
-| 30 | 数字取证 | Digital Forensics | 5 |
-| 31 | SOC运营 | SOC Operations | 4 |
-| 32 | 身份与访问管理 | IAM | 4 |
-| 33 | 容器安全 | Container Security | 4 |
-| 34 | API安全 | API Security | 3 |
-| 35 | 密码学与PKI | Cryptography & PKI | 3 |
-| 36 | 零信任架构 | Zero Trust Architecture | 3 |
-| 37 | 端点安全 | Endpoint Security | 4 |
-| 38 | 勒索软件防御 | Ransomware Defense | 3 |
-| 39 | 安全治理与合规 | Governance & Compliance | 3 |
+| 模块 | 入口页面 | 动作标识 |
+|------|---------|----------|
+| IP 地址管理 | Inventory → IP Address Management | `ipam.planning` |
+| 设备台账 | Inventory → Device Ledger | `ledger.view` |
+| 网络专线 | Inventory → Network Dedicated Line | `netlin.view` |
+| CMDB | Inventory → CMDB → 主机列表 | `cmdb` |
+| CMDB 分组 | Inventory → CMDB → 主机分组 | `cmdb.groups` |
+| 图表树 | Monitoring → Graph Trees | `graphtrees` |
+| JumpServer | Inventory → JumpServer | `jumpserver` |
+| 机柜视图 | Inventory → Rack Management → 机柜视图 | `rack.view` |
+| 机柜配置 | Inventory → Rack Management → 机柜配置 | `rack.manage` |
+| 日报表 | Reports → Zabbix Reports → 日报 | `reports.daily` |
+| 周报表 | Reports → Zabbix Reports → 周报 | `reports.weekly` |
+| 月报表 | Reports → Zabbix Reports → 月报 | `reports.monthly` |
+| 自定义报表 | Reports → Zabbix Reports → 自定义报表 | `reports.custom` |
+| MIB 浏览 | Data collection → SNMP Assistant → Zabbix Mibs | `snmp` |
+| SNMP Walk | Data collection → SNMP Assistant → Zabbix Walk | `snmp.walk` |
+| 邻居发现 | 主机右键菜单 → Links → Ver Vizinhos | `discovery.popup` |
+
+### 一键直达
+
+```bash
+# CMDB
+open http://127.0.0.1:8080/zabbix.php?action=cmdb
+
+# SNMP 助手
+open http://127.0.0.1:8080/zabbix.php?action=snmp
+open http://127.0.0.1:8080/zabbix.php?action=snmp.walk
+
+# IPAM
+open http://127.0.0.1:8080/zabbix.php?action=ipam.planning
+
+# 设备台账
+open http://127.0.0.1:8080/zabbix.php?action=ledger.view
+
+# 网络专线
+open http://127.0.0.1:8080/zabbix.php?action=netlin.view
+
+# 机柜管理
+open http://127.0.0.1:8080/zabbix.php?action=rack.view
+
+# 报表
+open http://127.0.0.1:8080/zabbix.php?action=reports.daily
+```
 
 ---
 
@@ -144,7 +222,6 @@ python3 skill_query.py list-all
 | `/brainstorming` | 创意设计前先探索需求 |
 | `/test-driven-development` | TDD 模式开发 |
 | `/systematic-debugging` | 系统化调试 |
-| `/verification-before-completion` | 完成前验证 |
 | `/code-review` | 代码审查 |
 | `/simplify` | 代码简化 |
 | `/writing-plans` | 编写实现计划 |
@@ -155,25 +232,52 @@ python3 skill_query.py list-all
 | `/deep-research` | 深度研究 |
 | `/loop` | 循环执行 |
 | `/run` | 启动项目 |
+| `/dataviz` | 数据可视化 |
+| `/security-review` | 安全审查 |
+| `/verify` | 验证代码变更 |
+| `/update-config` | 配置文件管理 |
 
 ---
 
-## 四、快速参考
+## 四、模块架构速览
 
-```bash
-# Zabbix 前端
-open http://127.0.0.1:8080          # Admin / zabbix
+### EAV 模式模块（自定义表头）
 
-# Zabbix 模块管理
-http://127.0.0.1:8080/zabbix.php?action=module.list
+```
+zabbix_ipam / zabbix_ledger / zabbix_network_line
+  └── CRUD (AJAX) + 自定义字段管理 + 导入导出
+  └── 数据表：{prefix}_fields / {prefix}_items(devices) / {prefix}_values
+  └── 审计日志：audit_log（三个模块共用）
+  └── 数据库：MySQL / PostgreSQL 自动适配
+  └── 导入：CSV / XLSX（零依赖解析），自动列映射，预览后事务提交
+```
 
-# SNMP 助手
-http://127.0.0.1:8080/zabbix.php?action=snmp
-http://127.0.0.1:8080/zabbix.php?action=snmp.walk
+### Zabbix API 只读模块
 
-# CMDB
-http://127.0.0.1:8080/zabbix.php?action=cmdb
+```
+zabbix_cmdb / zabbix_graphtrees / zabbix_reports
+  └── 通过 Zabbix API 读取数据，无自定义数据库表
+  └── ItemFinder / ProblemFinder 查找监控项和报警
+  └── PdfGenerator：TCPDF → FPDF → HTML 三层回退
+```
 
-# 安全技能查询
-cd /Users/major/Desktop/CyberSecurity-Skills && python3 skill_query.py search --keyword "<关键词>"
+### 外部系统集成模块
+
+```
+zabbix_jumpserver
+  └── Zabbix API 读主机/标签 + JumpServer REST API 推送资产
+  └── HTTP Signature (hmac-sha256) 认证，凭据存 data/config.json
+
+zabbix_discovery-neighbors
+  └── php-snmp 直接查询设备 + Zabbix API 匹配主机
+  └── SVG 拓扑客户端渲染，递归按需发现
+```
+
+### 可视化+数据持久化模块
+
+```
+zabbix_rack
+  └── 数据库表：rack_room / rack_rack（通过 Zabbix DB API）
+  └── 主机关联：Zabbix Tags 机制（rack_room, rack_name, rack_u_start, u_end）
+  └── 告警颜色联动、30 秒自动刷新、概览卡片
 ```

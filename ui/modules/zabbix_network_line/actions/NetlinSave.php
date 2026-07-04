@@ -10,8 +10,10 @@ use CController;
 require_once dirname(__DIR__) . '/lib/NetlinDb.php';
 require_once dirname(__DIR__) . '/lib/LanguageManager.php';
 
+require_once dirname(__DIR__) . '/lib/AuditLog.php';
 use Modules\ZabbixNetworkLine\Lib\NetlinDb;
 use Modules\ZabbixNetworkLine\Lib\LanguageManager;
+use Modules\ZabbixNetworkLine\Lib\AuditLog;
 
 class NetlinSave extends CController {
 
@@ -45,6 +47,9 @@ class NetlinSave extends CController {
         try {
             $saved = NetlinDb::saveItem($item);
             header('Content-Type: application/json');
+            $action = $item['item_id'] ? 'update' : 'create';
+            $itemId = $saved['item_id'] ?? 0;
+            AuditLog::log('netlin', $action, 'record', 'item_id=' . $itemId);
             echo json_encode(['success' => true, 'item_id' => $saved['item_id']], JSON_UNESCAPED_UNICODE);
         } catch (\Throwable $e) {
             header('Content-Type: application/json');

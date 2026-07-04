@@ -11,6 +11,8 @@ use CController;
 require_once dirname(__DIR__) . '/lib/LedgerDb.php';
 require_once dirname(__DIR__) . '/lib/LanguageManager.php';
 require_once dirname(__DIR__) . '/lib/XlsxReader.php';
+require_once dirname(__DIR__) . '/lib/AuditLog.php';
+use Modules\ZabbixLedger\Lib\AuditLog;
 use Modules\ZabbixLedger\Lib\LedgerDb;
 use Modules\ZabbixLedger\Lib\LanguageManager;
 use Modules\ZabbixLedger\Lib\XlsxReader;
@@ -115,6 +117,7 @@ class LedgerImport extends CController {
         if (empty($fieldMap)) $fieldMap = self::autoMap($headers);
 
         $result = LedgerDb::importDevices($rows, $fieldMap);
+        AuditLog::log('ledger', 'import', 'record', 'imported=' . $result['imported'] . ' total=' . count($rows));
         echo json_encode(['success' => true, 'imported' => $result['imported'], 'skipped' => $result['skipped'] ?? 0, 'total' => count($rows), 'errors' => $result['errors']], JSON_UNESCAPED_UNICODE);
         exit;
     }

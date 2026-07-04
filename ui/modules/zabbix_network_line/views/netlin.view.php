@@ -51,11 +51,12 @@ a.nl-btn-primary, a.nl-btn-primary:hover { color: #fff; text-decoration: none; }
 .nl-btn-outline:focus, .nl-btn-outline:active { background: #fff !important; color: var(--nl-text) !important; outline: none !important; box-shadow: none !important; }
 button.nl-btn:focus { outline: none !important; box-shadow: none !important; }
 .nl-btn-sm { padding: 4px 10px; font-size: 12px; }
-.nl-table-wrap { background: var(--nl-card); border: 1px solid var(--nl-border); border-radius: var(--nl-radius); overflow-x: auto; box-shadow: var(--nl-shadow); }
+.nl-table-wrap { background: var(--nl-card); border: 1px solid var(--nl-border); border-radius: var(--nl-radius); overflow-x: auto; box-shadow: var(--nl-shadow); margin-bottom: 16px; }
 .nl-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .nl-table th { background: #f8fafc; padding: 10px 12px; text-align: left; font-weight: 600; color: var(--nl-muted); border-bottom: 2px solid var(--nl-border); white-space: nowrap; }
-.nl-table td { padding: 10px 12px; border-bottom: 1px solid var(--nl-border); color: var(--nl-text); vertical-align: middle; max-width: 300px; overflow: hidden; text-overflow: ellipsis; }
-.nl-table tr:hover td { background: #f8fafc; }
+.nl-table td { padding: 10px 12px; border-bottom: 1px solid var(--nl-border); color: var(--nl-text); vertical-align: middle; overflow: hidden; text-overflow: ellipsis; }
+.nl-table tbody tr { cursor: pointer; }
+.nl-table tbody tr:hover td { background: #f8fafc; }
 .actions-col { white-space: nowrap; text-align: right; }
 .nl-pagination { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; font-size: 13px; color: var(--nl-muted); }
 .nl-pagination .page-links { display: flex; gap: 4px; }
@@ -85,9 +86,50 @@ button.nl-btn:focus { outline: none !important; box-shadow: none !important; }
 .nl-field-row .field-meta { color: var(--nl-muted); font-size: 12px; }
 .nl-empty { text-align: center; padding: 40px; color: var(--nl-muted); }
 .nl-empty p { margin: 8px 0; }
-.nl-header-bar { display: flex; gap: 0; background: var(--nl-primary, #2563eb); border-radius: 6px; padding: 0; margin-bottom: 16px; overflow: hidden; }
-.nl-header-bar .hdr-item { flex: 1; padding: 10px 8px; color: #fff; font-size: 12px; font-weight: 600; text-align: center; border-right: 1px solid rgba(255,255,255,0.15); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.3px; min-width: 0; }
-.nl-header-bar .hdr-item:last-child { border-right: none; }
+/* 表头 (与表格同一 table-layout，保证竖线对齐) */
+.nl-table thead td {
+    background: var(--nl-primary, #2563eb);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 10px 12px;
+    text-align: center;
+    border-right: 1px solid rgba(255,255,255,0.15);
+    border-bottom: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: 0.3px;
+}
+.nl-table thead td:last-child {
+    border-right: none;
+}
+.nl-table thead .nl-th-cb {
+    width: 40px;
+    text-align: center;
+    padding: 0;
+    vertical-align: middle;
+}
+.nl-table thead .nl-th-index {
+    width: 40px;
+    text-align: center;
+}
+.nl-table th,
+.nl-table td { border-right: 1px solid var(--nl-border); }
+.nl-table th:last-child,
+.nl-table td:last-child { border-right: none; }
+.nl-table td:nth-child(1) { width: 40px; text-align: center; }
+.nl-table td:nth-child(2) { width: 40px; text-align: center; }
+.nl-table input[type="checkbox"] { outline: none; box-shadow: none; border: none; background: transparent; accent-color: var(--nl-primary); }
+.nl-col-resize-handle {
+    position: absolute; right: -3px; top: 0; bottom: 0; width: 7px;
+    cursor: col-resize; z-index: 10;
+}
+.nl-col-resize-handle:hover,
+.nl-col-resize-handle.dragging {
+    background: var(--nl-primary);
+    opacity: 0.25;
+}
 ';
 
 $styleTag = new CTag('style', true, $css);
@@ -121,19 +163,12 @@ $searchForm->addItem((new CDiv())->addClass('nl-search-bar')
 );
 $container->addItem($searchForm);
 
-// ── Column header preview bar ──
-if (!empty($fields)) {
-    $headerBar = (new CDiv())->addClass('nl-header-bar');
-    foreach ($fields as $field) {
-        $fieldName = htmlspecialchars($field['name']);
-        $headerBar->addItem((new CDiv($fieldName))->addClass('hdr-item')->setAttribute('title', $fieldName));
-    }
-    $container->addItem($headerBar);
-}
+
 
 // Batch bar
 $batchBar = (new CDiv())->setAttribute('id', 'item-batch-bar')->setAttribute('style', 'display:none;margin-bottom:12px;padding:8px 12px;background:#fff3cd;border:1px solid #ffc107;border-radius:6px;align-items:center;gap:8px')
-    ->addItem((new CTag('button', true, LanguageManager::t('Export Selected')))->setAttribute('onclick', 'ItemManager.exportSelected()')->addClass('nl-btn nl-btn-success nl-btn-sm'))
+    ->addItem((new CTag('button', true, LanguageManager::t('Export Selected')))->setAttribute('onclick', 'ItemManager.exportSelected()')->addClass('nl-btn nl-btn-primary nl-btn-sm'))
+    ->addItem((new CTag('button', true, LanguageManager::t('Edit')))->setAttribute('onclick', 'ItemManager.editSelected()')->addClass('nl-btn nl-btn-primary nl-btn-sm'))
     ->addItem((new CTag('button', true, LanguageManager::t('Delete Selected')))->setAttribute('onclick', 'ItemManager.batchDelete()')->addClass('nl-btn nl-btn-danger nl-btn-sm'))
     ->addItem((new CSpan(''))->setAttribute('id', 'item-selected-count')->setAttribute('style', 'font-size:13px;color:#856404'));
 $container->addItem($batchBar);
@@ -152,15 +187,17 @@ if (empty($items) && empty($fields)) {
     $table = new CTable();
     $table->addClass('nl-table');
 
-    $headers = [];
-    $selectAll = (new CInput('checkbox', 'select_all', '1'))->setAttribute('onchange', 'ItemManager.toggleAll(this)')->addClass('item-select-all');
-    $headers[] = new CCol($selectAll);
-    $headers[] = LanguageManager::t('#');
+    $hdrCells = [];
+    $cbContainer = new CDiv();
+    $cbContainer->addStyle('display:flex;align-items:center;justify-content:center;height:100%');
+    $cbContainer->addItem((new CInput("checkbox", "select_all", "1"))->setAttribute("onchange", "ItemManager.toggleAll(this)")->addClass("item-select-all"));
+    $hdrCells[] = (new CCol($cbContainer))->addClass('nl-th-cb');
+    $hdrCells[] = (new CCol(LanguageManager::t('#')))->addClass('nl-th-index');
     foreach ($fields as $field) {
-        $headers[] = htmlspecialchars($field['name']);
+        $fieldName = htmlspecialchars($field['name']);
+        $hdrCells[] = (new CCol($fieldName))->addClass('nl-th-field');
     }
-    $headers[] = LanguageManager::t('Actions');
-    $table->setHeader($headers);
+    $table->setHeader($hdrCells);
 
     $rowNum = ($page - 1) * $pageSize;
     foreach ($items as $item) {
@@ -176,13 +213,7 @@ if (empty($items) && empty($fields)) {
             $row[] = new CCol(htmlspecialchars((string)$val));
         }
 
-        $actions = (new CDiv())->addClass('actions-col');
-        $actions->addItem((new CTag('button', true, LanguageManager::t('Edit')))
-            ->setAttribute('onclick', "ItemManager.openEdit(" . $item['item_id'] . ")")->addClass('nl-btn nl-btn-primary nl-btn-sm'));
-        $actions->addItem((new CTag('button', true, LanguageManager::t('Delete')))
-            ->setAttribute('onclick', "ItemManager.confirmDelete(" . $item['item_id'] . ", '#" . $item['item_id'] . "')")
-            ->addClass('nl-btn nl-btn-danger nl-btn-sm')->setAttribute('style', 'margin-left:4px'));
-        $row[] = new CCol($actions);
+
 
         $table->addRow($row);
     }
@@ -198,8 +229,6 @@ if ($totalPages > 1) {
     $sizeSel = (new CDiv())->setAttribute('style', 'display:flex;align-items:center;gap:6px;font-size:13px');
     $sizeSel->addItem((new CSpan(LanguageManager::t('Show'))));
     $sizeSel->addItem((new CSelect('page_size'))->setAttribute('onchange', "location.href='{$pgBase}&page=1&page_size='+this.value")
-        ->addOption(new CSelectOption('10', '10'))
-        ->addOption(new CSelectOption('20', '20'))
         ->addOption(new CSelectOption('50', '50'))
         ->addOption(new CSelectOption('100', '100'))
         ->addOption(new CSelectOption('500', '500'))
@@ -445,6 +474,11 @@ $js = <<<JS
                     .catch(function(){alert('{$deleteFailedLabel}');});
             });
         },
+        editSelected: function() {
+            var c = document.querySelectorAll('.item-checkbox:checked');
+            if (!c.length) return;
+            ItemManager.openEdit(parseInt(c[0].value));
+        },
         confirmDelete: function(itemId, name) {
             var msg = i18n.confirm_delete_item.replace('{name}', name);
             Common.showConfirm(msg, function() {
@@ -671,6 +705,13 @@ $js = <<<JS
 
     document.addEventListener('keydown',function(e){if(e.key==='Escape'){ItemManager.closeModal();FieldManager.closeModal();ImportManager.closeModal();Common.hideConfirm()}});
     document.querySelectorAll('.nl-modal-overlay').forEach(function(m){m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('active')})});
+    // 双击行编辑
+    document.querySelector('.nl-table tbody').addEventListener('dblclick', function(e){
+        var tr = e.target.closest('tr');
+        if (!tr) return;
+        var cb = tr.querySelector('.item-checkbox');
+        if (cb) ItemManager.openEdit(parseInt(cb.value));
+    });
 })();
 </script>
 JS;

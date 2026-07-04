@@ -8,8 +8,10 @@ namespace Modules\ZabbixIpam\Actions;
 use CController;
 require_once dirname(__DIR__) . '/lib/IpamDb.php';
 require_once dirname(__DIR__) . '/lib/LanguageManager.php';
+require_once dirname(__DIR__) . '/lib/AuditLog.php';
 use Modules\ZabbixIpam\Lib\IpamDb;
 use Modules\ZabbixIpam\Lib\LanguageManager;
+use Modules\ZabbixIpam\Lib\AuditLog;
 
 class IpamFieldSave extends CController {
 
@@ -39,6 +41,8 @@ class IpamFieldSave extends CController {
 
         try {
             $saved = IpamDb::saveField($field, $mode);
+            $fieldAction = $field['field_id'] ? 'field_update' : 'field_create';
+            AuditLog::log('ipam', $fieldAction, 'field', $field['name']);
             echo json_encode(['success' => true, 'field' => $saved], JSON_UNESCAPED_UNICODE);
         } catch (\Throwable $e) {
             echo json_encode(['success' => false, 'error' => $e->getMessage()], JSON_UNESCAPED_UNICODE);

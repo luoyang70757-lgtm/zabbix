@@ -10,6 +10,8 @@ use CController;
 require_once dirname(__DIR__) . '/lib/IpamDb.php';
 require_once dirname(__DIR__) . '/lib/LanguageManager.php';
 require_once dirname(__DIR__) . '/lib/XlsxReader.php';
+require_once dirname(__DIR__) . '/lib/AuditLog.php';
+use Modules\ZabbixIpam\Lib\AuditLog;
 use Modules\ZabbixIpam\Lib\IpamDb;
 use Modules\ZabbixIpam\Lib\LanguageManager;
 use Modules\ZabbixIpam\Lib\XlsxReader;
@@ -107,6 +109,7 @@ class IpamImport extends CController {
         if (empty($fieldMap)) $fieldMap = self::autoMap($headers, $mode);
 
         $result = IpamDb::importItems($rows, $fieldMap, $mode);
+        AuditLog::log('ipam', 'import', 'record', $mode . ' imported=' . $result['imported'] . ' total=' . count($rows));
         echo json_encode(['success' => true, 'imported' => $result['imported'], 'total' => count($rows), 'errors' => $result['errors']], JSON_UNESCAPED_UNICODE);
         exit;
     }

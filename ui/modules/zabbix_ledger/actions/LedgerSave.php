@@ -10,9 +10,11 @@ use CController;
 
 require_once dirname(__DIR__) . '/lib/LedgerDb.php';
 require_once dirname(__DIR__) . '/lib/LanguageManager.php';
+require_once dirname(__DIR__) . '/lib/AuditLog.php';
 
 use Modules\ZabbixLedger\Lib\LedgerDb;
 use Modules\ZabbixLedger\Lib\LanguageManager;
+use Modules\ZabbixLedger\Lib\AuditLog;
 
 class LedgerSave extends CController {
 
@@ -49,6 +51,8 @@ class LedgerSave extends CController {
 
         try {
             $saved = LedgerDb::saveDevice($device);
+            $action = $device['device_id'] ? 'update' : 'create';
+            AuditLog::log('ledger', $action, 'record', 'device_id=' . $saved['device_id']);
             header('Content-Type: application/json');
             echo json_encode(['success' => true, 'device_id' => $saved['device_id']], JSON_UNESCAPED_UNICODE);
         } catch (\Throwable $e) {

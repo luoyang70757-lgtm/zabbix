@@ -58,13 +58,14 @@ a.ledger-btn-primary, a.ledger-btn-primary:hover { color: #fff; text-decoration:
 .ledger-btn-outline:focus, .ledger-btn-outline:active { background: #fff !important; color: var(--ledger-text) !important; outline: none !important; box-shadow: none !important; }
 button.ledger-btn:focus { outline: none !important; box-shadow: none !important; }
 .ledger-btn-sm { padding: 4px 10px; font-size: 12px; }
-.ledger-table-wrap { background: var(--ledger-card); border: 1px solid var(--ledger-border); border-radius: var(--ledger-radius); overflow-x: auto; box-shadow: var(--ledger-shadow); }
+.ledger-table-wrap { background: var(--ledger-card); border: 1px solid var(--ledger-border); border-radius: var(--ledger-radius); overflow-x: auto; box-shadow: var(--ledger-shadow); margin-bottom: 16px; }
 .ledger-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .ledger-table th { background: #f8fafc; padding: 10px 12px; text-align: left; font-weight: 600; color: var(--ledger-muted); border-bottom: 2px solid var(--ledger-border); white-space: nowrap; }
 .ledger-table th a { color: var(--ledger-muted); text-decoration: none; }
 .ledger-table th a:hover { color: var(--ledger-primary); }
-.ledger-table td { padding: 10px 12px; border-bottom: 1px solid var(--ledger-border); color: var(--ledger-text); vertical-align: middle; max-width: 300px; overflow: hidden; text-overflow: ellipsis; }
-.ledger-table tr:hover td { background: #f8fafc; }
+.ledger-table td { padding: 10px 12px; border-bottom: 1px solid var(--ledger-border); color: var(--ledger-text); vertical-align: middle; overflow: hidden; text-overflow: ellipsis; }
+.ledger-table tbody tr { cursor: pointer; }
+.ledger-table tbody tr:hover td { background: #f8fafc; }
 .actions-col { white-space: nowrap; text-align: right; }
 .ledger-pagination { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; font-size: 13px; color: var(--ledger-muted); }
 .ledger-pagination .page-links { display: flex; gap: 4px; }
@@ -98,32 +99,49 @@ button.ledger-btn:focus { outline: none !important; box-shadow: none !important;
 .ledger-empty { text-align: center; padding: 40px; color: var(--ledger-muted); }
 .ledger-empty p { margin: 8px 0; }
 
-/* ── 表头预览条（与搜索按钮颜色一致） ── */
-.ledger-header-bar {
-    display: flex;
-    gap: 0;
+/* 表头 (与表格同一 table-layout，保证竖线对齐) */
+.ledger-table thead td {
     background: var(--ledger-primary, #2563eb);
-    border-radius: 6px;
-    padding: 0;
-    margin-bottom: 16px;
-    overflow: hidden;
-}
-.ledger-header-bar .hdr-item {
-    flex: 1;
-    padding: 10px 8px;
     color: #fff;
     font-size: 12px;
     font-weight: 600;
+    padding: 10px 12px;
     text-align: center;
     border-right: 1px solid rgba(255,255,255,0.15);
+    border-bottom: none;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     letter-spacing: 0.3px;
-    min-width: 0;
 }
-.ledger-header-bar .hdr-item:last-child {
+.ledger-table thead td:last-child {
     border-right: none;
+}
+.ledger-table thead .ldg-th-cb {
+    width: 40px;
+    text-align: center;
+    padding: 0;
+    vertical-align: middle;
+}
+.ledger-table thead .ldg-th-index {
+    width: 40px;
+    text-align: center;
+}
+.ledger-table th,
+.ledger-table td { border-right: 1px solid var(--ledger-border); }
+.ledger-table th:last-child,
+.ledger-table td:last-child { border-right: none; }
+.ledger-table td:nth-child(1) { width: 40px; text-align: center; }
+.ledger-table td:nth-child(2) { width: 40px; text-align: center; }
+.ledger-table input[type="checkbox"] { outline: none; box-shadow: none; border: none; background: transparent; accent-color: var(--ledger-primary); }
+.ledger-col-resize-handle {
+    position: absolute; right: -3px; top: 0; bottom: 0; width: 7px;
+    cursor: col-resize; z-index: 10;
+}
+.ledger-col-resize-handle:hover,
+.ledger-col-resize-handle.dragging {
+    background: var(--ledger-primary);
+    opacity: 0.25;
 }
 ';
 
@@ -158,19 +176,12 @@ $searchForm->addItem((new CDiv())->addClass('ledger-search-bar')
 );
 $container->addItem($searchForm);
 
-// ── 列名预览条（仅在有自定义字段时显示） ──
-if (!empty($fields)) {
-    $headerBar = (new CDiv())->addClass('ledger-header-bar');
-    foreach ($fields as $field) {
-        $fieldName = htmlspecialchars($field['name']);
-        $headerBar->addItem((new CDiv($fieldName))->addClass('hdr-item')->setAttribute('title', $fieldName));
-    }
-    $container->addItem($headerBar);
-}
+
 
 // Batch bar
 $batchBar = (new CDiv())->setAttribute('id', 'device-batch-bar')->setAttribute('style', 'display:none;margin-bottom:12px;padding:8px 12px;background:#fff3cd;border:1px solid #ffc107;border-radius:6px;align-items:center;gap:8px')
-    ->addItem((new CTag('button', true, LanguageManager::t('Export Selected')))->setAttribute('onclick', 'DeviceManager.exportSelected()')->addClass('ledger-btn ledger-btn-success ledger-btn-sm'))
+    ->addItem((new CTag('button', true, LanguageManager::t('Export Selected')))->setAttribute('onclick', 'DeviceManager.exportSelected()')->addClass('ledger-btn ledger-btn-primary ledger-btn-sm'))
+    ->addItem((new CTag('button', true, LanguageManager::t('Edit')))->setAttribute('onclick', 'DeviceManager.editSelected()')->addClass('ledger-btn ledger-btn-primary ledger-btn-sm'))
     ->addItem((new CTag('button', true, LanguageManager::t('Delete Selected')))->setAttribute('onclick', 'DeviceManager.batchDelete()')->addClass('ledger-btn ledger-btn-danger ledger-btn-sm'))
     ->addItem((new CSpan(''))->setAttribute('id', 'device-selected-count')->setAttribute('style', 'font-size:13px;color:#856404'));
 $container->addItem($batchBar);
@@ -189,15 +200,17 @@ if (empty($devices) && empty($fields)) {
     $table = new CTable();
     $table->addClass('ledger-table');
 
-    $headers = [];
-    $selectAll = (new CInput('checkbox', 'select_all', '1'))->setAttribute('onchange', 'DeviceManager.toggleAll(this)')->addClass('device-select-all');
-    $headers[] = new CCol($selectAll);
-    $headers[] = LanguageManager::t('#');
+    $hdrCells = [];
+    $cbContainer = new CDiv();
+    $cbContainer->addStyle('display:flex;align-items:center;justify-content:center;height:100%');
+    $cbContainer->addItem((new CInput("checkbox", "select_all", "1"))->setAttribute("onchange", "DeviceManager.toggleAll(this)")->addClass("device-select-all"));
+    $hdrCells[] = (new CCol($cbContainer))->addClass('ldg-th-cb');
+    $hdrCells[] = (new CCol(LanguageManager::t('#')))->addClass('ldg-th-index');
     foreach ($fields as $field) {
-        $headers[] = htmlspecialchars($field['name']);
+        $fieldName = htmlspecialchars($field['name']);
+        $hdrCells[] = (new CCol($fieldName))->addClass('ldg-th-field');
     }
-    $headers[] = LanguageManager::t('Actions');
-    $table->setHeader($headers);
+    $table->setHeader($hdrCells);
 
     $rowNum = ($page - 1) * $pageSize;
     foreach ($devices as $device) {
@@ -213,13 +226,7 @@ if (empty($devices) && empty($fields)) {
             $row[] = new CCol(htmlspecialchars((string)$val));
         }
 
-        $actions = (new CDiv())->addClass('actions-col');
-        $actions->addItem((new CTag('button', true, LanguageManager::t('Edit')))
-            ->setAttribute('onclick', "DeviceManager.openEdit(" . $device['device_id'] . ")")->addClass('ledger-btn ledger-btn-primary ledger-btn-sm'));
-        $actions->addItem((new CTag('button', true, LanguageManager::t('Delete')))
-            ->setAttribute('onclick', "DeviceManager.confirmDelete(" . $device['device_id'] . ", '#" . $device['device_id'] . "')")
-            ->addClass('ledger-btn ledger-btn-danger ledger-btn-sm')->setAttribute('style', 'margin-left:4px'));
-        $row[] = new CCol($actions);
+
 
         $table->addRow($row);
     }
@@ -236,8 +243,6 @@ if ($totalPages > 1) {
     $sizeSel = (new CDiv())->setAttribute('style', 'display:flex;align-items:center;gap:6px;font-size:13px');
     $sizeSel->addItem((new CSpan(LanguageManager::t('Show'))));
     $sizeSel->addItem((new CSelect('page_size'))->setAttribute('onchange', "location.href='{$pgBase}&page=1&page_size='+this.value")
-        ->addOption(new CSelectOption('10', '10'))
-        ->addOption(new CSelectOption('20', '20'))
         ->addOption(new CSelectOption('50', '50'))
         ->addOption(new CSelectOption('100', '100'))
         ->addOption(new CSelectOption('500', '500'))
@@ -488,6 +493,11 @@ $js = <<<JS
                     .catch(function(){alert('{$deleteFailedLabel}');});
             });
         },
+        editSelected: function() {
+            var c = document.querySelectorAll('.device-checkbox:checked');
+            if (!c.length) return;
+            DeviceManager.openEdit(parseInt(c[0].value));
+        },
         confirmDelete: function(deviceId, name) {
             var msg = i18n.confirm_delete_device.replace('{name}', name);
             Common.showConfirm(msg, function() {
@@ -552,6 +562,7 @@ $js = <<<JS
             pkLabel.appendChild(document.createTextNode('PK'));
             pkLabel.title = '{$pkLabel}';
             row.appendChild(pkLabel);
+
             var saveBtn = document.createElement('button');
             saveBtn.className = 'ledger-btn ledger-btn-primary ledger-btn-sm';
             saveBtn.textContent = '{$saveLabel}';
@@ -734,6 +745,13 @@ $js = <<<JS
 
     document.addEventListener('keydown',function(e){if(e.key==='Escape'){DeviceManager.closeModal();FieldManager.closeModal();ImportManager.closeModal();Common.hideConfirm()}});
     document.querySelectorAll('.ledger-modal-overlay').forEach(function(m){m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('active')})});
+    // 双击行编辑
+    document.querySelector('.ledger-table tbody').addEventListener('dblclick', function(e){
+        var tr = e.target.closest('tr');
+        if (!tr) return;
+        var cb = tr.querySelector('.device-checkbox');
+        if (cb) DeviceManager.openEdit(parseInt(cb.value));
+    });
 })();
 </script>
 JS;

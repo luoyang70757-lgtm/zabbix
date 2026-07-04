@@ -27,12 +27,17 @@ $totalCount = $data['total_count'] ?? 0;
 $totalPages = $data['total_pages'] ?? 1;
 $type       = $data['type'] ?? 'planning'; // 'planning' or 'domain'
 
-$pageTitle = ($type === 'domain')
-    ? LanguageManager::t('ip_domain_management')
-    : LanguageManager::t('ip_address_planning');
+$pageTitle = match ($type) {
+    'domain' => LanguageManager::t('ip_domain_management'),
+    'f5map'  => LanguageManager::t('ip_f5_mapping'),
+    default  => LanguageManager::t('ip_address_planning'),
+};
 
-$ipamAction = ($type === 'domain') ? 'ipam.domain' : 'ipam.planning';
-$isDomain = ($type === 'domain');
+$ipamAction = match ($type) {
+    'domain' => 'ipam.domain',
+    'f5map'  => 'ipam.f5map',
+    default  => 'ipam.planning',
+};
 
 
 $css = '
@@ -62,13 +67,14 @@ a.ipam-btn-primary, a.ipam-btn-primary:hover { color: #fff; text-decoration: non
 .ipam-btn-outline:focus, .ipam-btn-outline:active { background: #fff !important; color: var(--ipam-text) !important; outline: none !important; box-shadow: none !important; }
 button.ipam-btn:focus { outline: none !important; box-shadow: none !important; }
 .ipam-btn-sm { padding: 4px 10px; font-size: 12px; }
-.ipam-table-wrap { background: var(--ipam-card); border: 1px solid var(--ipam-border); border-radius: var(--ipam-radius); overflow-x: auto; box-shadow: var(--ipam-shadow); }
+.ipam-table-wrap { background: var(--ipam-card); border: 1px solid var(--ipam-border); border-radius: var(--ipam-radius); overflow-x: auto; box-shadow: var(--ipam-shadow); margin-bottom: 16px; }
 .ipam-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .ipam-table th { background: #f8fafc; padding: 10px 12px; text-align: left; font-weight: 600; color: var(--ipam-muted); border-bottom: 2px solid var(--ipam-border); white-space: nowrap; }
 .ipam-table th a { color: var(--ipam-muted); text-decoration: none; }
 .ipam-table th a:hover { color: var(--ipam-primary); }
-.ipam-table td { padding: 10px 12px; border-bottom: 1px solid var(--ipam-border); color: var(--ipam-text); vertical-align: middle; max-width: 300px; overflow: hidden; text-overflow: ellipsis; }
-.ipam-table tr:hover td { background: #f8fafc; }
+.ipam-table td { padding: 10px 12px; border-bottom: 1px solid var(--ipam-border); color: var(--ipam-text); vertical-align: middle; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.ipam-table tbody tr { cursor: pointer; }
+.ipam-table tbody tr:hover td { background: #f8fafc; }
 .actions-col { white-space: nowrap; text-align: right; }
 .ipam-pagination { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; font-size: 13px; color: var(--ipam-muted); }
 .ipam-pagination .page-links { display: flex; gap: 4px; }
@@ -102,31 +108,50 @@ button.ipam-btn:focus { outline: none !important; box-shadow: none !important; }
 .ipam-empty { text-align: center; padding: 40px; color: var(--ipam-muted); }
 .ipam-empty p { margin: 8px 0; }
 
-.ipam-header-bar {
-    display: flex;
-    gap: 0;
+/* 表头 (与表格同一 table-layout，保证竖线对齐) */
+.ipam-table thead td {
     background: var(--ipam-primary, #2563eb);
-    border-radius: 6px;
-    padding: 0;
-    margin-bottom: 16px;
-    overflow: hidden;
-}
-.ipam-header-bar .hdr-item {
-    flex: 1;
-    padding: 10px 8px;
     color: #fff;
     font-size: 12px;
     font-weight: 600;
+    padding: 10px 12px;
     text-align: center;
     border-right: 1px solid rgba(255,255,255,0.15);
+    border-bottom: none;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     letter-spacing: 0.3px;
-    min-width: 0;
 }
-.ipam-header-bar .hdr-item:last-child {
+.ipam-table thead td:last-child {
     border-right: none;
+}
+.ipam-table thead .ipam-th-cb {
+    width: 40px;
+    text-align: center;
+    padding: 0;
+    vertical-align: middle;
+}
+.ipam-table thead .ipam-th-index {
+    width: 40px;
+    text-align: center;
+}
+.ipam-table th,
+.ipam-table td { border-right: 1px solid var(--ipam-border); }
+.ipam-table th:last-child,
+.ipam-table td:last-child { border-right: none; }
+.ipam-table td:nth-child(1) { width: 40px; text-align: center; }
+.ipam-table input[type="checkbox"] { outline: none; box-shadow: none; border: none; background: transparent; accent-color: var(--ipam-primary); }
+.ipam-table td:nth-child(2) { width: 40px; text-align: center; }
+.ipam-col-resize { position: relative; }
+.ipam-col-resize-handle {
+    position: absolute; right: -3px; top: 0; bottom: 0; width: 7px;
+    cursor: col-resize; z-index: 10;
+}
+.ipam-col-resize-handle:hover,
+.ipam-col-resize-handle.dragging {
+    background: var(--ipam-primary);
+    opacity: 0.25;
 }
 ';
 
@@ -161,19 +186,10 @@ $searchForm->addItem((new CDiv())->addClass('ipam-search-bar')
 );
 $container->addItem($searchForm);
 
-// ── 列名预览条 ──
-if (!empty($fields)) {
-    $headerBar = (new CDiv())->addClass('ipam-header-bar');
-    foreach ($fields as $field) {
-        $fieldName = htmlspecialchars($field['name']);
-        $headerBar->addItem((new CDiv($fieldName))->addClass('hdr-item')->setAttribute('title', $fieldName));
-    }
-    $container->addItem($headerBar);
-}
-
 // Batch bar
 $batchBar = (new CDiv())->setAttribute('id', 'item-batch-bar')->setAttribute('style', 'display:none;margin-bottom:12px;padding:8px 12px;background:#fff3cd;border:1px solid #ffc107;border-radius:6px;align-items:center;gap:8px')
-    ->addItem((new CTag('button', true, LanguageManager::t('Export Selected')))->setAttribute('onclick', 'ItemManager.exportSelected()')->addClass('ipam-btn ipam-btn-success ipam-btn-sm'))
+    ->addItem((new CTag('button', true, LanguageManager::t('Export Selected')))->setAttribute('onclick', 'ItemManager.exportSelected()')->addClass('ipam-btn ipam-btn-primary ipam-btn-sm'))
+    ->addItem((new CTag('button', true, LanguageManager::t('Edit')))->setAttribute('onclick', 'ItemManager.editSelected()')->addClass('ipam-btn ipam-btn-primary ipam-btn-sm'))
     ->addItem((new CTag('button', true, LanguageManager::t('Delete Selected')))->setAttribute('onclick', 'ItemManager.batchDelete()')->addClass('ipam-btn ipam-btn-danger ipam-btn-sm'))
     ->addItem((new CSpan(''))->setAttribute('id', 'item-selected-count')->setAttribute('style', 'font-size:13px;color:#856404'));
 $container->addItem($batchBar);
@@ -192,15 +208,20 @@ if (empty($items) && empty($fields)) {
     $table = new CTable();
     $table->addClass('ipam-table');
 
-    $headers = [];
-    $selectAll = (new CInput('checkbox', 'select_all', '1'))->setAttribute('onchange', 'ItemManager.toggleAll(this)')->addClass('item-select-all');
-    $headers[] = new CCol($selectAll);
-    $headers[] = LanguageManager::t('#');
-    foreach ($fields as $field) {
-        $headers[] = htmlspecialchars($field['name']);
-    }
-    $headers[] = LanguageManager::t('Actions');
-    $table->setHeader($headers);
+	$hdrCells = [];
+	$cbContainer = new CDiv();
+	$cbContainer->addStyle('display:flex;align-items:center;justify-content:center;height:100%');
+	$cbContainer->addItem((new CInput("checkbox", "select_all", "1"))->setAttribute("onchange", "ItemManager.toggleAll(this)")->addClass("item-select-all"));
+	$hdrCells[] = (new CCol($cbContainer))->addClass('ipam-th-cb');
+	$hdrCells[] = (new CCol(LanguageManager::t('#')))->addClass('ipam-th-index');
+	foreach ($fields as $field) {
+	    $fieldName = htmlspecialchars($field['name']);
+	    $hdrCells[] = (new CCol($fieldName))->addClass('ipam-th-field');
+	}
+	$table->setHeader($hdrCells);
+
+
+
 
     $rowNum = ($page - 1) * $pageSize;
     foreach ($items as $item) {
@@ -209,20 +230,13 @@ if (empty($items) && empty($fields)) {
         $cb = (new CInput('checkbox', 'item_cb_' . $item['item_id'], (string)$item['item_id']))
             ->setAttribute('onchange', 'ItemManager.updateBatchBar()')->addClass('item-checkbox');
         $row[] = new CCol($cb);
-        $row[] = new CCol((string)$rowNum);
+        $row[] = new CCol((string)$rowNum); // 自增序号
 
         foreach ($fields as $field) {
             $val = $item['field_values'][$field['field_id']] ?? '';
             $row[] = new CCol(htmlspecialchars((string)$val));
         }
 
-        $actions = (new CDiv())->addClass('actions-col');
-        $actions->addItem((new CTag('button', true, LanguageManager::t('Edit')))
-            ->setAttribute('onclick', "ItemManager.openEdit(" . $item['item_id'] . ")")->addClass('ipam-btn ipam-btn-primary ipam-btn-sm'));
-        $actions->addItem((new CTag('button', true, LanguageManager::t('Delete')))
-            ->setAttribute('onclick', "ItemManager.confirmDelete(" . $item['item_id'] . ", '#" . $item['item_id'] . "')")
-            ->addClass('ipam-btn ipam-btn-danger ipam-btn-sm')->setAttribute('style', 'margin-left:4px'));
-        $row[] = new CCol($actions);
 
         $table->addRow($row);
     }
@@ -238,8 +252,6 @@ if ($totalPages > 1) {
     $sizeSel = (new CDiv())->setAttribute('style', 'display:flex;align-items:center;gap:6px;font-size:13px');
     $sizeSel->addItem((new CSpan(LanguageManager::t('Show'))));
     $sizeSel->addItem((new CSelect('page_size'))->setAttribute('onchange', "location.href='{$pgBase}&page=1&page_size='+this.value")
-        ->addOption(new CSelectOption('10', '10'))
-        ->addOption(new CSelectOption('20', '20'))
         ->addOption(new CSelectOption('50', '50'))
         ->addOption(new CSelectOption('100', '100'))
         ->addOption(new CSelectOption('500', '500'))
@@ -490,6 +502,12 @@ $js = <<<JS
                     .catch(function(){alert('{$deleteFailedLabel}');});
             });
         },
+        editSelected: function() {
+            var c = document.querySelectorAll('.item-checkbox:checked');
+            if (!c.length) return;
+            var id = parseInt(c[0].value);
+            ItemManager.openEdit(id);
+        },
         confirmDelete: function(itemId, name) {
             var msg = i18n.confirm_delete_item.replace('{name}', name);
             Common.showConfirm(msg, function() {
@@ -717,6 +735,60 @@ $js = <<<JS
 
     document.addEventListener('keydown',function(e){if(e.key==='Escape'){ItemManager.closeModal();FieldManager.closeModal();ImportManager.closeModal();Common.hideConfirm()}});
     document.querySelectorAll('.ipam-modal-overlay').forEach(function(m){m.addEventListener('click',function(e){if(e.target===this)this.classList.remove('active')})});
+    // 双击行编辑
+    document.querySelector('.ipam-table tbody').addEventListener('dblclick', function(e){
+        var tr = e.target.closest('tr');
+        if (!tr) return;
+        var cb = tr.querySelector('.item-checkbox');
+        if (cb) ItemManager.openEdit(parseInt(cb.value));
+    });
+})();
+
+// ── 表头列宽拖动 ──
+(function() {
+    var table = document.querySelector('.ipam-table');
+    if (!table) return;
+    var thead = table.querySelector('thead');
+    if (!thead) return;
+    var hdrItems = thead.querySelectorAll('td');
+
+    // 列宽拖拽
+    var dragging = null, startX = 0, startW = 0, colIdx = 0;
+    hdrItems.forEach(function(item, idx) {
+        if (idx < 2 || idx === hdrItems.length - 1) return;
+        item.style.position = 'relative';
+        var handle = document.createElement('div');
+        handle.className = 'ipam-col-resize-handle';
+        handle.addEventListener('mousedown', function(e) {
+            e.preventDefault(); e.stopPropagation();
+            dragging = item; colIdx = idx;
+            startX = e.clientX;
+            startW = item.offsetWidth;
+            handle.classList.add('dragging');
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+        });
+        item.appendChild(handle);
+    });
+    document.addEventListener('mousemove', function(e) {
+        if (!dragging) return;
+        var diff = e.clientX - startX;
+        var newW = Math.max(60, startW + diff);
+        // table nth-child = colIdx + 1 (0=☐,1=#,2+=字段)
+        var nth = colIdx + 1;
+        var cells = document.querySelectorAll('.ipam-table tr td:nth-child(' + nth + ')');
+        cells.forEach(function(c) { c.style.width = newW + 'px'; c.style.maxWidth = 'none'; });
+        hdrItems[colIdx].style.width = newW + 'px';
+    });
+    document.addEventListener('mouseup', function() {
+        if (dragging) {
+            var h = dragging.querySelector('.ipam-col-resize-handle');
+            if (h) h.classList.remove('dragging');
+            dragging = null;
+            document.body.style.cursor = '';
+            document.body.style.userSelect = '';
+        }
+    });
 })();
 </script>
 JS;

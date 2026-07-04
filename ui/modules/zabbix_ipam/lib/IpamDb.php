@@ -17,6 +17,8 @@
 
 namespace Modules\ZabbixIpam\Lib;
 
+require_once __DIR__ . '/AuditLog.php';
+
 class IpamDb {
 
     /** @var \PDO|null 共享的 PDO 数据库连接，单例复用 */
@@ -199,11 +201,15 @@ class IpamDb {
 
     /**
      * 根据 mode 返回对应的一组表名
-     * @param  string $mode 'planning' 或 'domain'
+     * @param  string $mode 'planning' | 'domain' | 'f5map'
      * @return object { fields, items, values }
      */
     private static function tables(string $mode): object {
-        $prefix = ($mode === 'domain') ? 'ipam_domain' : 'ipam_planning';
+        $prefix = match ($mode) {
+            'domain' => 'ipam_domain',
+            'f5map'  => 'ipam_f5map',
+            default  => 'ipam_planning',
+        };
         return (object)[
             'fields' => "{$prefix}_fields",
             'items'  => "{$prefix}_items",
@@ -222,7 +228,7 @@ class IpamDb {
         $pdo = self::getPdo();
         $serial = self::serialType();
 
-        foreach (['planning', 'domain'] as $mode) {
+        foreach (['planning', 'domain', 'f5map'] as $mode) {
             $t = self::tables($mode);
 
             $fieldsTable = "CREATE TABLE IF NOT EXISTS {$t->fields} (
@@ -276,6 +282,9 @@ class IpamDb {
                 $pdo->exec("ALTER TABLE {$t->values} ADD CONSTRAINT uk_item_field_mig UNIQUE (item_id, field_id)");
             } catch (\Throwable $e) {}
         }
+
+        // 审计日志表
+        \Modules\ZabbixIpam\Lib\AuditLog::install();
     }
 
     // ══════════════════════════════════════

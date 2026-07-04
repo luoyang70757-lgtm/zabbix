@@ -8,6 +8,8 @@ namespace Modules\ZabbixIpam\Actions;
 use CController;
 require_once dirname(__DIR__) . '/lib/IpamDb.php';
 require_once dirname(__DIR__) . '/lib/LanguageManager.php';
+require_once dirname(__DIR__) . '/lib/AuditLog.php';
+use Modules\ZabbixIpam\Lib\AuditLog;
 use Modules\ZabbixIpam\Lib\IpamDb;
 use Modules\ZabbixIpam\Lib\LanguageManager;
 
@@ -29,7 +31,9 @@ class IpamFieldDelete extends CController {
     protected function doAction(): void {
         $mode = $_POST['mode'] ?? 'planning';
         try {
-            $deleted = IpamDb::deleteField((int)$this->getInput('field_id'), $mode);
+            $fid = (int)$this->getInput('field_id');
+            $deleted = IpamDb::deleteField($fid, $mode);
+            AuditLog::log('ipam', 'field_delete', 'field', $mode . ' field_id=' . $fid);
             echo json_encode(['success' => $deleted], JSON_UNESCAPED_UNICODE);
         } catch (\Throwable $e) {
             echo json_encode(['success' => false, 'error' => $e->getMessage()], JSON_UNESCAPED_UNICODE);

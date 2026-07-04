@@ -7,13 +7,17 @@
     "namespace": "ZabbixIpam",
     "author": "Major",
     "url": "https://github.com/X-Mars/zabbix_modules",
-    "description": "IP Address Management module with two sub-modules: IP Overall Planning and IP Domain Name Management. Fully customizable table headers with batch import/export via CSV.",
+    "description": "IP Address Management module with three sub-modules: IP Overall Planning, IP Domain Name Management and IP F5 Mapping. Fully customizable table headers with batch import/export via CSV.",
     "actions": {
         "ipam.planning": {
             "class": "IpamView",
             "view": "ipam.view"
         },
         "ipam.domain": {
+            "class": "IpamView",
+            "view": "ipam.view"
+        },
+        "ipam.f5map": {
             "class": "IpamView",
             "view": "ipam.view"
         },

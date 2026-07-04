@@ -9,8 +9,10 @@ namespace Modules\ZabbixLedger\Actions;
 use CController;
 require_once dirname(__DIR__) . '/lib/LedgerDb.php';
 require_once dirname(__DIR__) . '/lib/LanguageManager.php';
+require_once dirname(__DIR__) . '/lib/AuditLog.php';
 use Modules\ZabbixLedger\Lib\LedgerDb;
 use Modules\ZabbixLedger\Lib\LanguageManager;
+use Modules\ZabbixLedger\Lib\AuditLog;
 
 class LedgerDelete extends CController {
 
@@ -31,6 +33,7 @@ class LedgerDelete extends CController {
         $deviceId = (int)$this->getInput('device_id');
         try {
             $deleted = LedgerDb::deleteDevice($deviceId);
+            AuditLog::log('ledger', 'delete', 'record', 'id=' . $itemId);
             echo json_encode(['success' => $deleted], JSON_UNESCAPED_UNICODE);
         } catch (\Throwable $e) {
             echo json_encode(['success' => false, 'error' => $e->getMessage()], JSON_UNESCAPED_UNICODE);

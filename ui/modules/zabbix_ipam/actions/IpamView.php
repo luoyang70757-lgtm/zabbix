@@ -18,7 +18,7 @@ use Modules\ZabbixIpam\Lib\LanguageManager;
 
 class IpamView extends CController {
 
-    private const PAGE_SIZE_DEFAULT = 10;
+    private const PAGE_SIZE_DEFAULT = 50;
     private const PAGE_SIZE_MAX = 500;
 
     public function init(): void {
@@ -37,13 +37,19 @@ class IpamView extends CController {
     protected function doAction(): void {
         IpamDb::install();
 
-        // 从路由名检测页面类型：ipam.planning → planning（IP总体规划）, ipam.domain → domain
+        // 从路由名检测页面类型：ipam.planning → planning（IP总体规划）, ipam.domain → domain, ipam.f5map → f5map
         $action  = $this->getAction();
-        $type    = (strpos($action, 'domain') !== false) ? 'domain' : 'planning';
+        if (strpos($action, 'f5map') !== false) {
+            $type = 'f5map';
+        } elseif (strpos($action, 'domain') !== false) {
+            $type = 'domain';
+        } else {
+            $type = 'planning';
+        }
         $search  = trim((string)$this->getInput('search', ''));
         $page     = max(1, (int)$this->getInput('page', 1));
         $pageSize = (int)$this->getInput('page_size', self::PAGE_SIZE_DEFAULT);
-        $pageSize = max(10, min(self::PAGE_SIZE_MAX, $pageSize));
+        $pageSize = max(1, min(self::PAGE_SIZE_MAX, $pageSize));
 
         // 获取自定义字段
         $fields = IpamDb::getFields($type);
@@ -74,9 +80,11 @@ class IpamView extends CController {
             'type'        => $type,  // 'planning' 或 'domain'
         ]);
 
-        $pageTitle = ($type === 'domain')
-            ? LanguageManager::t('ip_domain_management')
-            : LanguageManager::t('ip_address_planning');
+        $pageTitle = match ($type) {
+            'domain' => LanguageManager::t('ip_domain_management'),
+            'f5map'  => LanguageManager::t('ip_f5_mapping'),
+            default  => LanguageManager::t('ip_address_planning'),
+        };
         $response->setTitle($pageTitle);
         $this->setResponse($response);
     }

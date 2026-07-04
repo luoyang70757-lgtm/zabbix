@@ -13,6 +13,8 @@
 
 namespace Modules\ZabbixNetworkLine\Lib;
 
+require_once __DIR__ . '/AuditLog.php';
+
 class NetlinDb {
 
     /** @var \PDO|null 共享的 PDO 数据库连接，单例复用 */
@@ -175,6 +177,9 @@ class NetlinDb {
         try {
             $pdo->exec("ALTER TABLE netline_values ADD CONSTRAINT uk_nv_item_field_mig UNIQUE (item_id, field_id)");
         } catch (\Throwable $e) {}
+
+        // 审计日志表
+        \Modules\ZabbixNetworkLine\Lib\AuditLog::install();
     }
 
     // ══════════════════════════════════════

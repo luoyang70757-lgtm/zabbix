@@ -13,6 +13,8 @@
 
 namespace Modules\ZabbixLedger\Lib;
 
+require_once __DIR__ . '/AuditLog.php';
+
 class LedgerDb {
 
     /** @var \PDO|null 共享的 PDO 数据库连接，单例复用 */
@@ -199,6 +201,9 @@ class LedgerDb {
         }
         // 兼容已有旧表：直接添加 UNIQUE 约束
         try { $pdo->exec("ALTER TABLE ledger_field_values ADD CONSTRAINT uk_ldev_field_mig UNIQUE (device_id, field_id)"); } catch (\Throwable $e) {}
+
+        // 审计日志表
+        \Modules\ZabbixLedger\Lib\AuditLog::install();
     }
 
     // ══════════════════════════════════════
@@ -226,7 +231,7 @@ class LedgerDb {
                     'options'    => $field['options'] ?? null,
                     'required'   => (int)($field['required'] ?? 0),
                     'is_pk'      => (int)($field['is_pk'] ?? 0),
-                ], 'field_id');
+                    ], 'field_id');
         }
 
         $max = (int)$pdo->query("SELECT COALESCE(MAX(sort_order),-1) FROM ledger_fields WHERE mode='{$mode}'")->fetchColumn();
@@ -274,13 +279,13 @@ class LedgerDb {
         $stmt = $pdo->prepare("INSERT INTO ledger_fields (name,field_type,sort_order,options,required,is_pk,mode) VALUES (:n,:t,:o,:opt,:r,:is_pk,:mode)");
         foreach ($defs as $i => $d) {
             $stmt->execute([
-                'n'      => $d['name'],
-                't'      => $d['field_type'] ?? 'text',
-                'o'      => $max + 1 + $i,
-                'opt'    => $d['options'] ?? null,
-                'r'      => (int)($d['required'] ?? 0),
-                'is_pk'  => (int)($d['is_pk'] ?? 0),
-                'mode'   => $mode,
+                'n'         => $d['name'],
+                't'         => $d['field_type'] ?? 'text',
+                'o'         => $max + 1 + $i,
+                'opt'       => $d['options'] ?? null,
+                'r'         => (int)($d['required'] ?? 0),
+                'is_pk'     => (int)($d['is_pk'] ?? 0),
+                'mode'      => $mode,
             ]);
             $id = (int)$pdo->lastInsertId();
             $q = $pdo->prepare("SELECT * FROM ledger_fields WHERE field_id=?");
@@ -549,6 +554,7 @@ class LedgerDb {
                         $pkVal = trim((string)$row[$pkMapColumn]);
                         if ($pkVal !== '') $existingPkValues[$pkVal] = true;
                     }
+
                 }
             }
             $pdo->commit();

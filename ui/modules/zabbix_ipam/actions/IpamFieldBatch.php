@@ -8,8 +8,10 @@ namespace Modules\ZabbixIpam\Actions;
 use CController;
 require_once dirname(__DIR__) . '/lib/IpamDb.php';
 require_once dirname(__DIR__) . '/lib/LanguageManager.php';
+require_once dirname(__DIR__) . '/lib/AuditLog.php';
 use Modules\ZabbixIpam\Lib\IpamDb;
 use Modules\ZabbixIpam\Lib\LanguageManager;
+use Modules\ZabbixIpam\Lib\AuditLog;
 
 class IpamFieldBatch extends CController {
 
@@ -41,6 +43,7 @@ class IpamFieldBatch extends CController {
 
         try {
             $created = IpamDb::batchCreateFields($defs, $mode);
+            AuditLog::log('ipam', 'field_create', 'field', $fieldType . ' batch ' . count($names) . ' fields');
             echo json_encode(['success' => true, 'created' => count($created), 'fields' => $created], JSON_UNESCAPED_UNICODE);
         } catch (\Throwable $e) {
             echo json_encode(['success' => false, 'error' => $e->getMessage()], JSON_UNESCAPED_UNICODE);

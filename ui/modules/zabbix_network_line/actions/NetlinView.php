@@ -16,7 +16,7 @@ use Modules\ZabbixNetworkLine\Lib\LanguageManager;
 
 class NetlinView extends CController {
 
-    private const PAGE_SIZE_DEFAULT = 10;
+    private const PAGE_SIZE_DEFAULT = 50;
     private const PAGE_SIZE_MAX = 500;
 
     public function init(): void {
@@ -38,7 +38,7 @@ class NetlinView extends CController {
         $search   = trim((string)$this->getInput('search', ''));
         $page     = max(1, (int)$this->getInput('page', 1));
         $pageSize = (int)$this->getInput('page_size', self::PAGE_SIZE_DEFAULT);
-        $pageSize = max(10, min(self::PAGE_SIZE_MAX, $pageSize));
+        $pageSize = max(1, min(self::PAGE_SIZE_MAX, $pageSize));
 
         $fields = NetlinDb::getFields();
 

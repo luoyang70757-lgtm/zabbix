@@ -45,7 +45,7 @@ class Module extends ModuleBase {
                         ->findOrAdd(_('Inventory'))
                         ->getSubmenu();
 
-                    // IP Address Management parent menu with two sub-pages
+                    // IP Address Management parent menu with three sub-pages
                     $ipamSubmenu = new CMenu();
                     $ipamSubmenu->add(
                         (new CMenuItem(LanguageManager::t('IP Overall Planning')))
@@ -54,6 +54,10 @@ class Module extends ModuleBase {
                     $ipamSubmenu->add(
                         (new CMenuItem(LanguageManager::t('IP Domain Management')))
                             ->setUrl((new CUrl('zabbix.php'))->setArgument('action', 'ipam.domain'), 'ipam.domain')
+                    );
+                    $ipamSubmenu->add(
+                        (new CMenuItem(LanguageManager::t('IP F5 Mapping')))
+                            ->setUrl((new CUrl('zabbix.php'))->setArgument('action', 'ipam.f5map'), 'ipam.f5map')
                     );
 
                     $inventoryMenu->add(

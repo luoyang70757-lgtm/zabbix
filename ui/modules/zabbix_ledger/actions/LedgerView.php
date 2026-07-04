@@ -18,7 +18,7 @@ use Modules\ZabbixLedger\Lib\LanguageManager;
 class LedgerView extends CController {
 
     /** @var int 默认每页行数 */
-    private const PAGE_SIZE_DEFAULT = 10;
+    private const PAGE_SIZE_DEFAULT = 50;
     /** @var int 最大每页行数 */
     private const PAGE_SIZE_MAX = 500;
 
@@ -46,7 +46,7 @@ class LedgerView extends CController {
         $search   = trim((string)$this->getInput('search', ''));
         $page     = max(1, (int)$this->getInput('page', 1));
         $pageSize = (int)$this->getInput('page_size', self::PAGE_SIZE_DEFAULT);
-        $pageSize = max(10, min(self::PAGE_SIZE_MAX, $pageSize)); // 限制范围 10-500
+        $pageSize = max(1, min(self::PAGE_SIZE_MAX, $pageSize));
 
         // 查询自定义字段
         $fields = LedgerDb::getFields();

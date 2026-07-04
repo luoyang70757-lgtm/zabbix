@@ -9,8 +9,10 @@ namespace Modules\ZabbixLedger\Actions;
 use CController;
 require_once dirname(__DIR__) . '/lib/LedgerDb.php';
 require_once dirname(__DIR__) . '/lib/LanguageManager.php';
+require_once dirname(__DIR__) . '/lib/AuditLog.php';
 use Modules\ZabbixLedger\Lib\LedgerDb;
 use Modules\ZabbixLedger\Lib\LanguageManager;
+use Modules\ZabbixLedger\Lib\AuditLog;
 
 class LedgerFieldBatch extends CController {
 
@@ -46,6 +48,7 @@ class LedgerFieldBatch extends CController {
 
         try {
             $created = LedgerDb::batchCreateFields($defs, $mode);
+            AuditLog::log('ledger', 'field_create', 'field', $fieldType . ' batch ' . count($names) . ' fields');
             echo json_encode(['success' => true, 'created' => count($created), 'fields' => $created], JSON_UNESCAPED_UNICODE);
         } catch (\Throwable $e) {
             echo json_encode(['success' => false, 'error' => $e->getMessage()], JSON_UNESCAPED_UNICODE);

@@ -8,8 +8,10 @@ namespace Modules\ZabbixNetworkLine\Actions;
 use CController;
 require_once dirname(__DIR__) . '/lib/NetlinDb.php';
 require_once dirname(__DIR__) . '/lib/LanguageManager.php';
+require_once dirname(__DIR__) . '/lib/AuditLog.php';
 use Modules\ZabbixNetworkLine\Lib\NetlinDb;
 use Modules\ZabbixNetworkLine\Lib\LanguageManager;
+use Modules\ZabbixNetworkLine\Lib\AuditLog;
 
 class NetlinFieldSave extends CController {
 
@@ -37,6 +39,8 @@ class NetlinFieldSave extends CController {
 
         try {
             $saved = NetlinDb::saveField($field);
+            $fieldAction = $field['field_id'] ? 'field_update' : 'field_create';
+            AuditLog::log('netlin', $fieldAction, 'field', $field['name']);
             echo json_encode(['success' => true, 'field' => $saved], JSON_UNESCAPED_UNICODE);
         } catch (\Throwable $e) {
             echo json_encode(['success' => false, 'error' => $e->getMessage()], JSON_UNESCAPED_UNICODE);

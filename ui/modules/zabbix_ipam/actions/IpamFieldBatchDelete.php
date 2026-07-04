@@ -8,8 +8,10 @@ namespace Modules\ZabbixIpam\Actions;
 use CController;
 require_once dirname(__DIR__) . '/lib/IpamDb.php';
 require_once dirname(__DIR__) . '/lib/LanguageManager.php';
+require_once dirname(__DIR__) . '/lib/AuditLog.php';
 use Modules\ZabbixIpam\Lib\IpamDb;
 use Modules\ZabbixIpam\Lib\LanguageManager;
+use Modules\ZabbixIpam\Lib\AuditLog;
 
 class IpamFieldBatchDelete extends CController {
 
@@ -34,6 +36,8 @@ class IpamFieldBatchDelete extends CController {
 
         try {
             $deleted = IpamDb::batchDeleteFields($ids, $mode);
+            $delFids = explode(',', $_POST['ids'] ?? '');
+            AuditLog::log('ipam', 'field_delete', 'field', 'batch ' . count($delFids) . ' fields');
             echo json_encode(['success' => true, 'deleted' => $deleted], JSON_UNESCAPED_UNICODE);
         } catch (\Throwable $e) {
             echo json_encode(['success' => false, 'error' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
