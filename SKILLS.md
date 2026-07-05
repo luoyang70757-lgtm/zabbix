@@ -4,7 +4,7 @@
 
 ---
 
-## 一、Zabbix 前端模块（10 个）
+## 一、Zabbix 前端模块（11 个）
 
 位置：`ui/modules/` | 访问：`http://127.0.0.1:8080` → Administration → General → Modules → Scan directory
 
@@ -142,12 +142,41 @@
 
 - **ID**：`discovery_neighbors_popup`
 - **目录**：`zabbix_discovery-neighbors/`
-- **功能**：在主机上下文菜单中扩展"邻居发现"弹窗。通过 SNMP 实时查询 LLDP/CDP/EDP 邻居，SVG 交互式拓扑可视化（按协议着色），自动匹配 Zabbix 已注册主机（可点击跳转），递归按需发现非 Zabbix 设备，自动宏解析（`{$SNMP_COMMUNITY}`）
-- **菜单路径**：主机右键菜单 → Links → Ver Vizinhos (LLDP/CDP)
-- **路由**：`menu.popup` / `discovery.popup`
-- **数据库表**：无（通过 SNMP + Zabbix API）
-- **依赖**：`php-snmp` 扩展、网络设备需开启 SNMP v1/v2c 及 LLDP/CDP/EDP
+- **类型**：SNMP 实时查询 + 纯客户端 SVG 拓扑
+- **入口**：**主机右键菜单** → Links → View Neighbors (LLDP/CDP)（非页面菜单）
+- **控制器**：
+  - `menupopup` — `MenuPopupExtended`：扩展主机右键菜单，仅对 **有 SNMP 接口** 的主机显示菜单项
+  - `discovery.popup` — `DiscoveryPopup`：主控制器，协调发现流程
+- **服务层（M 模型）**：
+  - `SnmpDiscoveryService` — SNMP Walk 封装、LLDP/CDP/EDP 三种协议发现、Hex-STRING 解码、分发设备识别
+  - `ZabbixApiResolver` — 邻居名称/IP → Zabbix 已注册主机匹配（按名称→按 IP 双策略）
+  - `MacroResolverService` — 解析 `{$SNMP_COMMUNITY}` 等 Zabbix 宏为实际值
+- **视图**：`popup.view.php` — JSON → Zabbix Overlay 弹窗（非独立页面）
+  - SVG 径向拓扑图（Vanilla JS，零外部库依赖）
+  - 协议颜色编码：LLDP=紫、CDP=橙、EDP=红
+  - 悬停高亮、全屏、递归点击导航
+- **路由**：`menu.popup`（菜单扩展）/ `discovery.popup`（弹窗内容）
+- **数据库表**：无
+- **权限**：Zabbix 角色权限集成（需 `Monitoring → Hosts` 或 `Problems` 读权限）
+- **依赖**：`php-snmp` 扩展、目标设备需开启 SNMP v1/v2c 及 LLDP/CDP/EDP
+- **特点**：实时查询无缓存、从前端服务器直接发 SNMP（非 Server/Proxy）、不支持 SNMPv3
 - **作者**：[Peterson Basso](https://github.com/petersonbasso)（外部贡献，MIT 协议）
+
+---
+
+### 11. Zabbix Network Topology（网络拓扑）`v1.0.0`
+
+- **ID**：`zabbix-network-topology`
+- **目录**：`zabbix_network_topology/`
+- **类型**：SNMP 实时发现 + SVG 拓扑可视化 + 数据库缓存
+- **入口**：**全页面** → Inventory → Network Topology
+- **功能**：自动遍历所有有 SNMP 接口的 Zabbix 主机，执行 LLDP/CDP/EDP 发现，将结果缓存到数据库，以交互式 SVG 拓扑图展示全网设备关系。支持节点拖拽、悬停高亮、滚轮缩放、全屏模式
+- **路由**：
+  - 页面：`nettopo.view`
+  - AJAX：`nettopo.discover` / `nettopo.refresh`
+- **数据库表**：`net_topo_nodes`、`net_topo_edges`（自动建表，MySQL/PostgreSQL）
+- **依赖**：`php-snmp` 扩展、目标设备需开启 SNMP v1/v2c 及 LLDP/CDP/EDP
+- **数据流**：Zabbix API 获取 SNMP 主机 → SNMP Walk 发现邻居 → 写入 DB 缓存 → SVG 渲染
 
 ---
 
@@ -269,8 +298,12 @@ zabbix_jumpserver
   └── HTTP Signature (hmac-sha256) 认证，凭据存 data/config.json
 
 zabbix_discovery-neighbors
-  └── php-snmp 直接查询设备 + Zabbix API 匹配主机
-  └── SVG 拓扑客户端渲染，递归按需发现
+  └── 右键菜单触发 → Overlay 弹窗（非独立页面）
+  └── php-snmp 直接查询设备（LLDP→CDP→EDP 自动降级）
+  └── MacroResolverService 解析 {$SNMP_COMMUNITY} 宏
+  └── ZabbixApiResolver 按名称/IP 匹配已注册主机
+  └── SnmpDiscoveryService: Hex-STRING解码、分发设备识别、ifName端口映射
+  └── SVG 径向拓扑图（Vanilla JS，零外部库）+ 递归点击导航
 ```
 
 ### 可视化+数据持久化模块

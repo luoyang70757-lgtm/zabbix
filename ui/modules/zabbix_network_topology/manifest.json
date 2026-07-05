@@ -1,0 +1,22 @@
+{
+    "manifest_version": 2.0,
+    "id": "zabbix-network-topology",
+    "name": "Zabbix Network Topology",
+    "version": "1.0.0",
+    "namespace": "ZabbixNetworkTopology",
+    "author": "Major",
+    "url": "https://github.com/X-Mars/zabbix_modules",
+    "description": "Real-time network topology visualization — discover LLDP/CDP neighbors across all SNMP devices and display as an interactive SVG graph with detailed connection table.",
+    "actions": {
+        "nettopo.view": {
+            "class": "NetTopology",
+            "view": "nettopology"
+        },
+        "nettopo.discover": {
+            "class": "NetTopologyDiscover"
+        },
+        "nettopo.refresh": {
+            "class": "NetTopologyRefresh"
+        }
+    }
+}

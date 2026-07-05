@@ -20,6 +20,7 @@
 | 8 | [报表系统](ui/modules/zabbix_reports/README.md) | v1.1.0 | Zabbix API + PDF 导出 | Reports → Zabbix Reports |
 | 9 | [SNMP 助手](ui/modules/zabbix_snmp/README.md) | v1.0.0 | 本机命令+API 交互 | Data collection → SNMP Assistant |
 | 10 | [LLDP/CDP 邻居发现](ui/modules/zabbix_discovery-neighbors/README.md) | v1.0.0 | SNMP 直接查询+SVG 拓扑 | 主机右键菜单 → Links |
+| 11 | [网络拓扑](ui/modules/zabbix_network_topology/README.md) | v1.0.0 | SNMP 发现+SVG 拓扑+DB 缓存 | Inventory → Network Topology |
 
 ---
 
