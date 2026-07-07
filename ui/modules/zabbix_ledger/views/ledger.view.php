@@ -143,6 +143,10 @@ button.ledger-btn:focus { outline: none !important; box-shadow: none !important;
     background: var(--ledger-primary);
     opacity: 0.25;
 }
+.ldg-th-draggable { cursor: grab; }
+.ldg-th-draggable:active { cursor: grabbing; }
+.ldg-th-dragging { opacity: 0.5; }
+.ldg-th-drop-hover { background: #e0f2fe !important; border-left: 3px solid var(--ledger-primary, #2563eb) !important; border-right: 3px solid var(--ledger-primary, #2563eb) !important; }
 ';
 
 $styleTag = new CTag('style', true, $css);
@@ -189,13 +193,10 @@ $container->addItem($batchBar);
 // Table
 $tableWrap = (new CDiv())->addClass('ledger-table-wrap');
 
-if (empty($devices) && empty($fields)) {
+if (empty($fields)) {
     $tableWrap->addItem((new CDiv())->addClass('ledger-empty')
         ->addItem((new CTag('p', true, LanguageManager::t('No custom fields defined.'))))
     );
-} elseif (empty($devices)) {
-    $emptyMsg = $search !== '' ? LanguageManager::t('No devices match your search.') : LanguageManager::t('No devices found.');
-    $tableWrap->addItem((new CDiv())->addClass('ledger-empty')->addItem((new CTag('p', true, $emptyMsg))));
 } else {
     $table = new CTable();
     $table->addClass('ledger-table');
@@ -208,27 +209,33 @@ if (empty($devices) && empty($fields)) {
     $hdrCells[] = (new CCol(LanguageManager::t('#')))->addClass('ldg-th-index');
     foreach ($fields as $field) {
         $fieldName = htmlspecialchars($field['name']);
-        $hdrCells[] = (new CCol($fieldName))->addClass('ldg-th-field');
+        $hdrCells[] = (new CCol($fieldName))->addClass('ldg-th-field')->setAttribute('data-field-id', (string)$field['field_id']);
     }
     $table->setHeader($hdrCells);
 
-    $rowNum = ($page - 1) * $pageSize;
-    foreach ($devices as $device) {
-        $rowNum++;
-        $row = [];
-        $cb = (new CInput('checkbox', 'device_cb_' . $device['device_id'], (string)$device['device_id']))
-            ->setAttribute('onchange', 'DeviceManager.updateBatchBar()')->addClass('device-checkbox');
-        $row[] = new CCol($cb);
-        $row[] = new CCol((string)$rowNum);
+    if (empty($devices)) {
+        $emptyMsg = $search !== '' ? LanguageManager::t('No devices match your search.') : LanguageManager::t('No devices found.');
+        $colCount = count($fields) + 2;
+        $table->addRow([(new CCol($emptyMsg))->setAttribute('colspan', (string)$colCount)->addStyle('text-align:center;padding:20px;color:var(--font-color,#8b949e)')]);
+    } else {
+        $rowNum = ($page - 1) * $pageSize;
+        foreach ($devices as $device) {
+            $rowNum++;
+            $row = [];
+            $cb = (new CInput('checkbox', 'device_cb_' . $device['device_id'], (string)$device['device_id']))
+                ->setAttribute('onchange', 'DeviceManager.updateBatchBar()')->addClass('device-checkbox');
+            $row[] = new CCol($cb);
+            $row[] = new CCol((string)$rowNum);
 
-        foreach ($fields as $field) {
-            $val = $device['field_values'][$field['field_id']] ?? '';
-            $row[] = new CCol(htmlspecialchars((string)$val));
+            foreach ($fields as $field) {
+                $val = $device['field_values'][$field['field_id']] ?? '';
+                $row[] = new CCol(htmlspecialchars((string)$val));
+            }
+
+
+
+            $table->addRow($row);
         }
-
-
-
-        $table->addRow($row);
     }
     $tableWrap->addItem($table);
 }
@@ -489,7 +496,7 @@ $js = <<<JS
                 var fd=new FormData();fd.append('action','ledger.batchdelete');fd.append('ids',ids.join(','));
                 fetch('zabbix.php',{method:'POST',body:fd})
                     .then(function(r){return r.json()})
-                    .then(function(d){if(d.success)location.reload();else alert(d.error||'{$deleteFailedLabel}');})
+                    .then(function(d){if(!d.success){alert(d.error||'{$deleteFailedLabel}');return}if(d.message){alert(d.message);if(d.deleted===0)return}location.reload()})
                     .catch(function(){alert('{$deleteFailedLabel}');});
             });
         },
@@ -606,7 +613,7 @@ $js = <<<JS
             if(!c.length) return;
             var ids = Array.from(c).map(function(cb){return cb.value});
             var msg = '{$confirmBatchDelete}'.replace('{count}',ids.length);
-            Common.showConfirm(msg,function(){var fd=new FormData();fd.append('action','ledger.field.batchdelete');fd.append('ids',ids.join(','));fetch('zabbix.php',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(d){if(d.success)location.reload();else alert(d.error||'{$deleteFailedLabel}')}).catch(function(){alert('{$deleteFailedLabel}')})});
+            Common.showConfirm(msg,function(){var fd=new FormData();fd.append('action','ledger.field.batchdelete');fd.append('ids',ids.join(','));fetch('zabbix.php',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(d){if(!d.success){alert(d.error||'{$deleteFailedLabel}');return}if(d.message){alert(d.message);if(d.deleted===0)return}location.reload()}).catch(function(){alert('{$deleteFailedLabel}')})});
         },
         batchCreate: function() {
             var names=document.getElementById('batch-field-names').value.trim();
@@ -752,6 +759,97 @@ $js = <<<JS
         var cb = tr.querySelector('.device-checkbox');
         if (cb) DeviceManager.openEdit(parseInt(cb.value));
     });
+
+    // ── 列头拖动排序 ──
+    (function() {
+        var table = document.querySelector('.ledger-table');
+        if (!table) return;
+        var thead = table.querySelector('thead');
+        if (!thead) return;
+        var hdrRow = thead.querySelector('tr');
+        if (!hdrRow) return;
+        var cells = Array.from(hdrRow.children);
+        var dragSrc = null, dragSrcIdx = -1;
+
+        cells.forEach(function(cell, idx) {
+            if (idx < 2 || !cell.hasAttribute('data-field-id')) return;
+            cell.setAttribute('draggable', 'true');
+            cell.style.cursor = 'grab';
+
+            cell.addEventListener('dragstart', function(e) {
+                if (e.target.classList.contains('ledger-col-resize-handle')) { e.preventDefault(); return; }
+                dragSrc = this; dragSrcIdx = idx;
+                this.style.opacity = '0.4';
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', this.getAttribute('data-field-id'));
+            });
+
+            cell.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+            });
+
+            cell.addEventListener('dragenter', function(e) {
+                e.preventDefault();
+                if (dragSrc !== this) this.style.background = '#e0f2fe';
+            });
+
+            cell.addEventListener('dragleave', function() {
+                this.style.background = '';
+            });
+
+            cell.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.style.background = '';
+                if (!dragSrc || dragSrc === this) return;
+
+                var toIdx = Array.from(hdrRow.children).indexOf(this);
+                if (dragSrcIdx < toIdx) {
+                    hdrRow.insertBefore(dragSrc, this.nextSibling);
+                } else {
+                    hdrRow.insertBefore(dragSrc, this);
+                }
+                cells = Array.from(hdrRow.children);
+
+                var tbody = table.querySelector('tbody');
+                if (tbody) {
+                    tbody.querySelectorAll('tr').forEach(function(row) {
+                        var rc = Array.from(row.children);
+                        if (dragSrcIdx < rc.length && toIdx < rc.length) {
+                            var col = rc[dragSrcIdx];
+                            if (dragSrcIdx < toIdx) {
+                                row.insertBefore(col, rc[toIdx].nextSibling);
+                            } else {
+                                row.insertBefore(col, rc[toIdx]);
+                            }
+                        }
+                    });
+                }
+
+                var newOrder = [];
+                Array.from(hdrRow.children).forEach(function(c) {
+                    var fid = c.getAttribute('data-field-id');
+                    if (fid) newOrder.push(fid);
+                });
+                if (newOrder.length > 0) {
+                    var xhr = new XMLHttpRequest();
+                    xhr.open('POST', 'zabbix.php?action=ledger.field.reorder', false);
+                    xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+                    try {
+                        xhr.send('field_ids=' + encodeURIComponent(newOrder.join(',')) + '&mode=offline');
+                        var r = JSON.parse(xhr.responseText);
+                        if (!r.success) console.error('[Reorder] error:', r.error);
+                    } catch(ex) { console.error('[Reorder] failed:', ex); }
+                }
+            });
+
+            cell.addEventListener('dragend', function() {
+                this.style.opacity = '1';
+                cells.forEach(function(c) { c.style.background = ''; });
+                dragSrc = null; dragSrcIdx = -1;
+            });
+        });
+    })();
 })();
 </script>
 JS;

@@ -1,4 +1,9 @@
 <?php
+/**
+ * JumpServer 堡垒机 — 远程 ID 获取
+ *
+ * @package Modules\ZabbixJumpserver\Actions
+ */
 
 namespace Modules\ZabbixJumpserver\Actions;
 

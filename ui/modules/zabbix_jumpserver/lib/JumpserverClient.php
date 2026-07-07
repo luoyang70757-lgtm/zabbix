@@ -1,4 +1,11 @@
 <?php
+/**
+ * JumpServer API 客户端
+ *
+ * HTTP API 通信封装
+ *
+ * @package Modules\ZabbixJumpserver\Lib
+ */
 
 namespace Modules\ZabbixJumpserver\Lib;
 

@@ -1,4 +1,11 @@
 <?php
+/**
+ * Zabbix 版本兼容层
+ *
+ * 自动检测 Zabbix 6.0/7.0，统一 API
+ *
+ * @package Modules\ZabbixSnmp\Lib
+ */
 
 namespace Modules\ZabbixSnmp\Lib;
 

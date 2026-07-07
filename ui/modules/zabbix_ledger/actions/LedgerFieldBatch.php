@@ -16,19 +16,33 @@ use Modules\ZabbixLedger\Lib\AuditLog;
 
 class LedgerFieldBatch extends CController {
 
+    /**
+     * 初始化：禁用 CSRF 验证（兼容 Zabbix 6.x/7.x）
+     */
     public function init(): void {
         if (method_exists($this, 'disableCsrfValidation')) $this->disableCsrfValidation();
         elseif (method_exists($this, 'disableSIDvalidation')) $this->disableSIDvalidation();
     }
 
+    /**
+     * 校验输入参数
+     * @return bool 参数合法返回 true
+     */
     protected function checkInput(): bool {
         $ret = $this->validateInput(['names' => 'required|string']);
         if (!$ret) { echo json_encode(['success' => false, 'error' => LanguageManager::t('invalid_input')], JSON_UNESCAPED_UNICODE); exit; }
         return $ret;
     }
 
+    /**
+     * 检查用户权限
+     * @return bool 有权限返回 true
+     */
     protected function checkPermissions(): bool { return $this->getUserType() >= USER_TYPE_ZABBIX_USER; }
 
+    /**
+     * 批量创建表头字段
+     */
     protected function doAction(): void {
         $namesStr  = trim((string)$this->getInput('names'));
         $mode      = trim((string)($_POST['mode'] ?? 'offline'));

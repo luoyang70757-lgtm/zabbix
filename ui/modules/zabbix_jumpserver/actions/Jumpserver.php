@@ -1,4 +1,9 @@
 <?php
+/**
+ * JumpServer 堡垒机 — 主页控制器
+ *
+ * @package Modules\ZabbixJumpserver\Actions
+ */
 
 namespace Modules\ZabbixJumpserver\Actions;
 

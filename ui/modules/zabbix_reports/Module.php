@@ -1,4 +1,11 @@
 <?php
+/**
+ * 报表系统 — 模块入口文件
+ *
+ * 注册模块的菜单路由和自动加载逻辑
+ *
+ * @package Modules\ZabbixReports
+ */
 
 namespace Modules\ZabbixReports;
 

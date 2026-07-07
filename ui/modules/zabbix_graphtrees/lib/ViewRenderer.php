@@ -1,4 +1,11 @@
 <?php
+/**
+ * 视图渲染器
+ *
+ * 兼容 Zabbix 各版本的页面渲染封装
+ *
+ * @package Modules\ZabbixGraphTrees\Lib
+ */
 
 namespace Modules\ZabbixGraphTrees\Lib;
 

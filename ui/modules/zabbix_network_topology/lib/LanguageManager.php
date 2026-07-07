@@ -1,4 +1,11 @@
 <?php
+/**
+ * 语言管理器
+ *
+ * 提供中英文双语翻译
+ *
+ * @package Modules\ZabbixNetworkTopology\Lib
+ */
 
 namespace Modules\ZabbixNetworkTopology\Lib;
 

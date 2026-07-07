@@ -1,4 +1,11 @@
 <?php
+/**
+ * 网络拓扑 — 模块入口文件
+ *
+ * 注册模块的菜单路由和自动加载逻辑
+ *
+ * @package Modules\ZabbixNetworkTopology
+ */
 
 namespace Modules\ZabbixNetworkTopology;
 

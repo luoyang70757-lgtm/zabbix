@@ -1,4 +1,11 @@
 <?php
+/**
+ * 语言管理器
+ *
+ * 提供中英文双语翻译
+ *
+ * @package Modules\ZabbixNetworkLine\Lib
+ */
 
 namespace Modules\ZabbixNetworkLine\Lib;
 
@@ -30,7 +37,7 @@ class LanguageManager {
             'No records match your search.' => '没有匹配的记录。',
             'No custom fields defined.' => '未定义自定义字段，请点击"管理表头"添加。',
             'confirm_delete_item' => '确定要删除记录 "{name}" 吗？此操作不可撤销。',
-            'confirm_delete_field' => '确定要删除字段 "{name}" 吗？相关数据将被清除。',
+            'confirm_delete_field' => '确定要删除字段 "{name}" 吗？如有数据则无法删除。',
             'save_success' => '保存成功',
             'save_failed' => '保存失败',
             'delete_success' => '删除成功',
@@ -70,7 +77,7 @@ class LanguageManager {
             'Deselect All' => '取消全选',
             'Delete Selected' => '删除选中',
             'selected' => '已选',
-            'confirm_batch_delete' => '确定要删除选中的 {count} 个字段吗？相关数据将被清除。',
+            'confirm_batch_delete' => '确定要删除选中的 {count} 个字段吗？有数据的字段将被跳过。',
             'confirm_batch_delete_items' => '确定要删除选中的 {count} 条记录吗？此操作不可撤销。',
             'Filter' => '筛选',
             'Close' => '关闭',
@@ -105,7 +112,7 @@ class LanguageManager {
             'No records match your search.' => 'No records match your search.',
             'No custom fields defined.' => 'No custom fields defined. Click "Manage Fields" to add.',
             'confirm_delete_item' => 'Are you sure you want to delete record "{name}"? This cannot be undone.',
-            'confirm_delete_field' => 'Are you sure you want to delete field "{name}"? Related data will be cleared.',
+            'confirm_delete_field' => 'Are you sure you want to delete field "{name}"? Fields with data cannot be deleted.',
             'save_success' => 'Saved successfully',
             'save_failed' => 'Save failed',
             'delete_success' => 'Deleted successfully',
@@ -145,7 +152,7 @@ class LanguageManager {
             'Deselect All' => 'Deselect All',
             'Delete Selected' => 'Delete Selected',
             'selected' => 'selected',
-            'confirm_batch_delete' => 'Are you sure you want to delete {count} selected fields? Related data will be cleared.',
+            'confirm_batch_delete' => 'Are you sure you want to delete {count} selected fields? Fields with data will be skipped.',
             'confirm_batch_delete_items' => 'Are you sure you want to delete {count} selected records? This cannot be undone.',
             'Filter' => 'Filter',
             'Close' => 'Close',

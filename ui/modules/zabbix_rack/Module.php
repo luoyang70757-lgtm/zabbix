@@ -1,4 +1,11 @@
 <?php
+/**
+ * 机柜管理 — 模块入口文件
+ *
+ * 注册模块的菜单路由和自动加载逻辑
+ *
+ * @package Modules\ZabbixRack
+ */
 
 namespace Modules\ZabbixRack;
 

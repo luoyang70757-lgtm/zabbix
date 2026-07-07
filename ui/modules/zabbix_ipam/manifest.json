@@ -42,6 +42,9 @@
         "ipam.field.batchdelete": {
             "class": "IpamFieldBatchDelete"
         },
+        "ipam.field.reorder": {
+            "class": "IpamFieldReorder"
+        },
         "ipam.import": {
             "class": "IpamImport"
         },

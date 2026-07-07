@@ -1,4 +1,9 @@
 <?php
+/**
+ * SNMP 助手 — MIB 浏览主页
+ *
+ * @package Modules\ZabbixSnmp\Actions
+ */
 
 namespace Modules\ZabbixSnmp\Actions;
 

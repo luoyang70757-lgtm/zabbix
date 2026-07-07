@@ -34,6 +34,9 @@
         "ledger.field.batchdelete": {
             "class": "LedgerFieldBatchDelete"
         },
+        "ledger.field.reorder": {
+            "class": "LedgerFieldReorder"
+        },
         "ledger.import": {
             "class": "LedgerImport"
         },

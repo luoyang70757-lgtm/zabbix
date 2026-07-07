@@ -1,4 +1,11 @@
 <?php
+/**
+ * 报表视图助手
+ *
+ * 日期选择和图表数据组织
+ *
+ * @package Modules\ZabbixReports\Lib
+ */
 
 namespace Modules\ZabbixReports\Lib;
 

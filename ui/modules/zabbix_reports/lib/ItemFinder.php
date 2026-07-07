@@ -1,4 +1,11 @@
 <?php
+/**
+ * 监控项查找器
+ *
+ * 按关键词搜索 Zabbix 监控项
+ *
+ * @package Modules\ZabbixReports\Lib
+ */
 
 namespace Modules\ZabbixReports\Lib;
 

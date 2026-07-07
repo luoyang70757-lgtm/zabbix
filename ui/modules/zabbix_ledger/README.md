@@ -7,13 +7,22 @@
 | 功能 | 说明 |
 |------|------|
 | **自定义字段** | 完全动态的表头设计——运行时增删改文本/数字/下拉选择/日期字段 |
-| **EAV 数据模型** | 实体-属性-值存储模式，每条设备记录可持有任意字段值，无需变更数据库结构 |
+| **列头拖拽排序** | 拖拽表头列即可交换顺序，松开自动保存到数据库 |
+| **列宽拖动** | 拖拽列边框即可调整表格列宽 |
+| **空数据表头** | 即使无数据记录，表头仍然显示 |
+| **字段重名校验** | 新增字段时自动检查名称是否已存在，拒绝重复 |
+| **字段删除保护** | 有非空数据的字段不可删除，防止误操作 |
+| **EAV 数据模型** | 实体-属性-值存储模式，无需变更数据库结构 |
 | **批量导入** | 支持 CSV 和 XLSX 文件上传，自动按列名匹配字段 |
-| **CSV 导出** | 导出全部或选中设备为 UTF-8 BOM 格式 CSV（兼容 Excel） |
+| **CSV 导出** | 导出全部或选中设备为 UTF-8 BOM 格式 CSV，文件名带时间戳 |
+| **CSV 模板下载** | 下载带当前表头的导入模板 |
 | **批量操作** | 支持批量删除、编辑、导出多条记录 |
 | **搜索与分页** | 跨所有字段值的全文搜索，支持切换每页显示条数 |
+| **自动建表** | 首次访问自动创建数据表（幂等、零运维） |
+| **孤儿数据清理** | 自动清理无对应记录的值数据 |
+| **事务隔离** | 导入使用 SAVEPOINT 逐行隔离 |
 | **审计日志** | 所有增删改查导入操作自动记录到 `audit_log` 表 |
-| **多数据库支持** | 自动从 Zabbix 全局 `$DB` 配置检测 MySQL 和 PostgreSQL |
+| **多数据库支持** | 自动检测 MySQL 和 PostgreSQL |
 | **双语界面** | 简体中文和英文，根据用户语言偏好自动切换 |
 | **Zabbix 兼容** | 兼容 Zabbix 6.0 和 7.x 版本（自动检测） |
 
@@ -22,19 +31,20 @@
 ```
 zabbix_ledger/
 ├── Module.php                     # 模块入口——注册菜单到 Inventory 下
-├── manifest.json                  # 模块元数据与动作路由（11 个动作）
+├── manifest.json                  # 模块元数据与动作路由（13 个动作）
 ├── actions/
 │   ├── LedgerView.php             # 主页面控制器——渲染设备表格
 │   ├── LedgerSave.php             # 创建/更新设备记录（AJAX）
 │   ├── LedgerDelete.php           # 删除单条设备记录（AJAX）
 │   ├── LedgerBatchDelete.php      # 批量删除设备记录（AJAX）
-│   ├── LedgerExport.php           # CSV 导出——全部或指定 ID
+│   ├── LedgerExport.php           # CSV 导出——全部或指定 ID，文件名带时间戳
 │   ├── LedgerImport.php           # CSV/XLSX 导入——自动映射+列匹配
 │   ├── LedgerTemplate.php         # 下载 CSV 导入模板
 │   ├── LedgerFieldSave.php        # 保存自定义字段定义（AJAX）
-│   ├── LedgerFieldDelete.php      # 删除自定义字段（AJAX）
+│   ├── LedgerFieldDelete.php      # 删除自定义字段（AJAX，有数据保护）
 │   ├── LedgerFieldBatch.php       # 批量创建自定义字段（AJAX）
-│   └── LedgerFieldBatchDelete.php # 批量删除自定义字段（AJAX）
+│   ├── LedgerFieldBatchDelete.php # 批量删除自定义字段（AJAX，过滤有数据字段）
+│   └── LedgerFieldReorder.php     # 字段排序保存（AJAX）
 ├── lib/
 │   ├── LedgerDb.php               # 数据库层——PDO、自动建表、EAV 增删改查
 │   ├── LanguageManager.php        # 国际化——简体中文和英文
@@ -55,10 +65,12 @@ zabbix_ledger/
 ledger_fields          — 自定义字段定义
   field_id     BIGINT 主键（AUTO_INCREMENT / BIGSERIAL）
   name         VARCHAR(128) NOT NULL
-  field_type   VARCHAR(16) NOT NULL DEFAULT 'text'   — text | number | select | date
-  sort_order   INTEGER NOT NULL DEFAULT 0
-  options      TEXT DEFAULT NULL                      — select 类型的 JSON 选项数组
+  field_type   VARCHAR(16) NOT NULL DEFAULT 'text'
+  sort_order   INTEGER NOT NULL DEFAULT 0   — 用于拖动排序
+  options      TEXT DEFAULT NULL
   required     INTEGER NOT NULL DEFAULT 0
+  mode         VARCHAR(16) NOT NULL DEFAULT 'offline'
+  is_pk        INTEGER NOT NULL DEFAULT 0
   created_at   TIMESTAMP NOT NULL DEFAULT NOW()
 
 ledger_devices         — 设备记录
@@ -76,8 +88,6 @@ ledger_field_values    — EAV 字段值（级联删除）
 audit_log              — 统一审计日志（IPAM/设备台账/网络专线共用）
 ```
 
-所有表同时支持 MySQL 和 PostgreSQL 语法。
-
 ## 安装
 
 1. 将 `zabbix_ledger` 目录复制到 Zabbix 的 `ui/modules/` 目录。
@@ -88,11 +98,11 @@ audit_log              — 统一审计日志（IPAM/设备台账/网络专线�
 
 ## 使用方法
 
-- **定义自定义字段**：点击 **Manage Fields**（管理表头）→ 输入字段名（每行一个）→ 选择类型 → 批量创建
-- **添加设备**：点击 **+ Add Device**（添加设备）→ 填写自定义字段 → 保存
-- **导入**：点击 **Import**（批量导入）→ 选择 CSV/XLSX 文件 → 预览自动映射的列 → 确认导入
-- **导出**：勾选设备后点击 **Export Selected**（导出选中）
-- **下载模板**：在导入弹窗中点击 **Download Template**（下载模板）
+- **定义自定义字段**：点击 **管理表头** → 输入字段名 → 选择类型 → 批量创建
+- **添加设备**：点击 **+ 添加设备** → 填写自定义字段 → 保存
+- **导入**：点击 **批量导入** → 选择 CSV/XLSX 文件 → 预览自动映射的列 → 确认导入
+- **导出**：勾选设备后点击 **导出选中**
+- **下载模板**：在导入弹窗中点击 **下载模板**
 
 ## 权限
 

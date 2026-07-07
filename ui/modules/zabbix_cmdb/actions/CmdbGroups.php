@@ -1,4 +1,9 @@
 <?php
+/**
+ * CMDB 配置管理 — 分组统计视图
+ *
+ * @package Modules\ZabbixCmdb\Actions
+ */
 
 namespace Modules\ZabbixCmdb\Actions;
 

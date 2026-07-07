@@ -78,6 +78,15 @@ class NetlinDb {
         return "INSERT INTO {$table} (item_id,field_id,value) VALUES (:d,:f,:v) ON DUPLICATE KEY UPDATE value=VALUES(value)";
     }
 
+    private static function upsertValue(\PDO $pdo, string $table, int $itemId, int $fieldId, string $value): void {
+        $upd = $pdo->prepare("UPDATE {$table} SET value=? WHERE item_id=? AND field_id=?");
+        $upd->execute([$value, $itemId, $fieldId]);
+        if ($upd->rowCount() === 0) {
+            $ins = $pdo->prepare("INSERT INTO {$table} (item_id,field_id,value) VALUES (?,?,?)");
+            $ins->execute([$itemId, $fieldId, $value]);
+        }
+    }
+
     // ─────────────────────────────────────────────
     //  PDO 连接
     // ─────────────────────────────────────────────
@@ -178,6 +187,10 @@ class NetlinDb {
             $pdo->exec("ALTER TABLE netline_values ADD CONSTRAINT uk_nv_item_field_mig UNIQUE (item_id, field_id)");
         } catch (\Throwable $e) {}
 
+        // 清理孤儿值 + 外键约束
+        try { $pdo->exec("DELETE FROM netline_values WHERE item_id NOT IN (SELECT item_id FROM netline_items)"); } catch (\Throwable $e) {}
+        try { $pdo->exec("ALTER TABLE netline_values ADD CONSTRAINT fk_nv_item_cascade FOREIGN KEY (item_id) REFERENCES netline_items(item_id) ON DELETE CASCADE"); } catch (\Throwable $e) {}
+
         // 审计日志表
         \Modules\ZabbixNetworkLine\Lib\AuditLog::install();
     }
@@ -214,6 +227,13 @@ class NetlinDb {
             return $q->fetch();
         }
 
+        // 重名校验
+        $exist = $pdo->prepare("SELECT COUNT(*) FROM netline_fields WHERE name=?");
+        $exist->execute([$field['name']]);
+        if ((int)$exist->fetchColumn() > 0) {
+            throw new \RuntimeException("Field name '{$field['name']}' already exists");
+        }
+
         $max = (int)$pdo->query("SELECT COALESCE(MAX(sort_order),-1) FROM netline_fields")->fetchColumn();
         return self::insertAndFetch($pdo, 'netline_fields',
             ['name', 'field_type', 'sort_order', 'options', 'required'],
@@ -221,25 +241,51 @@ class NetlinDb {
     }
 
     public static function deleteField(int $id): bool {
-        $stmt = self::getPdo()->prepare("DELETE FROM netline_fields WHERE field_id=?");
+        $pdo = self::getPdo();
+        $check = $pdo->prepare("SELECT COUNT(*) FROM netline_values WHERE field_id=? AND value IS NOT NULL AND value != ''");
+        $check->execute([$id]);
+        if ((int)$check->fetchColumn() > 0) {
+            throw new \RuntimeException("无法删除：该字段存在非空数据");
+        }
+        $stmt = $pdo->prepare("DELETE FROM netline_fields WHERE field_id=?");
         $stmt->execute([$id]);
         return $stmt->rowCount() > 0;
     }
 
     public static function batchDeleteFields(array $ids): int {
-        $p = implode(',', array_fill(0, count($ids), '?'));
+        $pdo = self::getPdo();
+        $ph = implode(',', array_fill(0, count($ids), '?'));
+        $check = $pdo->prepare("SELECT DISTINCT field_id FROM netline_values WHERE field_id IN ({$ph}) AND value IS NOT NULL AND value != ''");
+        $check->execute($ids);
+        $withData = $check->fetchAll(\PDO::FETCH_COLUMN);
+        $deletable = array_diff($ids, $withData);
+        if (empty($deletable)) return 0;
+        $p = implode(',', array_fill(0, count($deletable), '?'));
         $stmt = self::getPdo()->prepare("DELETE FROM netline_fields WHERE field_id IN ({$p})");
         $stmt->execute($ids);
         return $stmt->rowCount();
     }
 
+    public static function reorderFields(array $orderedIds): bool {
+        $stmt = self::getPdo()->prepare("UPDATE netline_fields SET sort_order=? WHERE field_id=?");
+        foreach ($orderedIds as $i => $id) $stmt->execute([$i, (int)$id]);
+        return true;
+    }
+
     public static function batchCreateFields(array $defs): array {
         $pdo = self::getPdo();
+
+        // 加载已有字段名用于重名校验
+        $existing = $pdo->query("SELECT name FROM netline_fields")->fetchAll(\PDO::FETCH_COLUMN);
+        $existingNames = array_flip(array_map('strtolower', $existing));
+
         $max = (int)$pdo->query("SELECT COALESCE(MAX(sort_order),-1) FROM netline_fields")->fetchColumn();
         $created = [];
 
         $stmt = $pdo->prepare("INSERT INTO netline_fields (name,field_type,sort_order,options,required) VALUES (:n,:t,:o,:opt,:r)");
         foreach ($defs as $i => $d) {
+            $name = $d['name'];
+            if (isset($existingNames[strtolower($name)])) continue; // 跳过重名字段
             $stmt->execute([
                 'n'   => $d['name'],
                 't'   => $d['field_type'] ?? 'text',
@@ -278,11 +324,11 @@ class NetlinDb {
 
         $search    = $params['search'] ?? '';
         $sort      = $params['sort'] ?? 'item_id';
-        $sortorder = strtoupper($params['sortorder'] ?? 'DESC');
+        $sortorder = strtoupper($params['sortorder'] ?? 'ASC');
         $limit     = $params['limit'] ?? 10;
         $offset    = $params['offset'] ?? 0;
 
-        if (!in_array($sortorder, ['ASC', 'DESC'])) $sortorder = 'DESC';
+        if (!in_array($sortorder, ['ASC', 'DESC'])) $sortorder = 'ASC';
         if (!in_array($sort, ['item_id', 'created_at', 'updated_at'])) $sort = 'item_id';
 
         $like = self::likeOp();
@@ -369,9 +415,8 @@ class NetlinDb {
         }
 
         if (!empty($fieldValues)) {
-            $upsert = $pdo->prepare(self::upsertSql('netline_values'));
             foreach ($fieldValues as $fid => $val) {
-                $upsert->execute(['d' => (int)$saved['item_id'], 'f' => (int)$fid, 'v' => $val]);
+                self::upsertValue($pdo, 'netline_values', (int)$saved['item_id'], (int)$fid, $val);
             }
         }
 
@@ -397,34 +442,39 @@ class NetlinDb {
         $imported = 0;
         $errors   = [];
 
-        $valStmt = $pdo->prepare(self::upsertSql('netline_values'));
-
         $pdo->beginTransaction();
         try {
             foreach ($rows as $i => $row) {
-                if (self::isPostgres()) {
-                    $stmt = $pdo->prepare("INSERT INTO netline_items DEFAULT VALUES RETURNING item_id");
-                    $stmt->execute();
-                } else {
-                    $stmt = $pdo->prepare("INSERT INTO netline_items () VALUES ()");
-                    $stmt->execute();
-                }
-                $itemId = (int)$pdo->lastInsertId();
-                $hasData = false;
+                $sp = "nsp_{$i}";
+                $pdo->exec("SAVEPOINT {$sp}");
+                try {
+                    if (self::isPostgres()) {
+                        $stmt = $pdo->prepare("INSERT INTO netline_items DEFAULT VALUES RETURNING item_id");
+                        $stmt->execute();
+                    } else {
+                        $stmt = $pdo->prepare("INSERT INTO netline_items () VALUES ()");
+                        $stmt->execute();
+                    }
+                    $itemId = (int)$pdo->lastInsertId();
+                    $hasData = false;
 
-                foreach ($row as $col => $value) {
-                    $val = trim((string)$value);
-                    $target = $fieldMap[$col] ?? null;
-                    if ($target === null || $val === '' || !is_int($target)) continue;
-                    $valStmt->execute(['d' => (int)$itemId, 'f' => $target, 'v' => $val]);
-                    $hasData = true;
-                }
+                    foreach ($row as $col => $value) {
+                        $val = trim((string)$value);
+                        $target = $fieldMap[$col] ?? null;
+                        if ($target === null || $val === '' || !is_int($target)) continue;
+                        self::upsertValue($pdo, 'netline_values', (int)$itemId, $target, $val);
+                        $hasData = true;
+                    }
 
-                if (!$hasData) {
-                    $pdo->prepare("DELETE FROM netline_items WHERE item_id=?")->execute([$itemId]);
-                    $errors[] = "Row " . ($i + 1) . ": no mapped data, skipped";
-                } else {
-                    $imported++;
+                    if (!$hasData) {
+                        $pdo->prepare("DELETE FROM netline_items WHERE item_id=?")->execute([$itemId]);
+                        $errors[] = "Row " . ($i + 1) . ": no mapped data, skipped";
+                    } else {
+                        $imported++;
+                    }
+                } catch (\Throwable $e) {
+                    $pdo->exec("ROLLBACK TO SAVEPOINT {$sp}");
+                    $errors[] = "Row " . ($i + 1) . ": " . $e->getMessage();
                 }
             }
             $pdo->commit();

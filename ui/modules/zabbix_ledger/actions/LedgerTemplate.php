@@ -12,17 +12,31 @@ use Modules\ZabbixLedger\Lib\LedgerDb;
 
 class LedgerTemplate extends CController {
 
+    /**
+     * 初始化：禁用 CSRF 验证（兼容 Zabbix 6.x/7.x）
+     */
     public function init(): void {
         if (method_exists($this, 'disableCsrfValidation')) $this->disableCsrfValidation();
         elseif (method_exists($this, 'disableSIDvalidation')) $this->disableSIDvalidation();
     }
 
+    /**
+     * 校验输入参数
+     * @return bool 参数合法返回 true
+     */
     protected function checkInput(): bool { return true; }
+    /**
+     * 检查用户权限
+     * @return bool 有权限返回 true
+     */
     protected function checkPermissions(): bool { return $this->getUserType() >= USER_TYPE_ZABBIX_USER; }
 
+    /**
+     * 下载 CSV 导入模板
+     */
     protected function doAction(): void {
         $fields = LedgerDb::getFields();                               // 获取当前自定义字段
-        $headers = array_map(fn($f) => $f['name'], $fields);          // 字段名作为 CSV 表头
+        $headers = array_merge(['#'], array_map(fn($f) => $f['name'], $fields));
 
         header('Content-Type: text/csv; charset=utf-8');
         header('Content-Disposition: attachment; filename="device_ledger_template.csv"');
@@ -31,7 +45,7 @@ class LedgerTemplate extends CController {
         fputcsv($out, $headers);       // 写表头行
 
         // 写示例行（数字字段填 0，日期字段填今天）
-        $sample = [];
+        $sample = [''];
         foreach ($fields as $f) {
             $sample[] = match($f['field_type']) {
                 'number' => '0',

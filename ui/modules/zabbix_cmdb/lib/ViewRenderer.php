@@ -1,4 +1,11 @@
 <?php
+/**
+ * 视图渲染器
+ *
+ * 兼容 Zabbix 各版本的页面渲染封装
+ *
+ * @package Modules\ZabbixCmdb\Lib
+ */
 
 namespace Modules\ZabbixCmdb\Lib;
 

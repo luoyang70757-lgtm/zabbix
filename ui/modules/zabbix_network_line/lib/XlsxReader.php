@@ -1,4 +1,11 @@
 <?php
+/**
+ * 纯 PHP XLSX 文件读取器
+ *
+ * 零外部依赖解析 Excel 文件
+ *
+ * @package Modules\ZabbixNetworkLine\Lib
+ */
 
 namespace Modules\ZabbixNetworkLine\Lib;
 

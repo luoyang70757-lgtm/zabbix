@@ -1,4 +1,11 @@
 <?php
+/**
+ * MIB 仓库管理器
+ *
+ * 扫描管理 SNMP MIB 文件
+ *
+ * @package Modules\ZabbixSnmp\Lib
+ */
 
 namespace Modules\ZabbixSnmp\Lib;
 

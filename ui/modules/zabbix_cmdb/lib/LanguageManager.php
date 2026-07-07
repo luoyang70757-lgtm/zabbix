@@ -1,4 +1,11 @@
 <?php
+/**
+ * 语言管理器
+ *
+ * 提供中英文双语翻译
+ *
+ * @package Modules\ZabbixCmdb\Lib
+ */
 
 namespace Modules\ZabbixCmdb\Lib;
 

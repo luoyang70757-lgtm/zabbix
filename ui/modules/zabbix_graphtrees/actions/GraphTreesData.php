@@ -1,4 +1,9 @@
 <?php
+/**
+ * 图表树 — 树形导航控制器
+ *
+ * @package Modules\ZabbixGraphTrees\Actions
+ */
 
 namespace Modules\ZabbixGraphTrees\Actions;
 

@@ -21,19 +21,33 @@ class IpamView extends CController {
     private const PAGE_SIZE_DEFAULT = 50;
     private const PAGE_SIZE_MAX = 500;
 
+    /**
+     * 初始化：禁用 CSRF 验证（兼容 Zabbix 6.x/7.x）
+     */
     public function init(): void {
         if (method_exists($this, 'disableCsrfValidation')) $this->disableCsrfValidation();
         elseif (method_exists($this, 'disableSIDvalidation')) $this->disableSIDvalidation();
     }
 
+    /**
+     * 校验输入参数
+     * @return bool 参数合法返回 true
+     */
     protected function checkInput(): bool {
         return $this->validateInput(['search' => 'string', 'page' => 'int32', 'page_size' => 'int32']);
     }
 
+    /**
+     * 检查用户权限
+     * @return bool 有权限返回 true
+     */
     protected function checkPermissions(): bool {
         return $this->getUserType() >= USER_TYPE_ZABBIX_USER;
     }
 
+    /**
+     * 加载主视图页面，渲染数据表格
+     */
     protected function doAction(): void {
         IpamDb::install();
 

@@ -156,8 +156,6 @@ class NetTopology extends CController {
         ];
         $s2 = $pdo->prepare("INSERT INTO net_topo_edges (src_key,dst_key,src_port,dst_port,protocol,last_seen) VALUES (?,?,?,?,?,?) ON CONFLICT (src_key,dst_key,src_port,dst_port) DO NOTHING");
         foreach ($mockEdges as $e) $s2->execute([$e[0],$e[1],$e[2],$e[3],$e[4],$now]);
-        $s = $pdo->prepare("INSERT INTO net_topo_nodes (device_key,hostid,name,ip,is_distribution,platform,last_seen,first_seen) VALUES (?,?,?,?,?,?,?,?)");
-        foreach ($nodes as $n) $s->execute([$n[0],$n[1],$n[2],$n[3],$n[4],$n[1]?'Zabbix':'SNMP',$now,$now]);
 
         $edges = [
             ['ip:10.0.0.1','ip:10.0.0.2','10GE1/0/1','10GE1/0/1','LLDP'],

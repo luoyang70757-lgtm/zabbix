@@ -1,4 +1,11 @@
 <?php
+/**
+ * PDF 生成器
+ *
+ * 报表 PDF 导出（三层引擎回退）
+ *
+ * @package Modules\ZabbixReports\Lib
+ */
 
 namespace Modules\ZabbixReports\Lib;
 

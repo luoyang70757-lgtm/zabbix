@@ -1,4 +1,11 @@
 <?php
+/**
+ * 监控项查找器
+ *
+ * 搜索主机监控项数据
+ *
+ * @package Modules\ZabbixCmdb\Lib
+ */
 
 namespace Modules\ZabbixCmdb\Lib;
 

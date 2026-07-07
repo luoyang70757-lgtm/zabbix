@@ -7,14 +7,22 @@
 | 功能 | 说明 |
 |------|------|
 | **自定义字段** | 完全动态的表头设计——运行时增删改文本/数字/下拉选择/日期字段 |
-| **EAV 数据模型** | 实体-属性-值存储模式，每条记录可持有任意字段值，无需变更数据库结构 |
+| **列头拖拽排序** | 拖拽表头列即可交换顺序，松开自动保存到数据库 |
+| **列宽拖动** | 拖拽列边框即可调整表格列宽 |
+| **空数据表头** | 即使无数据记录，表头仍然显示 |
+| **字段重名校验** | 新增字段时自动检查名称是否已存在，拒绝重复 |
+| **字段删除保护** | 有非空数据的字段不可删除，防止误操作 |
+| **EAV 数据模型** | 实体-属性-值存储模式，无需变更数据库结构 |
 | **批量导入** | 支持 CSV 和 XLSX 文件上传，自动按列名匹配字段，导入前可预览 |
-| **CSV 导出** | 导出全部或选中记录为 UTF-8 BOM 格式 CSV（兼容 Excel） |
+| **CSV 导出** | 导出全部或选中记录为 UTF-8 BOM 格式 CSV，文件名带时间戳 |
+| **CSV 模板下载** | 下载带当前表头的导入模板 |
 | **批量操作** | 支持批量删除或导出多条记录 |
 | **搜索与分页** | 跨所有字段值的全文搜索，支持 50/100/500 条每页切换 |
-| **列宽拖动** | 拖拽列边框即可调整表格列宽 |
+| **自动建表** | 首次访问自动创建数据表（幂等、零运维） |
+| **孤儿数据清理** | 自动清理无对应记录的值数据 |
+| **事务隔离** | 导入使用 SAVEPOINT 逐行隔离 |
 | **审计日志** | 所有增删改查导入操作自动记录到 `audit_log` 表 |
-| **多数据库支持** | 自动从 Zabbix 全局 `$DB` 配置检测 MySQL 和 PostgreSQL |
+| **多数据库支持** | 自动检测 MySQL 和 PostgreSQL |
 | **双语界面** | 简体中文和英文，根据用户语言偏好自动切换 |
 | **Zabbix 兼容** | 兼容 Zabbix 6.0 和 7.x 版本（自动检测） |
 
@@ -23,19 +31,20 @@
 ```
 zabbix_network_line/
 ├── Module.php                     # 模块入口——注册菜单到 Inventory 下
-├── manifest.json                  # 模块元数据与动作路由（11 个动作）
+├── manifest.json                  # 模块元数据与动作路由（13 个动作）
 ├── actions/
 │   ├── NetlinView.php             # 主页面控制器——渲染数据表格
 │   ├── NetlinSave.php             # 创建/更新记录（AJAX）
 │   ├── NetlinDelete.php           # 删除单条记录（AJAX）
 │   ├── NetlinBatchDelete.php      # 批量删除记录（AJAX）
-│   ├── NetlinExport.php           # CSV 导出——全部或指定 ID
+│   ├── NetlinExport.php           # CSV 导出——全部或指定 ID，文件名带时间戳
 │   ├── NetlinImport.php           # CSV/XLSX 导入——自动映射+列匹配
 │   ├── NetlinTemplate.php         # 下载 CSV 导入模板
 │   ├── NetlinFieldSave.php        # 保存自定义字段定义（AJAX）
-│   ├── NetlinFieldDelete.php      # 删除自定义字段（AJAX）
+│   ├── NetlinFieldDelete.php      # 删除自定义字段（AJAX，有数据保护）
 │   ├── NetlinFieldBatch.php       # 批量创建自定义字段（AJAX）
-│   └── NetlinFieldBatchDelete.php # 批量删除自定义字段（AJAX）
+│   ├── NetlinFieldBatchDelete.php # 批量删除自定义字段（AJAX，过滤有数据字段）
+│   └── NetlinFieldReorder.php     # 字段排序保存（AJAX）
 ├── lib/
 │   ├── NetlinDb.php               # 数据库层——PDO、自动建表、EAV 增删改查
 │   ├── LanguageManager.php        # 国际化——简体中文和英文
@@ -56,9 +65,9 @@ zabbix_network_line/
 netline_fields         — 自定义字段定义
   field_id     BIGINT 主键（AUTO_INCREMENT / BIGSERIAL）
   name         VARCHAR(128) NOT NULL
-  field_type   VARCHAR(16) NOT NULL DEFAULT 'text'   — text | number | select | date
-  sort_order   INTEGER NOT NULL DEFAULT 0
-  options      TEXT DEFAULT NULL                      — select 类型的 JSON 选项数组
+  field_type   VARCHAR(16) NOT NULL DEFAULT 'text'
+  sort_order   INTEGER NOT NULL DEFAULT 0   — 用于拖动排序
+  options      TEXT DEFAULT NULL
   required     INTEGER NOT NULL DEFAULT 0
   created_at   TIMESTAMP NOT NULL DEFAULT NOW()
 
@@ -79,21 +88,6 @@ audit_log              — 统一审计日志（IPAM/设备台账/网络专线�
 
 所有表同时支持 MySQL 和 PostgreSQL 语法。
 
-## 常用字段建议
-
-建议创建的自定义字段：
-
-- 专线名称
-- 运营商
-- 带宽
-- 接入点A（POP A）
-- 接入点B（POP B）
-- 线路类型（MSTP/SDH/PTN/IPSec）
-- 开通日期
-- 联系人
-- 联系方式
-- 备注
-
 ## 安装
 
 1. 将 `zabbix_network_line` 目录复制到 Zabbix 的 `ui/modules/` 目录。
@@ -104,11 +98,11 @@ audit_log              — 统一审计日志（IPAM/设备台账/网络专线�
 
 ## 使用方法
 
-- **定义自定义字段**：点击 **Manage Fields**（管理表头）→ 输入字段名（每行一个）→ 选择类型 → 批量创建
-- **添加记录**：点击 **+ Add Record**（添加记录）→ 填写自定义字段 → 保存
-- **导入**：点击 **Import**（批量导入）→ 选择 CSV/XLSX 文件 → 预览自动映射的列 → 确认导入
-- **导出**：勾选记录后点击 **Export Selected**（导出选中）
-- **下载模板**：在导入弹窗中点击 **Download Template**（下载模板）
+- **定义自定义字段**：点击 **管理表头** → 输入字段名 → 选择类型 → 批量创建
+- **添加记录**：点击 **+ 添加记录** → 填写自定义字段 → 保存
+- **导入**：点击 **批量导入** → 选择 CSV/XLSX 文件 → 预览自动映射的列 → 确认导入
+- **导出**：勾选记录后点击 **导出选中**
+- **下载模板**：在导入弹窗中点击 **下载模板**
 
 ## 权限
 
@@ -120,9 +114,8 @@ audit_log              — 统一审计日志（IPAM/设备台账/网络专线�
 
 ## 架构说明
 
-- **EAV（实体-属性-值）模式**：字段值存储在独立的 `netline_values` 表中，`UNIQUE(item_id, field_id)` 约束保证每条记录每个字段只有一个值，实现完全动态的列定义而无需 DDL 变更。
+- **EAV（实体-属性-值）模式**：字段值存储在独立的 `netline_values` 表中，`UNIQUE(item_id, field_id)` 约束保证每条记录每个字段只有一个值。
 - **跨数据库兼容**：所有 SQL 根据 `$DB['TYPE']` 自动适配 MySQL 或 PostgreSQL。
-- **SPA 风格界面**：视图模板将所有 CSS 和 JavaScript 内联，支持模态对话框、客户端 CSV 解析、拖拽调整列宽、内联字段编辑。
 - **零外部依赖**：内置的 `XlsxReader.php` 仅使用 PHP 内置的 `gzinflate` 和 `SimpleXML` 即可解析 `.xlsx` 文件。
 
 ## License

@@ -34,6 +34,9 @@
         "netlin.field.batchdelete": {
             "class": "NetlinFieldBatchDelete"
         },
+        "netlin.field.reorder": {
+            "class": "NetlinFieldReorder"
+        },
         "netlin.import": {
             "class": "NetlinImport"
         },

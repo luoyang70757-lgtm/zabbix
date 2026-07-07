@@ -16,6 +16,9 @@ use Modules\ZabbixLedger\Lib\AuditLog;
 
 class LedgerBatchDelete extends CController {
 
+    /**
+     * 初始化：禁用 CSRF 验证（兼容 Zabbix 6.x/7.x）
+     */
     public function init(): void {
         if (method_exists($this, 'disableCsrfValidation')) $this->disableCsrfValidation();
         elseif (method_exists($this, 'disableSIDvalidation')) $this->disableSIDvalidation();
@@ -27,8 +30,15 @@ class LedgerBatchDelete extends CController {
         return $ret;
     }
 
+    /**
+     * 检查用户权限
+     * @return bool 有权限返回 true
+     */
     protected function checkPermissions(): bool { return $this->getUserType() >= USER_TYPE_ZABBIX_USER; }
 
+    /**
+     * 删除单条记录
+     */
     protected function doAction(): void {
         // 解析逗号分隔的 ID 列表
         $ids = array_values(array_filter(array_map('intval', explode(',', (string)$this->getInput('ids')))));

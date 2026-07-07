@@ -1,4 +1,9 @@
 <?php
+/**
+ * 报表系统 — 报表控制器
+ *
+ * @package Modules\ZabbixReports\Actions
+ */
 
 namespace Modules\ZabbixReports\Actions;
 

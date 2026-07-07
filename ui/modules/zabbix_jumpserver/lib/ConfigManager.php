@@ -1,4 +1,11 @@
 <?php
+/**
+ * JumpServer 配置管理器
+ *
+ * API URL、Token 等配置管理
+ *
+ * @package Modules\ZabbixJumpserver\Lib
+ */
 
 namespace Modules\ZabbixJumpserver\Lib;
 

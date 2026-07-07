@@ -39,6 +39,9 @@ class LedgerView extends CController {
     }
 
     /** 主业务逻辑：查询字段、设备、分页，渲染视图 */
+    /**
+     * 加载主视图页面，渲染数据表格
+     */
     protected function doAction(): void {
         LedgerDb::install(); // 确保数据表存在（幂等操作）
 

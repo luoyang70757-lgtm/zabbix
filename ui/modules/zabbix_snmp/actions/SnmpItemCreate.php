@@ -1,4 +1,9 @@
 <?php
+/**
+ * SNMP 助手 — 监控项创建
+ *
+ * @package Modules\ZabbixSnmp\Actions
+ */
 
 namespace Modules\ZabbixSnmp\Actions;
 

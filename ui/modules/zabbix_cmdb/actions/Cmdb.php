@@ -1,4 +1,9 @@
 <?php
+/**
+ * CMDB 配置管理 — 主机配置总览
+ *
+ * @package Modules\ZabbixCmdb\Actions
+ */
 
 namespace Modules\ZabbixCmdb\Actions;
 

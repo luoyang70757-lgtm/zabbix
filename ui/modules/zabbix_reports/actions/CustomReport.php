@@ -1,4 +1,10 @@
 <?php
+/**
+ * 报表系统 — 报表控制器
+ *
+ * @package Modules\ZabbixReports\Actions
+ */
+
 declare(strict_types = 0);
 
 namespace Modules\ZabbixReports\Actions;

@@ -197,16 +197,15 @@ $container->addItem($batchBar);
 // Table
 $tableWrap = (new CDiv())->addClass('ipam-table-wrap');
 
-if (empty($items) && empty($fields)) {
+if (empty($fields)) {
     $tableWrap->addItem((new CDiv())->addClass('ipam-empty')
         ->addItem((new CTag('p', true, LanguageManager::t('No custom fields defined.'))))
     );
-} elseif (empty($items)) {
-    $emptyMsg = $search !== '' ? LanguageManager::t('No records match your search.') : LanguageManager::t('No records found.');
-    $tableWrap->addItem((new CDiv())->addClass('ipam-empty')->addItem((new CTag('p', true, $emptyMsg))));
 } else {
     $table = new CTable();
     $table->addClass('ipam-table');
+	$table->setAttribute('id', 'ipam-data-table');
+	$table->setAttribute('data-mode', $type);
 
 	$hdrCells = [];
 	$cbContainer = new CDiv();
@@ -216,14 +215,16 @@ if (empty($items) && empty($fields)) {
 	$hdrCells[] = (new CCol(LanguageManager::t('#')))->addClass('ipam-th-index');
 	foreach ($fields as $field) {
 	    $fieldName = htmlspecialchars($field['name']);
-	    $hdrCells[] = (new CCol($fieldName))->addClass('ipam-th-field');
+	    $hdrCells[] = (new CCol($fieldName))->addClass('ipam-th-field')->setAttribute('data-field-id', (string)$field['field_id']);
 	}
 	$table->setHeader($hdrCells);
 
-
-
-
-    $rowNum = ($page - 1) * $pageSize;
+    if (empty($items)) {
+        $emptyMsg = $search !== '' ? LanguageManager::t('No records match your search.') : LanguageManager::t('No records found.');
+        $colCount = count($fields) + 2;
+        $table->addRow([(new CCol($emptyMsg))->setAttribute('colspan', (string)$colCount)->addStyle('text-align:center;padding:20px;color:var(--font-color,#8b949e)')]);
+    } else {
+	    $rowNum = ($page - 1) * $pageSize;
     foreach ($items as $item) {
         $rowNum++;
         $row = [];
@@ -239,6 +240,7 @@ if (empty($items) && empty($fields)) {
 
 
         $table->addRow($row);
+    }
     }
     $tableWrap->addItem($table);
 }
@@ -603,7 +605,7 @@ $js = <<<JS
             if(!c.length) return;
             var ids = Array.from(c).map(function(cb){return cb.value});
             var msg = '{$confirmBatchDelete}'.replace('{count}',ids.length);
-            Common.showConfirm(msg,function(){var fd=new FormData();fd.append('action','ipam.field.batchdelete');fd.append('ids',ids.join(','));fd.append('mode', ipamType);fetch('zabbix.php',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(d){if(d.success)location.reload();else alert(d.error||'{$deleteFailedLabel}')}).catch(function(){alert('{$deleteFailedLabel}')})});
+            Common.showConfirm(msg,function(){var fd=new FormData();fd.append('action','ipam.field.batchdelete');fd.append('ids',ids.join(','));fd.append('mode', ipamType);fetch('zabbix.php',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(d){if(!d.success){alert(d.error||'{$deleteFailedLabel}');return}if(d.message){alert(d.message);if(d.deleted===0)return}location.reload()}).catch(function(){alert('{$deleteFailedLabel}')})});
         },
         batchCreate: function() {
             var names=document.getElementById('batch-field-names').value.trim();
@@ -789,6 +791,98 @@ $js = <<<JS
             document.body.style.userSelect = '';
         }
     });
+
+
+    // ── 列头拖动排序 ──
+    (function() {
+        var table = document.getElementById('ipam-data-table');
+        if (!table) return;
+        var thead = table.querySelector('thead');
+        if (!thead) return;
+        var hdrRow = thead.querySelector('tr');
+        if (!hdrRow) return;
+        var cells = [].slice.call(hdrRow.children);
+        var dragSrc = null, dragSrcIdx = -1;
+
+        cells.forEach(function(cell, idx) {
+            if (idx < 2 || !cell.hasAttribute('data-field-id')) return;
+            cell.setAttribute('draggable', 'true');
+            cell.style.cursor = 'grab';
+
+            cell.addEventListener('dragstart', function(e) {
+                if (e.target.classList.contains('ipam-col-resize-handle')) { e.preventDefault(); return; }
+                dragSrc = this; dragSrcIdx = idx;
+                this.style.opacity = '0.4';
+                e.dataTransfer.effectAllowed = 'move';
+                e.dataTransfer.setData('text/plain', this.getAttribute('data-field-id'));
+            });
+
+            cell.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                e.dataTransfer.dropEffect = 'move';
+            });
+
+            cell.addEventListener('dragenter', function(e) {
+                e.preventDefault();
+                if (dragSrc !== this) this.style.background = '#e0f2fe';
+            });
+
+            cell.addEventListener('dragleave', function() {
+                this.style.background = '';
+            });
+
+            cell.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.style.background = '';
+                if (!dragSrc || dragSrc === this) return;
+
+                var toIdx = [].indexOf.call(hdrRow.children, this);
+                if (dragSrcIdx < toIdx) {
+                    hdrRow.insertBefore(dragSrc, this.nextSibling);
+                } else {
+                    hdrRow.insertBefore(dragSrc, this);
+                }
+                cells = [].slice.call(hdrRow.children);
+
+                var tbody = table.querySelector('tbody');
+                if (tbody) {
+                    tbody.querySelectorAll('tr').forEach(function(row) {
+                        var rc = [].slice.call(row.children);
+                        if (dragSrcIdx < rc.length && toIdx < rc.length) {
+                            var col = rc[dragSrcIdx];
+                            if (dragSrcIdx < toIdx) {
+                                row.insertBefore(col, rc[toIdx].nextSibling);
+                            } else {
+                                row.insertBefore(col, rc[toIdx]);
+                            }
+                        }
+                    });
+                }
+
+                var newOrder = [];
+                [].forEach.call(hdrRow.children, function(c) {
+                    var fid = c.getAttribute('data-field-id');
+                    if (fid) newOrder.push(fid);
+                });
+                if (newOrder.length > 0) {
+                    var xhr = new XMLHttpRequest();
+                    xhr.open('POST', 'zabbix.php?action=ipam.field.reorder', false);
+                    xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+                    try {
+                        xhr.send('field_ids=' + encodeURIComponent(newOrder.join(',')) + '&mode=' + encodeURIComponent(table.getAttribute('data-mode') || 'planning'));
+                        var r = JSON.parse(xhr.responseText);
+                        if (!r.success) console.error('[Reorder] error:', r.error);
+                    } catch(ex) { console.error('[Reorder] failed:', ex); }
+                }
+            });
+
+            cell.addEventListener('dragend', function() {
+                this.style.opacity = '1';
+                cells.forEach(function(c) { c.style.background = ''; });
+                dragSrc = null; dragSrcIdx = -1;
+            });
+        });
+    })();
 })();
 </script>
 JS;

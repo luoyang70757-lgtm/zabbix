@@ -1,4 +1,9 @@
 <?php
+/**
+ * SNMP 助手 — SNMP Walk 执行
+ *
+ * @package Modules\ZabbixSnmp\Actions
+ */
 
 namespace Modules\ZabbixSnmp\Actions;
 
