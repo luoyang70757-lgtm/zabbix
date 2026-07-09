@@ -14,11 +14,6 @@
 **/
 
 
-/**
- * XML 导出写入器
- *
- * 将导出数据数组转换为 XML 格式输出。使用 PHP XMLWriter 生成格式化的 XML 文档。
- */
 class CXmlExportWriter extends CExportWriter {
 
 	/**

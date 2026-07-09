@@ -19,21 +19,9 @@
  * @var array $data
  */
 
-/**
- * 认证设置页面
- *
- * 页面结构：标签页切换 ——
- *   - 认证 (Internal/LDAP 切换、密码策略)
- *   - HTTP 设置 (HTTP 认证、登录表单、域名去除)
- *   - LDAP 设置 (启用LDAP、JIT配置、服务器列表)
- *   - SAML 设置 (启用SAML、IdP信息、用户配置、群组映射、媒体类型映射)
- *   - MFA 设置 (多因素认证方法列表)
- * 控制器：CControllerAuthenticationEdit - 读取 config 表认证配置、LDAP/SAML 服务器状态、MFA 方法
- */
 $this->addJsFile('class.form.fieldset.collapsible.js');
 $this->includeJsFile('administration.authentication.edit.js.php');
 
-// 主表单：包含所有认证设置
 $form = (new CForm())
 	->addItem((new CVar('form_refresh', $data['form_refresh'] + 1))->removeId())
 	->addItem((new CVar(CSRF_TOKEN_NAME, CCsrfTokenHelper::get('authentication')))->removeId())
@@ -44,7 +32,7 @@ $form = (new CForm())
 	->setAttribute('aria-labelledby', CHtmlPage::PAGE_TITLE_ID)
 	->disablePasswordAutofill();
 
-// 认证标签页：默认认证方式、密码策略（最小长度/大小写/数字/特殊字符/简单密码检测）
+// Authentication general fields.
 $auth_tab = (new CFormGrid())
 	->addItem([
 		new CLabel(_('Default authentication')),
@@ -153,7 +141,7 @@ $auth_tab = (new CFormGrid())
 		)
 	]);
 
-// LDAP 设置标签页：启用LDAP、JIT配置、服务器列表（可增删）、大小写敏感、配置周期
+// LDAP authentication fields.
 $ldap_auth_enabled = $data['ldap_error'] === '' && $data['ldap_auth_enabled'] == ZBX_AUTH_LDAP_ENABLED;
 $form->addVar('ldap_default_row_index', $data['ldap_default_row_index']);
 $ldap_tab = (new CFormGrid())
@@ -223,7 +211,7 @@ $ldap_tab = (new CFormGrid())
 		)
 	]);
 
-// SAML 设置标签页：启用/禁用、IdP/SSO/SLO 地址、用户名属性、SP 信息、签名/加密、JIT、SCIM
+// SAML authentication fields.
 $view_url = (new CUrl('zabbix.php'))
 	->setArgument('action', 'authentication.edit')
 	->getUrl();
@@ -521,7 +509,6 @@ $saml_tab = (new CFormGrid())
 
 $form->addVar('mfa_default_row_index', $data['mfa_default_row_index']);
 
-// MFA 设置标签页：启用多因素认证、方法列表（名称/类型/用户群组/默认/操作）
 $mfa_tab = (new CFormGrid())
 	->addItem([
 		new CLabel(_('Enable multi-factor authentication'), 'mfa_status'),
@@ -560,13 +547,12 @@ $mfa_tab = (new CFormGrid())
 		)
 	]);
 
-// 构建标签页视图
 $tab_view = (new CTabView())
 	->setSelected($data['form_refresh'] != 0 ? null : 0)
 	->addTab('auth', _('Authentication'), $auth_tab);
 
-// HTTP 设置标签页：仅当 HTTP 认证可用时显示
 if ($data['is_http_auth_allowed']) {
+	// HTTP authentication fields.
 	$http_tab = (new CFormGrid())
 		->addItem([
 			new CLabel([_('Enable HTTP authentication'),
@@ -626,16 +612,14 @@ $tab_view
 
 $form->addItem($tab_view);
 
-// 渲染页面
 (new CHtmlPage())
 	->setTitle(_('Authentication'))
 	->setDocUrl(CDocHelper::getUrl(CDocHelper::USERS_AUTHENTICATION_EDIT))
 	->addItem($form)
 	->show();
 
-// 客户端模板：SAML配置行、LDAP服务器行、MFA方法行 —— 供 JS 前端动态增删
 $templates = [];
-// SAML 配置群组行模板
+// SAML provisioning group row template.
 $templates['saml_provisioning_group_row'] = (string) (new CRow([
 	[
 		(new CLink('#{name}', 'javascript:void(0);'))
@@ -647,7 +631,7 @@ $templates['saml_provisioning_group_row'] = (string) (new CRow([
 	(new CCol('#{role_name}'))->addClass(ZBX_STYLE_WORDBREAK),
 	(new CButtonLink(_('Remove')))->addClass('js-remove')
 ]))->setAttribute('data-row_index', '#{row_index}');
-// SAML 媒体映射行模板
+// SAML provisioning medias row template.
 $templates['saml_provisioning_media_row'] = (string) (new CRow([
 	[
 		(new CLink('#{name}', 'javascript:void(0);'))
@@ -665,7 +649,7 @@ $templates['saml_provisioning_media_row'] = (string) (new CRow([
 	(new CCol('#{attribute}'))->addClass(ZBX_STYLE_WORDBREAK),
 	(new CButtonLink(_('Remove')))->addClass('js-remove')
 ]))->setAttribute('data-row_index', '#{row_index}');
-// LDAP 服务器列表行模板
+// LDAP servers list row.
 $templates['ldap_servers_row'] = (string) (new CRow([
 	[
 		(new CLink('#{name}', 'javascript:void(0);'))
@@ -703,7 +687,6 @@ $templates['ldap_servers_row'] = (string) (new CRow([
 	(new CButtonLink(_('Remove')))->addClass('js-remove')
 ]))->setAttribute('data-row_index', '#{row_index}');
 
-// MFA 方法行模板
 $templates['mfa_methods_row'] = (string) (new CRow([
 	[
 		(new CLink('#{name}', 'javascript:void(0);'))
@@ -729,7 +712,6 @@ $templates['mfa_methods_row'] = (string) (new CRow([
 	(new CButtonLink(_('Remove')))->addClass('js-remove')
 ]))->setAttribute('data-row_index', '#{row_index}');
 
-// JS 初始化：将服务器配置和模板数据传递给前端
 (new CScriptTag(
 	'view.init('.json_encode([
 		'ldap_servers' => $data['ldap_servers'],

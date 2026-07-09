@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * SLA 报表列表控制器。
- *
- * 菜单: 服务 → SLA 报表
- * Action: sla.report.list
- * 页面: 渲染 SLA 报表页，显示指定 SLA 和服务的服务水平达成情况。
- * doAction 逻辑: 根据筛选条件（SLA/服务/日期范围）从 API 获取 SLA 报表数据，处理分页和排序，传递到视图渲染。
- */
 class CControllerSlaReportList extends CController {
 
 	protected function init(): void {

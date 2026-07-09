@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 连接器编辑控制器。
- *
- * 对应菜单：管理 -> 连接器
- * 动作名称：connector.edit
- * 渲染页面：连接器编辑表单页（全页面）
- *
- * doAction() 逻辑：
- * 根据 connectorid 读取连接器数据（包括认证、标签、值类型等），与用户提交的数据合并后传递给视图渲染编辑表单。
- */
 class CControllerConnectorEdit extends CController {
 
 	/**

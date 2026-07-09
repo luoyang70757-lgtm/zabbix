@@ -14,17 +14,6 @@
 **/
 
 
-/**
- * CArrayHelper - Zabbix 数组操作辅助类
- *
- * 提供各种数组操作方法，包括：
- * - 数组键的复制、重命名（支持普通数组和对象数组）
- * - 严格/宽松的按键获取值
- * - 多字段排序（支持升序/降序、自然排序）
- * - 数组去重查找、按模式过滤排序
- * - 哈希数组检测
- * - 按范围获取键值
- */
 class CArrayHelper {
 
 	/**
@@ -35,10 +24,10 @@ class CArrayHelper {
 	private function __construct() {}
 
 	/**
-	 * 将数组中每个元素的键按照映射表复制为新键（保留旧键）。
+	 * Copies keys according to given map for given array of the objects.
 	 *
 	 * @param array $array
-	 * @param array $field_map  键映射 ['旧键' => '新键']
+	 * @param array $field_map
 	 *
 	 * @return array
 	 */
@@ -54,7 +43,8 @@ class CArrayHelper {
 	}
 
 	/**
-	 * 严格按指定键获取数组中的值，如果缺少键则抛出异常。
+	 * Get from array only values with given keys.
+	 * If requested key is not in given array exception is thrown.
 	 *
 	 * @throws InvalidArgumentException
 	 *
@@ -76,7 +66,8 @@ class CArrayHelper {
 	}
 
 	/**
-	 * 宽松按指定键获取数组中的值，缺少键则跳过。
+	 * Get values with the $keys from $array.
+	 * If the requested key is not in the given array it is skipped.
 	 *
 	 * @param array $array
 	 * @param array $keys
@@ -95,11 +86,11 @@ class CArrayHelper {
 	}
 
 	/**
-	 * 按数字键的范围获取数组子集。
+	 * Select sub-array of array items with keys in given numeric range.
 	 *
-	 * @param array $array
-	 * @param int   $start  范围起始值
-	 * @param int   $end    范围结束值
+	 * @param array $array    Array with numeric keys to test for given range.
+	 * @param int   $start    Range start value.
+	 * @param int   $end      Range end value.
 	 *
 	 * @return array
 	 */
@@ -115,10 +106,10 @@ class CArrayHelper {
 	}
 
 	/**
-	 * 按映射表重命名单个数组中的键。
+	 * Renames array elements keys according to given map.
 	 *
 	 * @param array $array
-	 * @param array $field_map  ['旧键' => '新键']
+	 * @param array $field_map
 	 *
 	 * @return array
 	 */
@@ -134,10 +125,10 @@ class CArrayHelper {
 	}
 
 	/**
-	 * 按映射表重命名对象数组中每个元素的键。
+	 * Renames keys according to given map for given array of the objects.
 	 *
 	 * @param array $array
-	 * @param array $field_map  ['旧键' => '新键']
+	 * @param array $field_map
 	 *
 	 * @return array
 	 */
@@ -154,11 +145,10 @@ class CArrayHelper {
 	}
 
 	/**
-	 * 按多字段对数组排序。
-	 * 使用 uasort 保持键值关联，支持多字段组合排序。
+	 * Sort array by multiple fields.
 	 *
-	 * @param array $array  要排序的数组（引用传递）
-	 * @param array $fields 排序字段，可以是字符串（字段名）或带 field/order 的数组
+	 * @param array $array  array to sort passed by reference
+	 * @param array $fields fields to sort, can be either string with field name or array with 'field' and 'order' keys
 	 */
 	public static function sort(array &$array, array $fields) {
 		foreach ($fields as $fid => $field) {
@@ -171,9 +161,9 @@ class CArrayHelper {
 	}
 
 	/**
-	 * uasort 回调比较方法。
-	 * 按字段顺序逐一比较，支持自然排序（不区分大小写）。
-	 * 缺失或为 null 的字段被视为最小值。
+	 * Method to be used as callback for uasort function in sort method.
+	 *
+	 * @TODO: with PHP 5.3+ this should be changed to closure
 	 *
 	 * @param $a
 	 * @param $b
@@ -182,7 +172,8 @@ class CArrayHelper {
 	 */
 	protected static function compare($a, $b) {
 		foreach (self::$fields as $field) {
-			// 缺失字段按最小字符串处理
+			// if field is not set or is null, treat it as smallest string
+			// strnatcasecmp() has unexpected behaviour with null values
 			if (!isset($a[$field['field']]) && !isset($b[$field['field']])) {
 				$cmp = 0;
 			}
@@ -197,14 +188,15 @@ class CArrayHelper {
 			}
 
 			if ($cmp != 0) {
-				return $cmp * ($field['order'] == ZBX_SORT_UP ? 1 : -1);
+				return $cmp * ($field['order'] == ZBX_SORT_UP?1:-1);
 			}
 		}
 		return 0;
 	}
 
 	/**
-	 * 按键对数组升序排序（自然排序，不区分大小写）。
+	 * Sort array by keys in ascending order.
+	 * Performs case-insensitive string comparisons using a "natural order" algorithm.
 	 *
 	 * @param array $array
 	 */
@@ -213,20 +205,22 @@ class CArrayHelper {
 	}
 
 	/**
-	 * 比较两个数组，从 $a1 中删除与 $a2 值相等的项（跳过数组类型和 $skipKeys 中的键）。
+	 * Unset values that are contained in $a2 from $a1. Skip arrays and keys given in $skipKeys.
 	 *
-	 * @param array $a1       要修改的数组
-	 * @param array $a2       比较参照数组
-	 * @param array $skipKeys 忽略的键
+	 * @param array $a1         array to modify
+	 * @param array $a2         array to compare with
+	 * @param array $skipKeys   fields to ignore
 	 *
 	 * @return array
 	 */
 	public static function unsetEqualValues(array $a1, array $a2, array $skipKeys = []) {
+		// ignore given fields
 		foreach ($skipKeys as $key) {
 			unset($a2[$key]);
 		}
 
 		foreach ($a1 as $key => $value) {
+			// check if the values under $key are equal, skip arrays
 			if (isset($a2[$key]) && !is_array($value) && !is_array($a2[$key])
 					&& (string) $a1[$key] === (string) $a2[$key]) {
 				unset($a1[$key]);
@@ -237,14 +231,31 @@ class CArrayHelper {
 	}
 
 	/**
-	 * 在二维数组中查找指定字段有重复值的元素。
-	 * 支持单字段和双字段联合去重查找。
+	 * Checks if array $arrays contains arrays with duplicate values under the $uniqueField key. If a duplicate exists,
+	 * returns the first duplicate, otherwise returns null.
 	 *
-	 * @param array      $arrays         二维数组
-	 * @param string     $uniqueField    唯一性字段
-	 * @param string     $uniqueField2   第二个唯一性字段（可选）
+	 * Example 1:
+	 * $data = array(
+	 *     array('name' => 'CPU load'),
+	 * 	   array('name' => 'CPU load'),
+	 * 	   array('name' => 'Free memory')
+	 * );
+	 * var_dump(CArrayHelper::findDuplicate($data, 'name')); // returns array with index 1
 	 *
-	 * @return null|array  找到的第一个重复元素，没有则返回 null
+	 * Example 2:
+	 * $data = array(
+	 *     array('host' => 'Zabbix server', 'name' => 'CPU load'),
+	 * 	   array('host' => 'Zabbix server', 'name' => 'Free memory'),
+	 * 	   array('host' => 'Linux server', 'name' => 'CPU load'),
+	 * 	   array('host' => 'Zabbix server', 'name' => 'CPU load')
+	 * );
+	 * var_dump(CArrayHelper::findDuplicate($data, 'name', 'host')); // returns array with index 3
+	 *
+	 * @param array $arrays         an array of arrays
+	 * @param string $uniqueField   key to be used as unique criteria
+	 * @param string $uniqueField2	second key to be used as unique criteria
+	 *
+	 * @return null|array           the first duplicate found or null if there are no duplicates
 	 */
 	public static function findDuplicate(array $arrays, $uniqueField, $uniqueField2 = null) {
 		$uniqueValues = [];
@@ -270,12 +281,13 @@ class CArrayHelper {
 	}
 
 	/**
-	 * 按字段值匹配模式排序，匹配项排在最前，返回前 $limit 个对象。
+	 * Sort an array of objects so that the objects whose $field value matches $pattern are at the top. Return the first
+	 * $limit objects.
 	 *
-	 * @param array  $array
-	 * @param string $field
-	 * @param string $pattern
-	 * @param int    $limit
+	 * @param array  $array    Array of objects to sort.
+	 * @param string $field    Name of the field to search.
+	 * @param string $pattern  String to match the value against $field.
+	 * @param int    $limit    Number of objects to return.
 	 *
 	 * @return array
 	 */
@@ -306,12 +318,11 @@ class CArrayHelper {
 	}
 
 	/**
-	 * 判断数组是否为哈希数组（关联数组）。
-	 * 如果键从 0 开始连续递增则为普通索引数组，否则为哈希数组。
+	 * Check if given array is hash or just normal indexed array.
 	 *
 	 * @param array $value
 	 *
-	 * @return bool
+	 * @return bool  true if value is hash array, false otherwise
 	 */
 	public static function isHash($value): bool
 	{

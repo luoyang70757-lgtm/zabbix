@@ -18,11 +18,6 @@ namespace Widgets\GraphPrototype;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 图表原型小部件
- *
- * 在仪表盘中显示自动发现规则生成的图表原型。
- */
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {

@@ -14,14 +14,7 @@
 **/
 
 
-/**
- * 网络拓扑图查看控制器。
- *
- * 菜单: 监测 → 网络拓扑
- * Action: map.view
- * 页面: 渲染指定网络拓扑图的查看页面。
- * doAction 逻辑: 根据参数（sysmapid/mapname/配置文件）定位拓扑图，处理严重级别筛选，加载拓扑数据传递到视图渲染。
- */
+class CControllerMapView extends CController {
 
 	private $sysmapid;
 

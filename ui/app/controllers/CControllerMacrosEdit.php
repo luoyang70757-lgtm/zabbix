@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 全局宏编辑控制器。
- *
- * 对应菜单：管理 -> 宏
- * 动作名称：macros.edit
- * 渲染页面：全局宏编辑表单页（全页面）
- *
- * doAction() 逻辑：
- * 读取全局用户宏列表和密钥类型宏，传递给视图渲染编辑表单。
- */
 class CControllerMacrosEdit extends CController {
 
 	protected function init() {

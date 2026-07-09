@@ -13,21 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 多因子认证页面（Multi-Factor Authentication - index_mfa.php）
- *
- * 页面用途：处理 Zabbix 的多因子认证（MFA）流程。在用户通过用户名/密码验证后，
- *           若启用了 MFA，系统跳转到此页面进行二次验证。
- *           支持两种 MFA 方式：
- *           (1) TOTP - 基于时间的一次性密码（显示二维码和验证码输入框）
- *           (2) DUO - DUO 安全平台的推送/验证码认证（重定向到 DUO 认证页面）
- *           验证成功则完成登录并重定向。
- * URL 路径：/index_mfa.php
- * 请求流程：
- *   1. 检查会话中是否有 confirmid（MFA 确认标识） -> 2. 获取确认数据 ->
- *   3. 根据 MFA 类型：TOTP -> 显示验证码表单；DUO -> 重定向到 DUO 页面 ->
- *   4. 用户提交验证码或 DUO 回调 -> 5. 调用 confirm 完成认证 -> 6. 登录成功重定向
- */
 
 require_once __DIR__.'/include/classes/user/CWebUser.php';
 require_once __DIR__.'/include/config.inc.php';

@@ -18,12 +18,6 @@ namespace Zabbix\Widgets\Fields;
 
 use CTimezoneHelper;
 
-/**
- * 时区选择字段
- *
- * 仪表盘小部件配置表单中的时区下拉选择字段。继承自 CWidgetFieldSelect，
- * 预置系统默认时区和所有可用时区选项。
- */
 class CWidgetFieldTimeZone extends CWidgetFieldSelect {
 
 	public const DEFAULT_VIEW = \CWidgetFieldTimeZoneView::class;

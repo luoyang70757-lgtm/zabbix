@@ -14,20 +14,8 @@
 **/
 
 
-/**
- * CServiceHelper - Zabbix 服务监控辅助类
- *
- * 管理 IT 服务（Service）的状态计算和展示功能：
- * - 服务状态算法（最严重子服务/所有子服务有问题/设为OK）
- * - 状态规则类型（数量阈值/百分比阈值/权重阈值）
- * - 状态名称和严重级别
- * - 状态传播策略（保持原样/增加/减少/忽略/固定）
- */
 class CServiceHelper {
 
-	/**
-	 * 获取服务状态算法名称。
-	 */
 	public static function getAlgorithmNames(): array {
 		return [
 			ZBX_SERVICE_STATUS_CALC_MOST_CRITICAL_ONE => _('Most critical of child services'),
@@ -36,9 +24,6 @@ class CServiceHelper {
 		];
 	}
 
-	/**
-	 * 获取状态规则类型的选项（含 HTML 占位符）。
-	 */
 	public static function getStatusRuleTypeOptions(): array {
 		return [
 			ZBX_SERVICE_STATUS_RULE_TYPE_N_GE => _s(
@@ -84,30 +69,33 @@ class CServiceHelper {
 		];
 	}
 
-	/**
-	 * 格式化状态规则类型的显示文本。
-	 */
 	public static function formatStatusRuleType(int $type, int $new_status, int $number, int $status): string {
 		$status = self::getStatusNames()[$status];
 
 		switch ($type) {
 			case ZBX_SERVICE_STATUS_RULE_TYPE_N_GE:
-				$rule = _n('If at least %2$s child service has %1$s status or above',
+				$rule = _n(
+					'If at least %2$s child service has %1$s status or above',
 					'If at least %2$s child services have %1$s status or above',
-					new CTag('em', true, $status), new CTag('em', true, $number), $number);
+					new CTag('em', true, $status), new CTag('em', true, $number), $number
+				);
 				break;
 			case ZBX_SERVICE_STATUS_RULE_TYPE_NP_GE:
 				$rule = _s('If at least %2$s of child services have %1$s status or above',
-					new CTag('em', true, $status), new CTag('em', true, [$number, '%']), $number);
+					new CTag('em', true, $status), new CTag('em', true, [$number, '%']), $number
+				);
 				break;
 			case ZBX_SERVICE_STATUS_RULE_TYPE_N_L:
-				$rule = _n('If less than %2$s child service has %1$s status or below',
+				$rule = _n(
+					'If less than %2$s child service has %1$s status or below',
 					'If less than %2$s child services have %1$s status or below',
-					new CTag('em', true, $status), new CTag('em', true, $number), $number);
+					new CTag('em', true, $status), new CTag('em', true, $number), $number
+				);
 				break;
 			case ZBX_SERVICE_STATUS_RULE_TYPE_NP_L:
 				$rule = _s('If less than %2$s of child services have %1$s status or below',
-					new CTag('em', true, $status), new CTag('em', true, [$number, '%']), $number);
+					new CTag('em', true, $status), new CTag('em', true, [$number, '%']), $number
+				);
 				break;
 			case ZBX_SERVICE_STATUS_RULE_TYPE_W_GE:
 				$rule = _s('If weight of child services with %1$s status or above is at least %2$s',
@@ -130,15 +118,23 @@ class CServiceHelper {
 		}
 
 		return $rule !== null
-			? (new CObject([new CTag('em', true, self::getProblemStatusNames()[$new_status]), ' - ', $rule]))->toString()
+			? (new CObject(
+				[new CTag('em', true, self::getProblemStatusNames()[$new_status]), ' - ', $rule]
+			))->toString()
 			: '';
 	}
 
-	public static function getStatusNames(): array { return [ZBX_SEVERITY_OK => _('OK')] + self::getProblemStatusNames(); }
+	public static function getStatusNames(): array {
+		return [ZBX_SEVERITY_OK => _('OK')] + self::getProblemStatusNames();
+	}
 
 	public static function getProblemStatusNames(): array {
 		$status_names = [];
-		foreach (CSeverityHelper::getSeverities() as $severity) { $status_names[$severity['value']] = $severity['label']; }
+
+		foreach (CSeverityHelper::getSeverities() as $severity) {
+			$status_names[$severity['value']] = $severity['label'];
+		}
+
 		return $status_names;
 	}
 

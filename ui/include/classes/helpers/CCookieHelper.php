@@ -14,17 +14,10 @@
 **/
 
 
-/**
- * CCookieHelper - Zabbix Cookie 辅助类
- *
- * 封装 PHP Cookie 操作，提供统一的 cookie 读写删除接口。
- * set() 方法会自动从 REQUEST_URI 中提取当前路径作为 cookie 的 path 参数。
- * 支持设置过期时间和安全标志（HTTPS、HttpOnly）。
- */
 class CCookieHelper {
 
 	/**
-	 * 检查指定 cookie 是否存在。
+	 * Check if cookie exists.
 	 *
 	 * @param string $name
 	 *
@@ -35,7 +28,7 @@ class CCookieHelper {
 	}
 
 	/**
-	 * 获取 cookie 值。
+	 * Get cookie.
 	 *
 	 * @param string $name
 	 *
@@ -46,17 +39,15 @@ class CCookieHelper {
 	}
 
 	/**
-	 * 设置 cookie。
-	 * 自动从当前请求 URI 中提取路径前缀作为 cookie 的路径范围。
+	 * Add cookie.
 	 *
 	 * @param string  $name
 	 * @param string  $value
-	 * @param integer $time   过期时间戳，0 表示会话结束时过期
+	 * @param integer $time
 	 *
 	 * @return boolean
 	 */
 	public static function set(string $name, string $value, int $time = 0): bool {
-		// 从 REQUEST_URI 中提取路径前缀作为 cookie 路径
 		$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 		$path = rtrim(substr($path, 0, strrpos($path, '/')), '/');
 
@@ -70,7 +61,7 @@ class CCookieHelper {
 	}
 
 	/**
-	 * 删除 cookie。
+	 * Delete cookie.
 	 *
 	 * @param string $name
 	 *
@@ -87,7 +78,7 @@ class CCookieHelper {
 	}
 
 	/**
-	 * 获取所有 cookie。
+	 * Get all cookies.
 	 *
 	 * @return array
 	 */

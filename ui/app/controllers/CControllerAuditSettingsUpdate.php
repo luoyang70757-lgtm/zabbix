@@ -14,17 +14,6 @@
 **/
 
 
-/**
- * 审计日志设置更新控制器。
- *
- * 对应菜单：管理 -> 审计日志设置
- * 动作名称：audit.settings.update
- * 渲染页面：无页面（重定向回编辑页）
- *
- * doAction() 逻辑：
- * 分别更新审计日志设置（auditlog_enabled/auditlog_mode）和管家设置（hk_audit_mode/hk_audit），
- * 成功则重定向回编辑页并显示成功消息，失败则保留表单数据并显示错误。
- */
 class CControllerAuditSettingsUpdate extends CController {
 
 	protected function checkInput(): bool {

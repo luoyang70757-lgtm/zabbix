@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 主机组编辑控制器。
- *
- * 对应菜单：配置 -> 主机组
- * 动作名称：hostgroup.edit
- * 渲染页面：弹出窗口（Popup），用于编辑主机组
- *
- * doAction() 逻辑：
- * 根据 groupid 读取主机组数据，传递给视图渲染编辑表单。
- */
 class CControllerHostGroupEdit extends CController{
 
 	protected function init(): void {

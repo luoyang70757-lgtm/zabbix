@@ -14,17 +14,6 @@
 **/
 
 
-/**
- * 自动注册设置更新控制器。
- *
- * 对应菜单：管理 -> 自动注册
- * 动作名称：autoreg.update
- * 渲染页面：无页面（重定向回编辑页）
- *
- * doAction() 逻辑：
- * 获取用户提交的 TLS 设置（tls_accept、tls_psk_identity、tls_psk），调用 API 更新自动注册配置，
- * 成功则重定向并显示成功消息，失败则保留表单数据并显示错误。
- */
 class CControllerAutoregUpdate extends CController {
 
 	protected function checkInput() {

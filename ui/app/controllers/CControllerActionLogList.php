@@ -15,18 +15,9 @@
 
 
 /**
- * 动作日志控制器。
- *
- * 对应菜单：报表 -> 动作日志
- * 动作名称：actionlog.list / actionlog.csv（CSV导出）
- * 渲染页面：动作日志列表页（全页面）或 CSV 导出文件
- *
- * doAction() 逻辑：
- * 1. 读取并更新过滤条件（用户、动作、媒介类型、状态、消息内容、时间范围）
- * 2. 遍历所有事件源，通过 API 获取告警记录
- * 3. 按 alertid 降序排序并进行分页
- * 4. 支持 CSV 导出模式（actionlog.csv）
+ * Controller for the "Action log" page and Action log CSV export.
  */
+
 class CControllerActionLogList extends CController {
 
 	protected function init(): void {

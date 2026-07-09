@@ -15,14 +15,7 @@
 
 
 /**
- * 仪表盘删除控制器。
- *
- * 对应菜单：监控 -> 仪表盘
- * 动作名称：dashboard.delete
- * 渲染页面：无页面（返回 JSON 响应，用于前端列表批量删除）
- *
- * doAction() 逻辑：
- * 验证权限后调用 API::Dashboard()->delete() 删除指定仪表盘。
+ * Controller to delete dashboards.
  */
 class CControllerDashboardDelete extends CController {
 

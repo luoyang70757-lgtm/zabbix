@@ -13,26 +13,12 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
+
 /**
- * HTML <button type="submit"> 表单提交按钮组件。
- *
- * 继承自 CSimpleButton，将 type 设为 "submit"。
- * 点击会自动提交所在的 <form> 表单。
- *
- * 使用示例：
- *   $form = (new CForm())
- *       ->addItem(new CInput('text', 'username'))
- *       ->addItem(new CSubmitButton('登录', 'login'));
+ * A button used for submitting a form.
  */
 class CSubmitButton extends CSimpleButton {
 
-	/**
-	 * 创建提交按钮。
-	 *
-	 * @param string      $caption  按钮文字。
-	 * @param string|null $name     按钮 name 属性。
-	 * @param string|null $value    按钮 value 属性。
-	 */
 	public function __construct($caption = '', $name = null, $value = null) {
 		parent::__construct($caption);
 		$this->setAttribute('type', 'submit');

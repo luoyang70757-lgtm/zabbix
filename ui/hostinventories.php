@@ -13,23 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 主机资产清单页面（Host Inventory - hostinventories.php）
- *
- * 页面用途：查看和筛选主机资产清单信息。支持两种视图：
- *           1) 当指定 hostid 时，显示单个主机的详细资产信息（包括接口、维护状态、监控项/触发器/图表数量等）
- *           2) 未指定 hostid 时，显示所有主机的资产清单列表，支持按资产字段（类型、OS、序列号等）筛选和排序。
- *           URL 示例：/hostinventories.php 或 /hostinventories.php?hostid=<id>
- * 请求参数（主要）：
- *   - hostid:            主机 ID（查看单个主机详情时）
- *   - filter_field:      筛选字段
- *   - filter_field_value: 筛选字段值
- *   - filter_exact:      是否精确匹配
- *   - filter_groups:     按主机群组筛选
- *   - sort/sortorder:    排序字段和方向
- * 请求流程：
- *   1. 权限检查 -> 2. 筛选器处理 -> 3. 获取主机资产数据 -> 4. 视图渲染
- */
 
 require_once dirname(__FILE__).'/include/config.inc.php';
 require_once dirname(__FILE__).'/include/hosts.inc.php';

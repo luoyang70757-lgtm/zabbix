@@ -14,21 +14,6 @@
 **/
 
 
-/**
- * Zabbix 安装向导页面（Setup Wizard - setup.php）
- *
- * 页面用途：Zabbix 前端安装向导。引导用户完成数据库连接配置、
- *           时区/主题/语言设置等初始配置步骤。
- *           仅在首次安装或配置文件不存在时可用。
- *           安装完成后重定向到 index.php 登录页面。
- *           支持 MySQL、PostgreSQL、Oracle 数据库类型及 TLS 加密连接。
- *           还支持 HashiCorp Vault 和 CyberArk 凭据存储配置。
- * URL 路径：/setup.php
- * 请求流程：
- *   1. APP 初始化（SETUP 模式） -> 2. 字段验证 -> 3. 向导步骤控制 ->
- *   4. 语言/时区/主题配置 -> 5. 数据库连接配置 -> 6. 保存配置并完成安装
- */
-
 require_once __DIR__.'/include/classes/core/APP.php';
 
 $page['file'] = 'setup.php';

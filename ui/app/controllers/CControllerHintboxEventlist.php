@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 事件列表提示框控制器。
- *
- * 对应菜单：全局（AJAX 提示框功能）
- * 动作名称：hintbox.eventlist
- * 渲染页面：无页面（返回 JSON 含事件列表 HTML，用于悬停提示框）
- *
- * doAction() 逻辑：
- * 根据事件 ID 获取关联的事件列表详情，渲染为提示框内容返回给前端。
- */
 class CControllerHintboxEventlist extends CController {
 
 	/**

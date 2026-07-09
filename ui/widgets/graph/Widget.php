@@ -18,11 +18,6 @@ namespace Widgets\Graph;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 经典图表小部件
- *
- * 在仪表盘中显示单个自定义图表（经典模式）。
- */
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {

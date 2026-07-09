@@ -18,11 +18,6 @@ namespace Widgets\Item;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 单值小部件
- *
- * 在仪表盘中显示单个监控项的最新值。支持显示描述、值、时间、变化指示器等。
- */
 class Widget extends CWidget {
 
 	// Form blocks.

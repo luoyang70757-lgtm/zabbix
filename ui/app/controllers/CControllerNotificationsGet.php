@@ -15,14 +15,7 @@
 
 
 /**
- * 通知获取控制器。
- *
- * 对应菜单：全局（AJAX 通知轮询）
- * 动作名称：notifications.get
- * 渲染页面：无页面（返回 JSON，用于获取前端通知消息）
- *
- * doAction() 逻辑：
- * 获取当前用户的系统通知消息（如告警、提醒等），以 JSON 格式返回给前端轮询脚本。
+ * Controller class to maintain server-side notification generation tasks.
  */
 class CControllerNotificationsGet extends CController {
 

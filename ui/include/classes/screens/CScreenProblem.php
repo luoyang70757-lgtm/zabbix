@@ -15,9 +15,7 @@
 
 
 /**
- * 问题列表屏幕元素类
- *
- * 在幻灯片/聚合屏幕中显示告警问题的列表，支持按严重性、状态等条件筛选。
+ * A class to display problems as a screen element.
  */
 class CScreenProblem extends CScreenBase {
 

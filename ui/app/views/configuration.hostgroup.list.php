@@ -19,12 +19,6 @@
  * @var array $data
  */
 
-/**
- * 主机组列表页面
- *
- * 页面结构：新建按钮 + 过滤器（名称）+ 表格（名称/主机数/主机列表/信息）+ 批量操作（启用/禁用主机/删除）
- * 控制器：CControllerHostGroupList - 提供所有主机组及关联主机/发现规则信息
- */
 $this->addJsFile('items.js');
 $this->addJsFile('multilineinput.js');
 $this->includeJsFile('configuration.hostgroup.list.js.php');
@@ -43,7 +37,6 @@ $html_page = (new CHtmlPage())
 				)
 		))->setAttribute('aria-label', _('Content controls'))
 	)
-	// 过滤器：按名称筛选
 	->addItem((new CFilter())
 		->setResetUrl((new CUrl('zabbix.php'))->setArgument('action', 'hostgroup.list'))
 		->setProfile($data['profileIdx'])
@@ -218,7 +211,6 @@ foreach ($data['groups'] as $group) {
 	]);
 }
 
-// 批量操作
 $form->addItem([
 	$table,
 	new CActionButtonList('action', 'groups', [
@@ -247,7 +239,6 @@ $html_page
 	->addItem($form)
 	->show();
 
-// JS 初始化：批量操作 URL
 $csrf_token = CCsrfTokenHelper::get('hostgroup');
 
 (new CScriptTag('view.init('.json_encode([

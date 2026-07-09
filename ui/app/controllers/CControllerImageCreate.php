@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 图片创建控制器。
- *
- * 菜单: 管理 → 通用 → 图片
- * Action: image.create
- * 页面: 处理创建图片的表单提交（含文件上传），成功后重定向到列表页，失败则回编辑页。
- * doAction 逻辑: 先处理图片上传（Base64编码），然后调用 API 创建图片记录，根据结果重定向并显示提示消息。
- */
 class CControllerImageCreate extends CController {
 
 	protected function checkInput() {
@@ -91,10 +83,8 @@ class CControllerImageCreate extends CController {
 	}
 
 	protected function doAction() {
-		// 处理图片上传，获取 Base64 编码的图片内容
 		$image = $this->uploadImage($error);
 
-		// 上传出错则返回编辑页
 		if ($error) {
 			$url = (new CUrl('zabbix.php'))
 				->setArgument('action', 'image.edit')
@@ -109,7 +99,6 @@ class CControllerImageCreate extends CController {
 			return;
 		}
 
-		// 组装 API 创建参数
 		$options = [
 			'imagetype' => $this->getInput('imagetype'),
 			'name' => $this->getInput('name')
@@ -119,11 +108,9 @@ class CControllerImageCreate extends CController {
 			$options['image'] = $image;
 		}
 
-		// 调用 API 创建图片
 		$result = API::Image()->create($options);
 
 		if ($result) {
-			// 创建成功：重定向到列表页
 			$response = new CControllerResponseRedirect(
 				(new CUrl('zabbix.php'))
 					->setArgument('action', 'image.list')
@@ -132,7 +119,6 @@ class CControllerImageCreate extends CController {
 			CMessageHelper::setSuccessTitle(_('Image added'));
 		}
 		else {
-			// 创建失败：返回编辑页保留用户输入
 			$response = new CControllerResponseRedirect(
 				(new CUrl('zabbix.php'))
 					->setArgument('action', 'image.edit')

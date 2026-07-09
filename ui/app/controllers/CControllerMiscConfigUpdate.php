@@ -14,14 +14,7 @@
 **/
 
 
-/**
- * 其他配置参数更新控制器。
- *
- * 菜单: 管理 → 通用 → 其他
- * Action: miscconfig.update
- * 页面: 处理后端杂项配置的保存，成功后重定向到编辑页。
- * doAction 逻辑: 将表单数据映射到设置项名称，处理 X-Frame 和 URI 校验等条件逻辑，调用 API 更新设置。
- */
+class CControllerMiscConfigUpdate extends CController {
 
 	protected function checkInput() {
 		$fields = [

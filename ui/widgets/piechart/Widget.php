@@ -18,11 +18,6 @@ namespace Widgets\PieChart;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 饼图小部件
- *
- * 在仪表盘中以饼图形式展示数据集的分布比例。
- */
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {

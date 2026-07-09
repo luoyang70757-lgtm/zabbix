@@ -15,24 +15,17 @@
 
 
 /**
- * CMathHelper - Zabbix 数学运算辅助类
- *
- * 提供防溢出（overflow safe）的数学运算方法：
- * - safeSum: 防溢出求和（优先累加小的正数或大的负数）
- * - safeMul: 防溢出乘法（优先乘绝对值接近 1 的值）
- * - safeAvg: 防溢出平均值（使用 Welford 增量算法）
+ * A math helper class.
  */
 class CMathHelper {
 
 	/**
-	 * 防溢出求和。
-	 * 先将数组按数值排序，然后交替从两端取值累加：
-	 * 当前结果为正时加小值（头部），为负时加大值（尾部），以减小溢出风险。
-	 *
-	 * @param array $values
-	 *
-	 * @return float
-	 */
+	* Calculate sum of values (overflow safe).
+	*
+	* @param array $values
+	*
+	* @return float
+	*/
 	public static function safeSum(array $values): float {
 		sort($values, SORT_NUMERIC);
 
@@ -49,13 +42,12 @@ class CMathHelper {
 	}
 
 	/**
-	 * 防溢出乘法。
-	 * 按绝对值排序后，优先乘绝对值接近 1 的数。
-	 *
-	 * @param array $values
-	 *
-	 * @return float
-	 */
+	* Calculate multiplication of values (overflow safe).
+	*
+	* @param array $values
+	*
+	* @return float
+	*/
 	public static function safeMul(array $values): float {
 		usort($values, function(float $a, float $b): int {
 			return abs($a) <=> abs($b);
@@ -74,9 +66,9 @@ class CMathHelper {
 	}
 
 	/**
-	 * 防溢出平均值（使用 Welford 增量算法避免除零和溢出）。
+	 * Calculate average of values (overflow safe).
 	 *
-	 * @param array $values  非空数组
+	 * @param array $values  A non-empty array of values.
 	 *
 	 * @return float
 	 */
@@ -92,7 +84,7 @@ class CMathHelper {
 		while ($head <= $tail) {
 			$value = $values[$result > 0 ? $head++ : $tail--];
 
-			// 优化表达式避免溢出：M_n = M_{n-1} + (x_n - M_{n-1}) / n
+			// Expression optimized to avoid overflow.
 			$result += $value / $count - $result / $count;
 
 			$count++;

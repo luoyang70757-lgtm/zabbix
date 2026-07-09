@@ -15,10 +15,7 @@
 
 
 /**
- * 监控项键值解析器
- *
- * 用于验证和解析 Zabbix 监控项键值格式。支持带引号/不带引号的参数、
- * 数组参数等复杂键值结构。继承自 CParser 基类。
+ * Class is used to validate and parse item keys.
  */
 class CItemKey extends CParser {
 

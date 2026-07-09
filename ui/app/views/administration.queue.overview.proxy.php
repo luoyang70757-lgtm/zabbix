@@ -18,18 +18,11 @@
  * @var CView $this
  */
 
-/**
- * 代理队列概览页面
- *
- * 页面结构：表格（代理名称 / 按严重度色标的延迟分布：5秒/10秒/30秒/1分钟/5分钟/10分钟以上）+ 分页统计 + 自动刷新
- * 控制器：CControllerQueueOverviewProxy - 按代理聚合队列延迟数据
- */
 $html_page = (new CHtmlPage())
 	->setTitle(_('Queue overview by proxy'))
 	->setTitleSubmenu(getAdministrationQueueSubmenu())
 	->setDocUrl(CDocHelper::getUrl(CDocHelper::QUEUE_OVERVIEW_PROXY));
 
-// 按代理统计延迟分布
 $table = (new CTableInfo())->setHeader([
 	_('Proxy'),
 	_('5 seconds'),
@@ -69,7 +62,6 @@ foreach ($data['proxies'] as $proxyid => $proxy) {
 	]);
 }
 
-// 自动刷新支持
 if (CWebUser::getRefresh()) {
 	(new CScriptTag('PageRefresh.init('.(CWebUser::getRefresh() * 1000).');'))
 		->setOnDocumentReady()

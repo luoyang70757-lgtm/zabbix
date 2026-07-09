@@ -13,17 +13,7 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * HTML <span> 内联容器组件。
- *
- * 对应 HTML 的成对 <span> 标签，是最常用的内联元素容器。
- * 通常用于包裹文本、图标等内联内容，配合 CSS class 进行样式化。
- *
- * 使用示例：
- *   (new CSpan('状态: 正常'))
- *       ->addClass(ZBX_STYLE_GREEN)
- *       ->toString();
- */
+
 class CSpan extends CTag {
 
 	public function __construct($items = null) {

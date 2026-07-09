@@ -15,9 +15,7 @@
 
 
 /**
- * Web 场景（HTTP 测试）管理类。
- *
- * 执行 Web 监控场景的底层操作，包括 HTTP 测试的创建、更新及其步骤管理。
+ * Class to perform low level http tests related actions.
  */
 class CHttpTestManager {
 

@@ -13,25 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 图像存储服务页面（Image Store - imgstore.php）
- *
- * 页面用途：提供多种图像相关服务：
- *           1) css 模式 - 为系统地图图标生成 CSS 样式（每个图标的宽高）
- *           2) iconid 模式 - 根据图标 ID 输出图标图像，支持缩放和灰化（不可用状态）
- *           3) imageid 模式 - 从会话临时存储中读取 base64 编码的图像数据并输出
- *              （用于地图编辑器中的临时图像显示）
- *           返回类型默认为图片（PAGE_TYPE_IMAGE）。
- * URL 路径：/imgstore.php?css=1 或 /imgstore.php?iconid=<id> 或 /imgstore.php?imageid=<id>
- * 请求参数：
- *   - css:         生成图标 CSS（可选）
- *   - iconid:      图标 ID（可选）
- *   - imageid:     会话图像 ID（可选，用于临时图像）
- *   - width/height: 缩放尺寸（可选）
- *   - unavailable:  灰化处理（可选，0/1）
- * 请求流程：
- *   1. 根据参数判断模式 -> 2. 获取/生成图像 -> 3. 输出图像或 CSS
- */
 
 require_once dirname(__FILE__).'/include/config.inc.php';
 require_once dirname(__FILE__).'/include/maps.inc.php';

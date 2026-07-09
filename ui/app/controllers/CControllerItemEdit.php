@@ -14,14 +14,7 @@
 **/
 
 
-/**
- * 监控项编辑控制器。
- *
- * 菜单: 配置 → 主机（或模板）→ 监控项
- * Action: item.edit
- * 页面: 渲染监控项编辑表单页。支持新建、编辑和克隆模式。
- * doAction 逻辑: 加载主机/模板数据，根据模式（新建/编辑/克隆）获取监控项表单数据，组装包括接口、库存字段、预处理类型等完整数据传递到编辑视图。
- */
+require 'include/forms.inc.php';
 
 class CControllerItemEdit extends CControllerItem {
 

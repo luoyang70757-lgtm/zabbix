@@ -18,12 +18,6 @@ namespace Zabbix\Widgets\Fields;
 
 use Zabbix\Widgets\CWidgetField;
 
-/**
- * 多选列表字段抽象基类
- *
- * 仪表盘小部件配置表单中多选列表字段的基类。支持单选和多选模式。
- * 子类扩展为不同类型的选择器：主机组、主机、监控项、拓扑图、服务等。
- */
 abstract class CWidgetFieldMultiSelect extends CWidgetField {
 
 	public const DEFAULT_VALUE = [];

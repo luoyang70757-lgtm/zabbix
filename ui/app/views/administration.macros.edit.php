@@ -18,21 +18,12 @@
  * @var CView $this
  */
 
-/**
- * 全局宏编辑页面
- *
- * 页面结构：单个标签页 —— 可增删行的宏编辑器表格（宏名/值/描述/操作）+ 更新按钮
- *   支持文本宏和密钥宏（CMacroValue 组件处理加密/还原逻辑）
- * 控制器：CControllerMacrosEdit - 读取 globalmacro 表数据，提交到 macros.update
- */
 $this->includeJsFile('administration.macros.edit.js.php');
 
-// 页面标题
 $html_page = (new CHtmlPage())
 	->setTitle(_('Macros'))
 	->setDocUrl(CDocHelper::getUrl(CDocHelper::ADMINISTRATION_MACROS_EDIT));
 
-// 宏编辑器表格：四列（宏名/值/描述/操作），可动态增删行
 $table = (new CTable())
 	->setId('tbl_macros')
 	->addClass(ZBX_STYLE_TEXTAREA_FLEXIBLE_CONTAINER)
@@ -90,7 +81,6 @@ foreach ($data['macros'] as $i => $macro) {
 	], 'form_row');
 }
 
-// 添加新行按钮
 $table->setFooter(new CCol(
 	(new CButton('macro_add', _('Add')))
 		->addClass(ZBX_STYLE_BTN_LINK)
@@ -105,7 +95,6 @@ $save_button = (new CSubmit('update', _('Update')))->setAttribute('data-removed-
 
 $tab_view->setFooter(makeFormFooter($save_button));
 
-// 表单：POST 到 macros.update
 $form = (new CForm())
 	->addItem((new CVar(CSRF_TOKEN_NAME, CCsrfTokenHelper::get('macros')))->removeId())
 	->setName('macrosForm')

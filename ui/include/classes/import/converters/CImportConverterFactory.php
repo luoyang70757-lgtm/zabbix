@@ -15,11 +15,7 @@
 
 
 /**
- * 导入转换器工厂类
- *
- * 根据源版本号创建对应的导入数据转换器实例。
- * 支持从 Zabbix 1.0 到 7.0 各版本的数据格式转换，通过顺序转换链
- * 将旧版本数据逐级转换为当前版本。
+ * Factory for creating import conversions.
  */
 final class CImportConverterFactory extends CRegistryFactory {
 

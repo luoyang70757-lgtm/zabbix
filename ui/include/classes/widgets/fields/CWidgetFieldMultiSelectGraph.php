@@ -16,11 +16,6 @@
 
 namespace Zabbix\Widgets\Fields;
 
-/**
- * 图表多选字段
- *
- * 仪表盘小部件配置表单中的图表选择器，用于选择自定义图表。
- */
 class CWidgetFieldMultiSelectGraph extends CWidgetFieldMultiSelect {
 
 	public const DEFAULT_VIEW = \CWidgetFieldMultiSelectGraphView::class;

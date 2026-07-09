@@ -15,9 +15,7 @@
 
 
 /**
- * 触发器原型管理类。
- *
- * 执行触发器原型的底层操作，包括创建、更新触发器原型及其表达式处理。
+ * Class to perform low level trigger prototype related actions.
  */
 class CTriggerPrototypeManager {
 

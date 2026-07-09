@@ -19,15 +19,8 @@
  * @var array $data
  */
 
-/**
- * 代理列表页面
- *
- * 页面结构：过滤器（名称/模式/版本）+ 代理列表表格（名称/模式/加密/状态/版本/最后上线/监控项数/主机）+ 批量操作（刷新配置/启停主机/删除）
- * 控制器：CControllerProxyList - 提供代理列表、分页、筛选数据、服务器版本兼容性信息
- */
 $this->includeJsFile('administration.proxy.list.js.php');
 
-// 过滤器：按名称、运行模式、版本筛选
 $filter = (new CFilter())
 	->addVar('action', 'proxy.list')
 	->setResetUrl(
@@ -72,7 +65,6 @@ $filter = (new CFilter())
 			])
 	]);
 
-// 主表单
 $form = (new CForm())
 	->setId('proxy-list')
 	->setName('proxy_list');
@@ -81,7 +73,6 @@ $view_url = (new CUrl('zabbix.php'))
 	->setArgument('action', 'proxy.list')
 	->getUrl();
 
-// 代理列表表格
 $proxy_list = (new CTableInfo())
 	->setHeader([
 		(new CColHeader(
@@ -99,7 +90,6 @@ $proxy_list = (new CTableInfo())
 	])
 	->setPageNavigation($data['paging']);
 
-// 遍历代理数据
 foreach ($data['proxies'] as $proxyid => $proxy) {
 	$proxy_name_prefix = [];
 
@@ -116,7 +106,7 @@ foreach ($data['proxies'] as $proxyid => $proxy) {
 
 	$version = $proxy['version'];
 
-	// 版本兼容性提示
+	// Info icons.
 	$info_icons = [];
 	if ($proxy['compatibility'] == ZBX_PROXY_VERSION_OUTDATED) {
 		$version = (new CSpan($version))->addClass(ZBX_STYLE_RED);
@@ -132,7 +122,6 @@ foreach ($data['proxies'] as $proxyid => $proxy) {
 		);
 	}
 
-	// 加密方式显示
 	if ($proxy['operating_mode'] == PROXY_OPERATING_MODE_PASSIVE) {
 		switch ($proxy['tls_connect']) {
 			case HOST_ENCRYPTION_NONE:
@@ -164,7 +153,6 @@ foreach ($data['proxies'] as $proxyid => $proxy) {
 		}
 	}
 
-	// 在线状态
 	switch ($proxy['state']) {
 		case ZBX_PROXY_STATE_UNKNOWN:
 			$state = (new CSpan(_('Unknown')))->addClass(ZBX_STYLE_STATUS_GREY);
@@ -231,7 +219,6 @@ foreach ($data['proxies'] as $proxyid => $proxy) {
 	]);
 }
 
-// 批量操作按钮
 $form->addItem([
 	$proxy_list,
 	new CActionButtonList('action', 'proxyids', [
@@ -264,7 +251,6 @@ $form->addItem([
 	], 'proxy')
 ]);
 
-// 渲染页面
 (new CHtmlPage())
 	->setTitle(_('Proxies'))
 	->setDocUrl(CDocHelper::getUrl(CDocHelper::ADMINISTRATION_PROXY_LIST))
@@ -279,7 +265,6 @@ $form->addItem([
 	->addItem($form)
 	->show();
 
-// JS 初始化
 (new CScriptTag('view.init();'))
 	->setOnDocumentReady()
 	->show();

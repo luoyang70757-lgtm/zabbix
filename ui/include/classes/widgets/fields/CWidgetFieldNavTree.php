@@ -18,11 +18,6 @@ namespace Zabbix\Widgets\Fields;
 
 use Zabbix\Widgets\CWidgetField;
 
-/**
- * 导航树字段
- *
- * 仪表盘小部件配置表单中的导航树结构配置字段。用于配置导航树小部件的树形结构。
- */
 class CWidgetFieldNavTree extends CWidgetField {
 
 	public const DEFAULT_VALUE = [];

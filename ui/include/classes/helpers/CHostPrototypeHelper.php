@@ -14,22 +14,12 @@
 **/
 
 
-/**
- * CHostPrototypeHelper - Zabbix 主机原型复制辅助类
- *
- * 处理 LLD 发现规则中主机原型的复制功能。
- * 复制时会将源主机原型映射到目标发现规则，同时：
- * - 将秘密宏的值清空（安全考虑）
- * - 更新 ruleid 为目标 LLD 规则的 ID
- */
 class CHostPrototypeHelper {
 
 	/**
-	 * 复制主机原型：将源 LLD 规则的主机原型复制到目标 LLD 规则。
-	 *
-	 * @param array $src_options   源 LLD 规则查询选项
-	 * @param array $dst_options   目标主机/模板选项
-	 * @param array $dst_ruleids   目标 LLD 规则 ID 映射 [源规则ID][目标主机ID] = 目标规则ID
+	 * @param array $src_options
+	 * @param array $dst_options
+	 * @param array $dst_ruleids
 	 *
 	 * @return bool
 	 */
@@ -49,7 +39,6 @@ class CHostPrototypeHelper {
 					['ruleid' => $dst_ruleids[$src_host_prototype['discoveryRule']['itemid']][$dst_hostid]]
 					+ array_diff_key($src_host_prototype, array_flip(['hostid', 'discoveryRule']));
 
-				// 复制时清空秘密宏的值
 				foreach ($dst_host_prototype['macros'] as &$macro) {
 					if ($macro['type'] == ZBX_MACRO_TYPE_SECRET) {
 						$macro = ['type' => ZBX_MACRO_TYPE_TEXT, 'value' => ''] + $macro;
@@ -67,8 +56,6 @@ class CHostPrototypeHelper {
 	}
 
 	/**
-	 * 获取源主机原型数据（含接口、组链接、组原型、模板、标签、宏、发现规则等关联数据）。
-	 *
 	 * @param array  $src_options
 	 *
 	 * @return array

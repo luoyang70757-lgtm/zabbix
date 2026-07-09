@@ -14,14 +14,7 @@
 **/
 
 
-/**
- * 正则表达式列表控制器。
- *
- * 菜单: 管理 → 通用 → 正则表达式
- * Action: regex.list
- * 页面: 渲染正则表达式列表页，显示所有正则表达式及其子表达式。
- * doAction 逻辑: 从 API 获取所有正则表达式（含表达式列表），按名称排序后传递到视图渲染。
- */
+class CControllerRegExList extends CController {
 
 	protected function init() {
 		$this->disableCsrfValidation();

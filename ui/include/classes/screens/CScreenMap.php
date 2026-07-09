@@ -14,11 +14,6 @@
 **/
 
 
-/**
- * 拓扑图屏幕元素类
- *
- * 在幻灯片/聚合屏幕中嵌入显示 Zabbix 拓扑地图。
- */
 class CScreenMap extends CScreenBase {
 
 	/**

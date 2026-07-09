@@ -13,26 +13,10 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
+
 /**
- * 事件（Events）处理函数库
- *
- * 本文件提供 Zabbix 监控事件的查询、展示和操作相关函数。事件是 Zabbix 告警系统
- * 的核心，包括触发器事件、发现事件、自动注册事件、内部事件和服务事件。
- *
- * 提供的函数：
- *   - eventSourceObjects()         —— 返回所有支持的事件源-对象对
- *   - get_events_unacknowledged()  —— 获取地图元素中未确认事件的数量
- *   - getEventAcknowledges()       —— 获取事件的确认/更新列表（含用户信息）
- *   - make_small_eventlist()       —— 生成精简事件列表（用于仪表盘小部件）
- *   - makeEventDetails()           —— 生成事件详情视图
- *   - makeEventsList()             —— 生成事件列表（含筛选、排序、分页）
- *   - makeEventActionsIcons()      —— 生成事件操作图标列
- *   - 事件菜单和操作 UI 函数       —— 生成确认、关闭、抑制等操作的交互元素
- *
- * 加载时机：由事件详情页、问题列表页、仪表盘等需要展示事件的页面加载。
+ * Returns all supported event source-object pairs.
  */
-
-
 function eventSourceObjects(): array {
 	return [
 		['source' => EVENT_SOURCE_TRIGGERS, 'object' => EVENT_OBJECT_TRIGGER],

@@ -15,12 +15,7 @@
 
 
 /**
- * 主机基类控制器（抽象类）。
- *
- * 为 monitoring.hosts.view 和 monitoring.hosts.view.refresh 提供公共方法。
- * 不直接处理请求，由子类继承使用。
- *
- * 提供主机状态聚合、接口可用性统计等公共功能。
+ * Base controller for the "Monitoring->Hosts" page and the "Monitoring->Hosts" asynchronous refresh page.
  */
 abstract class CControllerHost extends CController {
 

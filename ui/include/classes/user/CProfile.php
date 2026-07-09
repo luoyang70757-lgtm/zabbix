@@ -14,36 +14,15 @@
 **/
 
 
-/**
- * 用户配置文件管理类。
- *
- * 管理存储在 profiles 表中的用户配置数据（如页面布局、筛选器状态、列宽等）。
- * 使用内存缓存提升性能，支持延迟写入（在 shutdown 函数中批量 flush）。
- * - init()：初始化并注册 shutdown 函数用于批量写入
- * - get() / getArray()：读取配置值（支持默认值）
- * - update() / updateArray()：更新配置值（延迟写入）
- * - delete() / deleteIdx()：删除配置值
- * - flush()：将所有未写入的更改批量写入数据库
- * - isModified()：检查是否有未写入的更改
- */
 class CProfile {
 
-	/** @var array 当前用户数据 */
 	private static $userDetails = [];
-	/** @var array|null 配置文件缓存 */
 	private static $profiles = null;
-	/** @var array 待更新的配置项 */
 	private static $update = [];
-	/** @var array 待插入的配置项 */
 	private static $insert = [];
-	/** @var int 字符串类型配置值的最大长度 */
 	private static $stringProfileMaxLength;
-	/** @var bool 是否已初始化 */
 	private static $is_initialized = false;
 
-	/**
-	 * 初始化 CProfile。锁定用户行以防止并发写入，注册 shutdown 函数用于批量写入。
-	 */
 	public static function init() {
 		self::$userDetails = CWebUser::$data;
 		self::$profiles = [];

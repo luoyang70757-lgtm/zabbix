@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 主机组更新控制器。
- *
- * 对应菜单：配置 -> 主机组
- * 动作名称：hostgroup.update
- * 渲染页面：无页面（返回 JSON 响应，用于主机组编辑表单提交）
- *
- * doAction() 逻辑：
- * 调用 API::HostGroup()->update() 更新主机组名称。
- */
 class CControllerHostGroupUpdate extends CController {
 
 	private $group;

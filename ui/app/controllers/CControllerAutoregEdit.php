@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 自动注册设置编辑控制器。
- *
- * 对应菜单：管理 -> 自动注册
- * 动作名称：autoreg.edit
- * 渲染页面：自动注册配置表单页（全页面）
- *
- * doAction() 逻辑：
- * 从数据库读取当前自动注册的 TLS 接受设置，与用户输入合并后传递给视图渲染编辑表单。
- */
 class CControllerAutoregEdit extends CController {
 
 	protected function init() {

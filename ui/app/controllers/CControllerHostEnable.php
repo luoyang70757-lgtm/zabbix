@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 主机启用控制器。
- *
- * 对应菜单：配置 -> 主机
- * 动作名称：host.enable
- * 渲染页面：无页面（返回 JSON 响应，用于前端列表批量启用）
- *
- * doAction() 逻辑：
- * 将指定主机的监控状态设为启用，通过 API::Host()->update() 批量更新。
- */
 class CControllerHostEnable extends CControllerHostUpdateGeneral {
 
 	protected function init(): void {

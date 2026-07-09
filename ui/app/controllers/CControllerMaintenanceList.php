@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 维护周期列表控制器。
- *
- * 对应菜单：配置 -> 维护
- * 动作名称：maintenance.list
- * 渲染页面：维护周期列表页（全页面），支持按名称、状态过滤、排序和分页
- *
- * doAction() 逻辑：
- * 读取过滤条件，通过 API 获取维护周期列表，分页后渲染视图。
- */
 class CControllerMaintenanceList extends CController {
 
 	protected function init(): void {

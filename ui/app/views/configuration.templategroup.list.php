@@ -19,12 +19,6 @@
  * @var array $data
  */
 
-/**
- * 模板组列表页面
- *
- * 页面结构：新建按钮 + 过滤器（名称）+ 表格（名称/模板数/模板列表）+ 批量删除
- * 控制器：CControllerTemplateGroupList - 提供所有模板组及关联模板信息
- */
 $this->includeJsFile('configuration.templategroup.list.js.php');
 
 $html_page = (new CHtmlPage())

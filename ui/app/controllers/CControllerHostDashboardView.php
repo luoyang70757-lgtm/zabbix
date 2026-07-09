@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 主机仪表盘视图控制器。
- *
- * 对应菜单：监控 -> 主机（主机仪表盘标签页）
- * 动作名称：host.dashboard.view
- * 渲染页面：主机仪表盘页面（全页面），显示单个主机关联的仪表盘
- *
- * doAction() 逻辑：
- * 根据 hostid 加载主机信息和关联的仪表盘/小部件配置数据，渲染仪表盘视图。
- */
 class CControllerHostDashboardView extends CController {
 
 	private $host;

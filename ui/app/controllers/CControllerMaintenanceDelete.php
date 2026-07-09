@@ -14,14 +14,7 @@
 **/
 
 
-/**
- * 维护周期删除控制器。
- *
- * 菜单: 配置 → 维护
- * Action: maintenance.delete
- * 页面: 返回 JSON 响应，批量删除指定维护周期。
- * doAction 逻辑: 调用 API 批量删除维护周期，删除失败时返回仍存在的维护周期 ID 列表供前端保留显示。
- */
+class CControllerMaintenanceDelete extends CController {
 
 	protected function init(): void {
 		$this->setPostContentType(self::POST_CONTENT_TYPE_JSON);

@@ -14,110 +14,29 @@
 **/
 
 
-/**
- * Zabbix MVC 框架的中央路由器（路由表）。
- *
- * ## URL 到控制器的匹配逻辑
- *
- * Zabbix 前端的入口是 zabbix.php，URL 参数 `action` 决定了由哪个控制器处理请求。
- * 例如：zabbix.php?action=host.list
- *
- * 匹配流程：
- *   1. 入口脚本（index.php/zabbix.php）从 $_REQUEST['action'] 获取 action 名称。
- *   2. 调用 CRouter::setAction('host.list')。
- *   3. setAction() 在 $this->routes 数组中查找 'host.list'。
- *   4. 找到后，提取三个关联值：
- *      - $this->controller = CControllerHostList::class   （控制器类名）
- *      - $this->layout     = 'layout.htmlpage'            （布局模板）
- *      - $this->view       = 'configuration.host.list'    （视图模板）
- *   5. 调度器实例化对应控制器，调用 $controller->run()。
- *   6. 如果控制器返回 CControllerResponseData，则用 $layout 和 $view 渲染。
- *
- * ## 路由表结构
- *
- * $routes 是一个关联数组，每条路由格式为：
- *   'action名称' => [控制器类名, 布局名称|null, 视图名称|null]
- *
- * 三种路由结果类型：
- *   - 完整页面：[Controller, 'layout.htmlpage', 'view.name']
- *     -> 渲染为带布局的完整 HTML 页面（大多数列表/编辑页）。
- *   - JSON 响应：[Controller, 'layout.json', null]
- *     -> 控制器直接输出 JSON，不需要视图文件（创建/更新/删除等 AJAX 操作）。
- *   - 无路由 (null)：
- *     -> 旧版兼容：调度器将 include 对应的旧式 PHP 脚本（如 chart.php）。
- *
- * ## 布局类型说明
- *
- *   - layout.htmlpage   : 标准 HTML 页面布局（导航、菜单、内容区）。
- *   - layout.json       : JSON 响应布局（{header, body, messages} 结构）。
- *   - layout.csv        : CSV 导出布局（设置 Content-Type 为 text/csv）。
- *   - layout.javascript : JavaScript 脚本输出布局。
- *   - layout.export     : 文件导出布局（如 YAML/XML 导出模板）。
- *   - layout.print      : 打印友好的布局（仪表盘打印）。
- *   - layout.warning    : 系统警告页面布局（system.warning 专用）。
- *   - null              : 旧版 action，不使用布局。
- *
- * ## 旧版兼容（Legacy Actions）
- *
- * 路由表后半部分（以 .php 结尾的 action）映射到 CLegacyAction。
- * 这些是尚未迁移到 MVC 的旧版 PHP 脚本入口。
- * 调度器识别到 layout 和 view 均为 null 时，将通过 CLegacyAction 进行权限检查后
- * include 实际的旧版 .php 文件。
- *
- * ## 模块动态路由注册
- *
- * addActions() 方法允许模块（Modules）在运行时动态注册新的路由。
- * 模块路由可以覆盖已有的核心路由（相同 action 名称时后注册的优先）。
- *
- * @see CController  控制器基类
- * @see CView        视图渲染
- * @see CLegacyAction 旧版脚本适配器
- */
 class CRouter {
 	/**
-	 * 布局模板名称（如 'layout.htmlpage'、'layout.json'）。
-	 * null 表示旧版 action，不使用布局系统。
-	 *
-	 * @var string|null
+	 * Layout used for view rendering.
 	 */
 	private ?string $layout = null;
 
 	/**
-	 * 控制器类名（如 CControllerHostList::class）。
-	 * null 表示未找到匹配路由。
-	 *
-	 * @var string|null
+	 * Controller class for action handling.
 	 */
 	private ?string $controller = null;
 
 	/**
-	 * 视图模板名称（如 'configuration.host.list'）。
-	 * null 表示不需要视图（JSON 响应或旧版 action）。
-	 *
-	 * @var string|null
+	 * View used to generate HTML, CSV, JSON and other content.
 	 */
 	private ?string $view = null;
 
 	/**
-	 * 当前 action 名称（从 URL 参数 'action' 获取）。
-	 * 例如：'host.list'、'trigger.edit'、'dashboard.view'。
-	 *
-	 * @var string|null
+	 * Unique action (request) identifier.
 	 */
 	private ?string $action = null;
 
 	/**
-	 * 路由映射表 —— Zabbix 所有页面的 action -> 控制器/布局/视图 映射。
-	 *
-	 * 每条记录的格式：[控制器类名, 布局名称|null, 视图名称|null]
-	 *
-	 * 路由命名约定：
-	 *   - 点号分隔的命名空间：{模块}.{操作}  如 'host.list'、'trigger.edit'。
-	 *   - CRUD 操作后缀：.list / .edit / .create / .delete / .update。
-	 *   - 弹窗路由以 'popup.' 为前缀：如 'popup.media'、'popup.host.edit'。
-	 *   - .php 后缀的为旧版兼容路由，映射到 CLegacyAction。
-	 *
-	 * @var array
+	 * Mapping between action and corresponding controller, layout and view.
 	 */
 	private array $routes = [
 		// action									controller															layout					view
@@ -470,8 +389,7 @@ class CRouter {
 		'webscenario.step.edit'						=> [CControllerWebScenarioStepEdit::class,							'layout.json',			'webscenario.step.edit'],
 		'widget.navigation.tree.toggle'				=> [CControllerWidgetNavigationTreeToggle::class,					'layout.json',			null],
 
-		// 旧版兼容路由：以 .php 结尾的 action 映射到 CLegacyAction。
-		// layout 和 view 均为 null，调度器将 include 实际的旧版 PHP 文件。
+		// legacy actions
 		'auditacts.php'					=> [CLegacyAction::class, null, null],
 		'browserwarning.php'			=> [CLegacyAction::class, null, null],
 		'chart.php'						=> [CLegacyAction::class, null, null],
@@ -503,36 +421,21 @@ class CRouter {
 		'tr_events.php'					=> [CLegacyAction::class, null, null]
 	];
 
-	/**
-	 * 仪表盘相关的专用 action 列表。
-	 *
-	 * 这些 action 在渲染时有特殊处理（如启用信息亭模式/kiosk mode）。
-	 * 调度器通过 isDashboardAction() 判断是否为仪表盘 action 以决定是否
-	 * 隐藏导航菜单、启用全屏布局等。
-	 */
 	private const DASHBOARD_ACTIONS = [
-		'dashboard.print',          // 仪表盘打印视图
-		'dashboard.view',           // 仪表盘查看
-		'host.dashboard.view',      // 主机仪表盘查看
-		'template.dashboard.edit'   // 模板仪表盘编辑
+		'dashboard.print',
+		'dashboard.view',
+		'host.dashboard.view',
+		'template.dashboard.edit'
 	];
 
 	/**
-	 * 动态注册新的路由（模块扩展机制）。
+	 * Add new actions (potentially overwriting the existing ones).
 	 *
-	 * 这是 Zabbix 模块（Modules）系统的关键入口点。模块在其 manifest.json
-	 * 中声明 actions，框架在初始化时调用此方法将其注入路由表。
-	 *
-	 * 规则：
-	 *   - 每个 action 必须提供 'class'（控制器类名）。
-	 *   - 'layout' 和 'view' 为可选，未提供时默认为 null。
-	 *   - 如果 action 名称与已有路由相同，新路由将覆盖旧路由（模块可覆写核心行为）。
-	 *
-	 * @param array  $actions                           要注册的 action 列表。
-	 * @param string $actions['action_name']            路由中的 action 名称标识。
-	 * @param string $actions['action_name']['class']   控制器类名。
-	 * @param string $actions['action_name']['layout']  （可选）布局模板名称。
-	 * @param string $actions['action_name']['view']    （可选）视图模板名称。
+	 * @param array  $actions                           List of actions.
+	 * @param string $actions['action_name']            Definition of the 'action_name' action.
+	 * @param string $actions['action_name']['class']   Controller class name of the 'action_name' action.
+	 * @param string $actions['action_name']['layout']  Optional layout of the 'action_name' action.
+	 * @param string $actions['action_name']['view']    Optional view of the 'action_name' action.
 	 */
 	public function addActions(array $actions): void {
 		foreach ($actions as $action => $route) {
@@ -547,20 +450,13 @@ class CRouter {
 	}
 
 	/**
-	 * 根据 action 名称设置对应的控制器、布局和视图。
+	 * Set controller, layout and view associated with the specified action.
 	 *
-	 * 这是 URL 到控制器匹配的核心方法。调用流程：
-	 *   1. 保存 action 名称到 $this->action。
-	 *   2. 在 $this->routes 数组中查找该 action。
-	 *   3. 找到 -> 用 list() 解构赋值提取 [controller, layout, view] 三项。
-	 *   4. 未找到 -> 全部设为 null（调度器将尝试作为旧版脚本处理或返回 404）。
-	 *
-	 * @param string $action  Action 名称（如 'host.list'）。
+	 * @param string $action  Action name.
 	 */
 	public function setAction(string $action): void {
 		$this->action = $action;
 
-		// 在路由表中查找：找到则解构赋值，未找到则全部置 null。
 		if (array_key_exists($action, $this->routes)) {
 			[$this->controller, $this->layout, $this->view] = $this->routes[$action];
 		}
@@ -571,53 +467,22 @@ class CRouter {
 		}
 	}
 
-	/**
-	 * 获取当前路由的布局模板名称。
-	 *
-	 * @return string|null
-	 */
 	public function getLayout(): ?string {
 		return $this->layout;
 	}
 
-	/**
-	 * 获取当前路由的控制器类名。
-	 *
-	 * @return string|null
-	 */
 	public function getController(): ?string {
 		return $this->controller;
 	}
 
-	/**
-	 * 获取当前路由的视图模板名称。
-	 *
-	 * @return string|null
-	 */
 	public function getView(): ?string {
 		return $this->view;
 	}
 
-	/**
-	 * 获取当前 action 名称。
-	 *
-	 * @return string|null
-	 */
 	public function getAction(): ?string {
 		return $this->action;
 	}
 
-	/**
-	 * 判断给定 action 是否为仪表盘相关 action。
-	 *
-	 * 仪表盘 action 在渲染时需要特殊处理：
-	 *   - 启用信息亭模式（kiosk mode，无导航栏）。
-	 *   - 特殊的布局和菜单隐藏逻辑。
-	 *
-	 * @param string $action  Action 名称。
-	 *
-	 * @return bool  是仪表盘 action 返回 true。
-	 */
 	public static function isDashboardAction(string $action): bool {
 		return in_array($action, self::DASHBOARD_ACTIONS, true);
 	}

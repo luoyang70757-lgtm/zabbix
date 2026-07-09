@@ -14,49 +14,33 @@
 **/
 
 
-/**
- * Zabbix 前端 API 门面类。
- *
- * 提供统一的静态方法入口来访问所有 Zabbix API 服务。
- *
- * 核心机制：
- * - 通过 $wrapper（CApiWrapper）包装 API 调用，支持前端和远程两种调用方式
- * - 通过 $apiServiceFactory（CApiServiceFactory）创建和管理 API 服务实例
- * - 提供 Action()、Host()、Item() 等静态方法作为 API 服务的快捷访问入口
- *
- * 使用示例：
- *   API::Host()->get(['output' => 'extend']);        // 获取所有主机
- *   API::Item()->create([...]);                       // 创建监控项
- *   API::Trigger()->update([...]);                    // 更新触发器
- */
 class API {
 
 	/**
-	 * API 包装器，所有前端 API 调用都通过它进行。
-	 * 当前端调用 API 时使用 CFrontendApiWrapper；当内部服务之间调用时为 null。
+	 * API wrapper that all of the calls will go through.
 	 *
 	 * @var CApiWrapper
 	 */
 	private static $wrapper;
 
 	/**
-	 * API 服务工厂，用于创建和管理 API 服务实例。
+	 * Factory for creating API services.
 	 *
 	 * @var CRegistryFactory
 	 */
 	private static $apiServiceFactory;
 
 	/**
-	 * 设置 API 包装器。
+	 * Sets the API wrapper.
 	 *
-	 * @param CApiWrapper|null $wrapper 传入包装器以启用包装模式，传入 null 以清除
+	 * @param CApiWrapper|null $wrapper
 	 */
 	public static function setWrapper(?CApiWrapper $wrapper = null) {
 		self::$wrapper = $wrapper;
 	}
 
 	/**
-	 * 设置 API 服务工厂。
+	 * Set the service factory.
 	 *
 	 * @param CRegistryFactory $factory
 	 */
@@ -65,7 +49,7 @@ class API {
 	}
 
 	/**
-	 * 获取当前的 API 包装器。
+	 * Returns the API wrapper.
 	 *
 	 * @return CApiWrapper|null
 	 */
@@ -74,12 +58,10 @@ class API {
 	}
 
 	/**
-	 * 获取可用于调用 API 的对象。
+	 * Returns an object that can be used for making API calls.  If a wrapper is used, returns a CApiWrapper,
+	 * otherwise - returns a CApiService object.
 	 *
-	 * 如果有包装器，则返回包装器（用于前端调用，支持认证和错误处理）；
-	 * 否则直接返回 API 服务对象（用于内部服务间调用）。
-	 *
-	 * @param $name API 服务名称
+	 * @param $name
 	 *
 	 * @return CApiWrapper|CApiService
 	 */
@@ -95,11 +77,11 @@ class API {
 	}
 
 	/**
-	 * 获取指定名称的 API 服务实例。
+	 * Returns the CApiInstance object for the requested API.
 	 *
-	 * 注意：此方法仅供其他 CApiService 对象内部调用。
+	 * NOTE: This method must only be called from other CApiService objects.
 	 *
-	 * @param string $name API 服务名称（如 'host', 'item'），为 null 时返回基础 API 服务
+	 * @param string $name
 	 *
 	 * @return CApiService
 	 */

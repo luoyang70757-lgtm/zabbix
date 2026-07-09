@@ -19,11 +19,6 @@ namespace Zabbix\Widgets\Fields;
 use CWidgetsData;
 use Zabbix\Widgets\CWidgetField;
 
-/**
- * 覆盖主机多选字段
- *
- * 仪表盘小部件配置表单中的覆盖主机选择器。用于在数据集中覆盖默认主机选择。
- */
 class CWidgetFieldMultiSelectOverrideHost extends CWidgetFieldMultiSelectHost {
 
 	public function __construct() {

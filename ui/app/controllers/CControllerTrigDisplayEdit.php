@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 触发器显示选项编辑控制器。
- *
- * 菜单: 管理 → 通用 → 触发器显示选项
- * Action: trigdisplay.edit
- * 页面: 渲染触发器显示选项编辑表单页，配置事件状态颜色、闪烁周期、严重级别名称与颜色等。
- * doAction 逻辑: 从全局设置中加载当前的触发器显示配置参数，传递到编辑视图供用户修改。
- */
 class CControllerTrigDisplayEdit extends CController {
 
 	protected function init() {

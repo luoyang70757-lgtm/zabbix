@@ -14,14 +14,9 @@
 **/
 
 
-/**
- * 维护周期创建控制器。
- *
- * 菜单: 配置 → 维护
- * Action: maintenance.create
- * 页面: 返回 JSON 响应，处理维护周期创建表单提交。
- * doAction 逻辑: 解析时间参数，组装维护周期数据（含时间窗口、主机组/主机、标签等），调用 API 创建维护周期。
- */
+class CControllerMaintenanceCreate extends CController {
+
+	protected function init(): void {
 		$this->setPostContentType(self::POST_CONTENT_TYPE_JSON);
 	}
 

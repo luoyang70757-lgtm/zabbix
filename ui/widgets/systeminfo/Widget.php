@@ -18,11 +18,6 @@ namespace Widgets\SystemInfo;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 系统信息小部件
- *
- * 在仪表盘中显示 Zabbix 服务器的系统信息，包括版本、许可、统计等。
- */
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {

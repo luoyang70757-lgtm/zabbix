@@ -13,24 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * SAML 单点登录页面（SAML SSO Authentication - index_sso.php）
- *
- * 页面用途：处理基于 SAML 2.0 的单点登录（SSO）认证流程。使用 OneLogin SAML 库。
- *           支持以下 SAML 流程端点：
- *           (1) 默认 - 发起 SP-initiated 登录，重定向到 IdP
- *           (2) ?acs   - 接收 IdP 发回的 SAML 断言响应（Assertion Consumer Service）
- *           (3) ?slo   - 发起单点登出（Single Logout）
- *           (4) ?sls   - 接收 IdP 的单点登出响应
- *           (5) ?metadata - 输出 SP 元数据 XML
- *           支持 SCIM 用户自动配置（provisioning），可根据 IdP 属性自动创建/更新用户。
- * URL 路径：/index_sso.php 或 /index_sso.php?acs 或 /index_sso.php?slo
- * 请求流程：
- *   1. 检查 SAML_AUTH_ENABLED 配置 -> 2. 构建 SAML 设置 ->
- *   3. 根据参数执行对应流程：metadata/acs/slo/sls 或发起登录 ->
- *   4. ACS 模式：处理 IdP 响应，提取用户属性，自动配置用户 ->
- *   5. 调用 loginByUsername 完成认证 -> 6. 成功重定向
- */
 
 require_once __DIR__.'/include/config.inc.php';
 

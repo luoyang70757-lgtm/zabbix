@@ -15,14 +15,7 @@
 
 
 /**
- * 监控项数据信息类。
- *
- * 提供 Zabbix 各监控项类型（Zabbix Agent、SNMP、IPMI、JMX 等）的预定义 key 列表、
- * 值类型建议、字段切换配置等功能。主要用于：
- * - 前端监控项配置表单：根据类型切换显示/隐藏字段
- * - Key 自动补全：getKeysByItemType() 按类型返回可用的 key 列表
- * - 值类型建议：getValueTypeByKey() 根据 key 返回建议的值类型
- * - 过滤表单切换：filterSwitchingConfiguration() 控制过滤器的字段可见性
+ * Class containing information about Items.
  */
 final class CItemData {
 

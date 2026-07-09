@@ -14,18 +14,10 @@
 **/
 
 
-/**
- * API 服务工厂类。
- *
- * 继承自 CRegistryFactory，负责创建和管理所有 API 服务实例。
- * 在构造函数中注册了所有可用的 API 服务映射（从服务名称到对应类的映射）。
- * 例如 'host' => CHost::class，'item' => CItem::class 等。
- */
 class CApiServiceFactory extends CRegistryFactory {
 
 	/**
-	 * API 服务名称到类名的映射表。
-	 * 包含所有具体的 API 服务（如 host、item、trigger、user 等）。
+	 * Specific API services.
 	 */
 	public const API_SERVICES = [
 		'action' => CAction::class,

@@ -14,22 +14,6 @@
 **/
 
 
-/**
- * 宏函数类
- *
- * 提供 Zabbix 宏函数的计算功能。支持的宏函数包括：
- * - regsub/iregsub: 正则表达式替换
- * - fmtnum: 数字格式化
- * - fmttime: 时间格式化
- * - regrepl: 多模式替换
- * - tr: 字符转换
- * - btoa: Base64 编码
- * - urlencode/urldecode: URL 编码/解码
- * - htmlencode/htmldecode: HTML 编码/解码
- * - lowercase/uppercase: 大小写转换
- *
- * 所有函数通过 calcMacrofunc() 静态方法统一调用。
- */
 class CMacroFunction {
 
 	/**

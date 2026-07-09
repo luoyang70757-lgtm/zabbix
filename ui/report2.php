@@ -14,24 +14,6 @@
 **/
 
 
-/**
- * 可用性报表页面（Availability Report - report2.php）
- *
- * 页面用途：按触发器生成设备的可用性报表。支持两种模式：
- *           (1) 按主机 - 选择主机群组和主机，列出所有触发器及其 OK/故障时间百分比
- *           (2) 按触发器模板 - 选择模板群组、模板和模板触发器，显示派生触发器的可用性
- *           点击某个触发器的 "Show" 链接后，跳转到详细视图，展示本年度每周可用性柱状图（由 chart4.php 生成）。
- *           每个触发器的故障百分比链接到问题视图，可查看具体问题事件。
- * URL 路径：/report2.php?mode=0 或 /report2.php?mode=1&triggerid=<id>
- * 请求参数（主要）：
- *   - mode:            报表模式（0=按主机, 1=按触发器模板）
- *   - triggerid:       查看特定触发器的详细图表（可选）
- *   - from/to:         时间范围
- *   - filter_groups:   按主机群组筛选
- *   - filter_hostids:  按主机筛选
- * 请求流程：1.权限检查 -> 2.获取触发器列表 -> 3.计算可用性 -> 4.渲染表格/图表
- */
-
 require_once dirname(__FILE__).'/include/config.inc.php';
 require_once dirname(__FILE__).'/include/hosts.inc.php';
 

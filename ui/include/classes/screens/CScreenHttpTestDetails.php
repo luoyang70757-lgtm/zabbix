@@ -15,9 +15,7 @@
 
 
 /**
- * Web 场景详情屏幕元素类
- *
- * 在幻灯片/聚合屏幕中显示指定 Web 监控场景的详细信息。
+ * A class to display web scenario details as a screen element by given "httptestid".
  */
 class CScreenHttpTestDetails extends CScreenBase {
 

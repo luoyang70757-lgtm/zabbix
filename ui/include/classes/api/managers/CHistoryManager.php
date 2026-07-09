@@ -15,9 +15,7 @@
 
 
 /**
- * 历史数据管理类。
- *
- * 执行历史数据的底层操作，如历史数据的查询、清理等。
+ * Class to perform low level history related actions.
  */
 class CHistoryManager {
 

@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 主机批量删除控制器。
- *
- * 对应菜单：配置 -> 主机
- * 动作名称：host.massdelete
- * 渲染页面：无页面（返回 JSON 响应，用于前端列表批量删除）
- *
- * doAction() 逻辑：
- * 调用 API::Host()->delete() 批量删除主机（区别于 host.delete 可能处理额外的批量操作逻辑）。
- */
 class CControllerHostMassDelete extends CController {
 
 	protected function checkInput(): bool {

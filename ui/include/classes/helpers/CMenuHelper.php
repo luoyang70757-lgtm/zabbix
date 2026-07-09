@@ -14,22 +14,10 @@
 **/
 
 
-/**
- * CMenuHelper - Zabbix 菜单系统辅助类
- *
- * 负责构建 Zabbix 前端主菜单和用户菜单。根据当前用户的角色权限（通过 CRoleHelper 检查）
- * 动态生成菜单项，包括监控、服务、资产、报表、数据采集、告警、用户管理和系统管理等功能模块。
- * 同时负责确定用户登录后首次应访问的页面 URL。
- */
 class CMenuHelper {
 
 	/**
-	 * 获取主菜单元素。
-	 * 根据当前用户的角色权限动态构建完整的左侧导航菜单，包括：
-	 * - 仪表盘、监控、服务、资产、报表
-	 * - 数据采集、告警（动作、媒介类型、脚本）
-	 * - 用户管理（用户组、角色、用户、API令牌、认证）
-	 * - 系统管理（常规设置、审计日志、清理、代理、宏、队列等）
+	 * Get main menu element.
 	 *
 	 * @throws Exception
 	 * @return CMenu
@@ -422,10 +410,7 @@ class CMenuHelper {
 	}
 
 	/**
-	 * 获取用户菜单元素。
-	 * 构建右上角用户下拉菜单，包括：技术支持链接、集成链接、帮助链接、
-	 * 用户设置（个人资料、API令牌）以及登出按钮。
-	 * 如果系统已重新品牌化（rebranded），则不显示技术支持与集成链接。
+	 * Get user menu element.
 	 *
 	 * @return CMenu
 	 */
@@ -506,10 +491,7 @@ class CMenuHelper {
 	}
 
 	/**
-	 * 获取主菜单中的第一个菜单项。
-	 * 按用户类型定义的 UI 区域顺序遍历菜单，找到第一个有实际页面的菜单项。
-	 * 如果菜单项有子菜单，则递归查找子菜单中的第一项。
-	 * 用于确定用户登录后默认跳转的页面。
+	 * Get first menu item from main menu.
 	 *
 	 * @return CMenuItem
 	 */
@@ -540,11 +522,6 @@ class CMenuHelper {
 		return $menu->getMenuItems()[0];
 	}
 
-	/**
-	 * 获取用户登录后第一个应访问的页面 URL。
-	 *
-	 * @return string
-	 */
 	public static function getFirstUrl(): string {
 		return self::getFirstMenuItem()
 			->getUrl()

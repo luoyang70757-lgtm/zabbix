@@ -13,43 +13,15 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * HTML <tr> 表格行组件。
- *
- * 对应 HTML 的 <tr> 标签。智能处理子元素：非 CCol 类型的内容会自动包装为 CCol 单元格。
- * 支持通过 heading_column 参数指定某一列为行标题（自动使用 <th> 代替 <td>）。
- *
- * 核心特性：
- * - 自动单元格包装：传入字符串或 CTag 会自动创建 CCol 包裹。
- * - 行标题支持：指定 heading_column 索引，该列自动渲染为 <th>。
- * - colspan 追踪：自动累计所有单元格的 colspan 总数。
- *
- * 使用示例：
- *   // 简单行（自动创建 td）
- *   (new CRow(['主机A', '启用', '正常']))->toString();
- *
- *   // 带行标题的行（第一列使用 th）
- *   (new CRow(['名称', '主机A'], 0))->toString();
- */
+
 class CRow extends CTag {
 
-	/**
-	 * 行标题列索引（0 起始）。null 表示无行标题。
-	 * @var int|null
-	 */
 	protected $heading_column;
-
-	/**
-	 * 所有单元格 colspan 的累计值。
-	 * @var int
-	 */
 	protected $colspan = 0;
 
 	/**
-	 * 创建表格行。
-	 *
-	 * @param CTag|array|null $item           行内容。
-	 * @param int|null        $heading_column 行标题列索引（从 0 开始），null 表示无行标题。
+	 * @param CTag|array|null $item
+	 * @param int|null $heading_column  Column index for heading column. Starts from 0. 'null' if no heading column.
 	 */
 	public function __construct($item = null, $heading_column = null) {
 		parent::__construct('tr', true);
@@ -58,10 +30,10 @@ class CRow extends CTag {
 	}
 
 	/**
-	 * 添加行内容。自动将非 CCol 元素包装为 CCol；如果设置了 heading_column
-	 * 且当前列索引匹配，则使用 CColHeader（<th>）代替。
+	 * Add row content.
 	 *
-	 * @param CTag|array $item  列标签、列数据或它们的数组。
+	 * @param CTag|array $item  Column tag, column data or array with them.
+	 *
 	 * @return CRow
 	 */
 	public function addItem($item) {
@@ -92,9 +64,10 @@ class CRow extends CTag {
 	}
 
 	/**
-	 * 根据 heading_column 设置决定创建 CColHeader（<th>）还是 CCol（<td>）。
+	 * Create cell (td or th tag) with given content.
 	 *
-	 * @param CTag|array $el  单元格内容。
+	 * @param CTag|array $el  Cell content.
+	 *
 	 * @return CCol
 	 */
 	protected function createCell($el) {
@@ -104,7 +77,7 @@ class CRow extends CTag {
 	}
 
 	/**
-	 * 获取所有单元格 colspan 的总和。
+	 * Get total colspan count across all cells.
 	 *
 	 * @return int
 	 */

@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 事件关联创建控制器。
- *
- * 对应菜单：配置 -> 事件关联
- * 动作名称：correlation.create
- * 渲染页面：无页面（返回 JSON 响应，用于关联创建表单提交）
- *
- * doAction() 逻辑：
- * 构建关联数据（名称、条件、操作等），调用 API::Correlation()->create() 创建事件关联规则。
- */
 class CControllerCorrelationCreate extends CController {
 
 	protected function init(): void {

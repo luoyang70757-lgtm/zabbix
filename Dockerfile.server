@@ -1,0 +1,49 @@
+# Zabbix Server 7.0.28 — 定制镜像
+#
+# 在官方镜像基础上增加：
+#   - 邮件客户端（s-nail）
+#   - 基本系统运维工具
+#   - Zabbix 告警脚本
+#
+# 构建：docker compose build zabbix-server
+# 或：   docker build -t zabbix/zabbix-server-pgsql:7.0.28-custom -f Dockerfile.server .
+
+FROM zabbix/zabbix-server-pgsql:7.0.28-centos
+
+USER root
+
+# ─── 安装工具包 ────────────────────────────────────────
+# Mail client        → s-nail (mail 命令)
+# Process monitoring → procps-ng (ps, top, free, kill)
+# Network tools      → iproute (ip, ss), bind-utils (dig, nslookup), curl, wget, tcpdump
+# System utils       → which, less, tree, lsof, psmisc (killall), jq (JSON), openssh-clients (ssh)
+RUN microdnf install -y \
+        s-nail \
+        procps-ng \
+        iproute \
+        bind-utils \
+        curl \
+        wget \
+        which \
+        less \
+        tree \
+        lsof \
+        psmisc \
+        jq \
+        tcpdump \
+        openssh-clients \
+    && microdnf clean all \
+    && rm -rf /var/cache/yum/* /tmp/* /var/tmp/*
+
+# ─── 邮件客户端配置（system-wide）─────────────────────
+COPY grafana/send_163mail.sh /usr/lib/zabbix/alertscripts/
+RUN chmod 755 /usr/lib/zabbix/alertscripts/send_163mail.sh
+
+COPY docker/server/s-nail.rc /etc/s-nail.rc
+
+# ─── 恢复默认用户 ─────────────────────────────────────
+USER zabbix
+
+# 健康检查、端口、入口点由官方镜像自带，无需重写
+LABEL maintainer="zabbix-custom" \
+      description="Zabbix server 7.0.28 with mail client and sysadmin tools"

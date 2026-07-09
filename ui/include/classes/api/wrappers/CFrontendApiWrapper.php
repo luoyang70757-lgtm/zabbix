@@ -15,12 +15,7 @@
 
 
 /**
- * 前端 API 包装器。
- *
- * 继承自 CApiWrapper，为前端发起的 API 调用添加以下增强功能：
- * - Profiling：通过 CProfiler 记录 API 调用的性能数据（开启调试模式时）
- * - 错误处理：将 API 错误转换为前端 error() 消息，数据库错误会通知数据库后端不可用
- * - 认证参数控制：只对需要认证的方法传递 auth 参数
+ * This class can be used for any pre-processing required for API calls made from the frontend.
  */
 class CFrontendApiWrapper extends CApiWrapper {
 

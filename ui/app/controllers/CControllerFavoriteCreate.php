@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 收藏创建控制器。
- *
- * 对应菜单：全局（AJAX 收藏功能）
- * 动作名称：favorite.create
- * 渲染页面：无页面（返回 JSON 响应，用于添加收藏）
- *
- * doAction() 逻辑：
- * 将指定对象（如仪表盘、地图等）添加到当前用户的收藏列表。
- */
 class CControllerFavoriteCreate extends CController {
 
 	protected function checkInput() {

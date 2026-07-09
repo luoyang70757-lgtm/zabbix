@@ -16,11 +16,6 @@
 
 namespace Zabbix\Widgets\Fields;
 
-/**
- * 主机模式选择字段
- *
- * 仪表盘小部件配置表单中基于通配符模式的主机选择器。
- */
 class CWidgetFieldPatternSelectHost extends CWidgetFieldPatternSelect {
 
 	public const DEFAULT_VIEW = \CWidgetFieldPatternSelectHostView::class;

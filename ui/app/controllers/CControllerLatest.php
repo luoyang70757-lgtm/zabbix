@@ -15,10 +15,7 @@
 
 
 /**
- * 最新数据基类控制器（抽象类）。
- *
- * 为最新数据页面和异步刷新提供公共方法。
- * 提供子过滤器标签支持、主机/监控项过滤、数据查询等公共逻辑。
+ * Base controller for the "Latest data" page and the "Latest data" asynchronous refresh page.
  */
 abstract class CControllerLatest extends CController {
 

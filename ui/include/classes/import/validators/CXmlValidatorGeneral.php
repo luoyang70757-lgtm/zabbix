@@ -15,10 +15,7 @@
 
 
 /**
- * XML 通用验证器基类
- *
- * 所有 XML 格式导入验证器的抽象基类。定义了 XML 数据验证的基本框架，
- * 子类实现 validate() 方法对导入数据进行规则验证。
+ * General XML validator
  */
 abstract class CXmlValidatorGeneral {
 

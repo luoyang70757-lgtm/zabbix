@@ -19,12 +19,6 @@
  * @var array $data
  */
 
-/**
- * 脚本列表页面
- *
- * 页面结构：过滤器（名称/作用域）+ 脚本列表表格（名称/作用域/使用的动作/类型/执行目标/命令/用户群组/主机群组/权限）+ 批量删除
- * 控制器：CControllerScriptList - 提供脚本数据、过滤器、分页
- */
 $this->includeJsFile('administration.script.list.js.php');
 $this->addJsFile('multilineinput.js');
 $this->addJsFile('class.form.fieldset.collapsible.js');
@@ -44,7 +38,6 @@ $html_page = (new CHtmlPage())
 		))
 		->setAttribute('aria-label', _('Content controls'))
 	)
-	// 过滤器：按名称和作用域筛选
 	->addItem((new CFilter())
 		->setResetUrl((new CUrl('zabbix.php'))->setArgument('action', 'script.list'))
 		->setProfile($data['profileIdx'])
@@ -85,7 +78,6 @@ $url = (new CUrl('zabbix.php'))
 	->setArgument('action', 'script.list')
 	->getUrl();
 
-// 脚本列表表格
 $scriptsTable = (new CTableInfo())
 	->setHeader([
 		(new CColHeader(
@@ -208,7 +200,7 @@ foreach ($data['scripts'] as $script) {
 	]);
 }
 
-// 批量删除按钮
+// append table to form
 $scriptsForm->addItem([
 	$scriptsTable,
 	new CActionButtonList('action', 'scriptids', [
@@ -221,11 +213,11 @@ $scriptsForm->addItem([
 	], 'script')
 ]);
 
+// append form to widget
 $html_page
 	->addItem($scriptsForm)
 	->show();
 
-// JS 初始化
 (new CScriptTag('view.init();'))
 	->setOnDocumentReady()
 	->show();

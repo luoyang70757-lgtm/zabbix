@@ -18,11 +18,6 @@ namespace Widgets\NavTree;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 导航树小部件
- *
- * 在仪表盘中显示可自定义的导航树，用于快速访问拓扑图、主机和监控项等。
- */
 class Widget extends CWidget {
 
 	// Max depth of navigation tree.

@@ -14,14 +14,7 @@
 **/
 
 
-/**
- * 维护时间窗口编辑表单控制器。
- *
- * 菜单: 配置 → 维护 → 编辑时间窗口
- * Action: maintenance.timeperiod.edit
- * 页面: 渲染维护时间窗口编辑弹窗表单。
- * doAction 逻辑: 支持新建和编辑两种模式，根据输入的时间参数填充表单默认值，传递到弹窗视图渲染。
- */
+class CControllerMaintenanceTimePeriodEdit extends CController {
 
 	protected function init() {
 		$this->disableCsrfValidation();

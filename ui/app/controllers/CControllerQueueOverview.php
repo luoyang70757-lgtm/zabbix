@@ -14,14 +14,7 @@
 **/
 
 
-/**
- * 队列概览控制器。
- *
- * 菜单: 管理 → 队列
- * Action: queue.overview
- * 页面: 渲染队列概览页，显示各代理的队列中延迟监控项统计。
- * doAction 逻辑: 通过服务器状态 API 获取队列概览数据（按代理和类型分类的队列统计），传递到视图渲染。
- */
+class CControllerQueueOverview extends CController {
 
 	protected function init() {
 		$this->disableCsrfValidation();

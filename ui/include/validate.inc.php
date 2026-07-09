@@ -13,23 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 输入验证与表单校验辅助函数库
- *
- * 本文件提供前端表单输入验证的辅助函数，包括数值范围检查、端口列表校验、
- * 表达式求值等。主要用于在将用户提交的数据传入 API 之前进行客户端格式校验。
- *
- * 提供的函数：
- *   - unset_request()           —— 从 $_GET、$_POST、$_REQUEST 中删除指定键
- *   - BETWEEN()、BETWEEN_DBL()  —— 生成数值范围验证表达式（用于 JavaScript 端校验）
- *   - IN()                      —— 生成数组成员检查验证表达式
- *   - HEX()（已废弃）           —— 十六进制格式校验
- *   - validate_port_list()      —— 校验端口列表格式（如 "80,443,8000-8010"）
- *   - calc_exp() / calc_exp2()  —— 在给定字段上下文中计算表达式
- *
- * 加载时机：由需要表单校验的前端页面按需引入。
- */
-
 
 function unset_request($key) {
 	unset($_GET[$key], $_POST[$key], $_REQUEST[$key]);

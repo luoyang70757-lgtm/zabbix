@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 用户列表控制器。
- *
- * 菜单: 管理 → 用户
- * Action: user.list
- * 页面: 渲染用户列表页，支持按用户名、姓名、角色、用户组等等筛选和排序。
- * doAction 逻辑: 从 API 获取可编辑的用户列表（含角色、用户组等关联数据），处理筛选条件、排序和分页，传递到视图渲染。
- */
 class CControllerUserList extends CController {
 
 	public const FILTERS_SOURCE_ALL = 0;

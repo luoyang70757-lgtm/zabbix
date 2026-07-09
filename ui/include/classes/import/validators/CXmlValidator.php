@@ -15,10 +15,7 @@
 
 
 /**
- * XML 验证器基类
- *
- * 基于 XML 格式的 Zabbix 导入数据验证器基类。
- * 使用工厂模式创建特定版本（1.0 至 7.0）的验证规则。
+ * Base XML validation class.
  */
 class CXmlValidator extends CXmlValidatorGeneral {
 

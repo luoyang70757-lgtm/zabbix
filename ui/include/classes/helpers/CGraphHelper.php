@@ -14,23 +14,9 @@
 **/
 
 
-/**
- * CGraphHelper - Zabbix 图形复制/克隆辅助类
- *
- * 继承自 CGraphGeneralHelper，提供标准图形的复制和克隆功能。
- * 支持将主机/模板中的图形复制到其他主机/模板，包括：
- * - 克隆模板图形到新模板
- * - 克隆主机图形到新主机
- * - 复制图形（跨主机/模板）
- *
- * 图形复制时会自动映射源监控项 ID 到目标上的对应监控项（通过 key_ 匹配），
- * 并更新 ymin_itemid、ymax_itemid 和 gitems 中的 itemid。
- */
 class CGraphHelper extends CGraphGeneralHelper {
 
 	/**
-	 * 克隆模板图形：将源模板的所有图形复制到目标模板。
-	 *
 	 * @param string $src_templateid
 	 * @param string $dst_templateid
 	 *
@@ -48,8 +34,6 @@ class CGraphHelper extends CGraphGeneralHelper {
 	}
 
 	/**
-	 * 克隆主机图形：将源主机的所有图形复制到目标主机。
-	 *
 	 * @param string $src_hostid
 	 * @param string $dst_hostid
 	 *
@@ -68,7 +52,7 @@ class CGraphHelper extends CGraphGeneralHelper {
 	}
 
 	/**
-	 * 内部克隆方法：获取源图形、映射监控项 ID，然后创建目标图形。
+	 * Clone graphs. Graphs with an item from other than cloned host are ignored.
 	 *
 	 * @param array $src_options
 	 * @param array $dst_options
@@ -104,7 +88,7 @@ class CGraphHelper extends CGraphGeneralHelper {
 					$check_itemids[$dst_graph['ymax_itemid']] = true;
 				}
 
-				// 跳过包含非克隆主机监控项的图形
+				// Skip graph with items from other than the cloned host.
 				if (array_diff_key($check_itemids, $dst_itemids)) {
 					continue;
 				}
@@ -130,9 +114,6 @@ class CGraphHelper extends CGraphGeneralHelper {
 	}
 
 	/**
-	 * 复制图形（跨主机/模板）。
-	 * 如果源图形包含多个主机的监控项，则报错禁止复制。
-	 *
 	 * @param array $src_options
 	 * @param array $dst_options
 	 *
@@ -195,8 +176,6 @@ class CGraphHelper extends CGraphGeneralHelper {
 	}
 
 	/**
-	 * 获取源图形数据。
-	 *
 	 * @param array  $src_options
 	 *
 	 * @return array
@@ -220,9 +199,7 @@ class CGraphHelper extends CGraphGeneralHelper {
 	}
 
 	/**
-	 * 展开图形监控项数据：解析宏变量、时间单位、依赖项等。
-	 * 对于依赖型监控项，解析其主监控项的延迟配置。
-	 * 同时处理节流配置和数据单位的分割（主单位和长单位）。
+	 * Expands graph item objects data: macros in item name, time units, dependent item
 	 */
 	public static function calculateMetricsDelay(array &$metrics): void {
 		$master_itemids = [];
@@ -232,7 +209,6 @@ class CGraphHelper extends CGraphGeneralHelper {
 				$master_itemids[$metric['master_itemid']] = true;
 			}
 
-			// 提取节流配置
 			$metric['throttling_type'] = 0;
 			$metric['throttling_delay'] = '';
 
@@ -243,6 +219,7 @@ class CGraphHelper extends CGraphGeneralHelper {
 						$metric['throttling_delay'] = $step['params'];
 					}
 
+					// Only one throttling step is allowed.
 					break;
 				}
 			}
@@ -259,18 +236,17 @@ class CGraphHelper extends CGraphGeneralHelper {
 			if ($metric['type'] == ITEM_TYPE_DEPENDENT) {
 				$master_itemid = $metric['master_itemid'];
 
-				// 递归找到最顶层的主监控项（非依赖型）
 				while ($master_items[$master_itemid]['type'] == ITEM_TYPE_DEPENDENT) {
 					$master_itemid = $master_items[$master_itemid]['master_itemid'];
 				}
 
+				// Throttling of the master item is not taken into account, as this configuration is unlikely.
 				$metric['type'] = $master_items[$master_itemid]['type'];
 				$metric['delay'] = $master_items[$master_itemid]['delay'];
 			}
 
 			$metric['delay'] = self::getItemMaxDelay($metric);
 
-			// 分割单位字符串（主单位,长单位）
 			if (strpos($metric['units'], ',') === false) {
 				$metric['units_long'] = '';
 			}
@@ -282,7 +258,7 @@ class CGraphHelper extends CGraphGeneralHelper {
 	}
 
 	/**
-	 * 递归获取主监控项链（依赖型监控项的全部上游主监控项）。
+	 * Returns an array of master items for the given array of item IDs.
 	 *
 	 * @param array  $master_itemids
 	 *
@@ -316,9 +292,8 @@ class CGraphHelper extends CGraphGeneralHelper {
 	}
 
 	/**
-	 * 计算监控项的最大更新间隔。
-	 * 考虑 delay 字段和灵活间隔配置。
-	 * 对于 Zabbix Agent（主动）的日志监控项和 trapper 类型返回 null（无固定间隔）。
+	 * Returns the maximum item update interval based on the values of the "type" and "delay" fields.
+	 * Returns NULL if the item type does not support an update interval or if an error occurred during calculation.
 	 *
 	 * @param array  $item
 	 *

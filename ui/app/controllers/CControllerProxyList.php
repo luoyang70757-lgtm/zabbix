@@ -14,14 +14,7 @@
 **/
 
 
-/**
- * 代理列表控制器。
- *
- * 菜单: 管理 → 代理
- * Action: proxy.list
- * 页面: 渲染代理列表页，支持按名称、运行模式、版本筛选和排序。
- * doAction 逻辑: 加载代理列表及其关联主机信息，从服务器获取代理统计状态（主机数/监控项数/VPS），格式化版本号，传递到视图渲染。
- */
+class CControllerProxyList extends CController {
 
 	protected function init() {
 		$this->disableCsrfValidation();

@@ -15,28 +15,10 @@
 
 
 /**
- * HTML <template> 模板片段组件。
- *
- * 对应 HTML5 的 <template> 标签。内容不会在页面加载时渲染，
- * 而是作为客户端模板存储，由 JavaScript 在运行时克隆和使用。
- * 常用于存储可复用的 HTML 片段（如动态插入的表格行、选项模板等）。
- *
- * 使用示例：
- *   (new CTemplateTag('row-template',
- *       (new CRow([
- *           new CCol('{{name}}'),
- *           new CCol('{{status}}')
- *       ]))->toString()
- *   ));
+ * Class to embed HTML template.
  */
 class CTemplateTag extends CTag {
 
-	/**
-	 * 创建 template 标签。
-	 *
-	 * @param string      $id    模板 ID，供 JavaScript 通过 document.getElementById 获取。
-	 * @param mixed       $value 模板内容。
-	 */
 	public function __construct($id, $value = null) {
 		parent::__construct('template', true);
 

@@ -15,28 +15,13 @@
 
 
 /**
- * HTTP 请求封装类
- *
- * 提供对 HTTP 请求的统一访问接口，封装了请求方法、请求头、请求体、URL 参数、
- * PATH_INFO、认证 Bearer Token 等信息的读取。
- *
- * 设计要点：
- * - 从 $_SERVER 超全局变量中解析 HTTP 头信息
- * - 处理 PHP 对 HTTP 头的命名转换（HTTP_ 前缀 + 下划线命名）
- * - 额外收集不以 HTTP_ 开头的关键头（如 CONTENT_TYPE、AUTHORIZATION）
- * - 支持通过 getallheaders() 和 $_SERVER 两种方式获取请求头
- *
- * 在请求生命周期中的角色：
- * - 在 API 模式下，CJsonRpc 使用它来获取认证头和请求方法
- * - 在路由器（CRouter）中使用它解析 PATH_INFO
- *
- * 认证相关：
- * - getAuthBearerValue() 解析 Authorization: Bearer <token> 头，用于 API 认证
+ * Access the HTTP Request
  */
 class CHttpRequest {
 
 	/**
-	 * 不在 $_SERVER 中以 HTTP_ 为前缀的额外 HTTP 头名称（必须为大写）。
+	 * Additional HTTP headers not prefixed with HTTP_ in the $_SERVER super global variable.
+	 * Must be in upper case.
 	 */
 	private array $extra_headers = ['CONTENT_TYPE', 'CONTENT_LENGTH', 'AUTHORIZATION', 'PATH_INFO'];
 
@@ -130,12 +115,10 @@ class CHttpRequest {
 	}
 
 	/**
-	 * 从 Authorization 头中提取 Bearer Token 值。
+	 * Get authentication header bearer value, return null when no authentication header exists or
+	 * authentication method is not bearer type.
 	 *
-	 * 用于 API 认证：客户端通过 HTTP Header "Authorization: Bearer <token>" 传递访问令牌。
-	 * 仅当认证方式为 Bearer 且前缀匹配 ZBX_API_HEADER_AUTHENTICATE_PREFIX 时返回令牌。
-	 *
-	 * @return string|null  成功返回 token 字符串，失败返回 null
+	 * @return string|null
 	 */
 	public function getAuthBearerValue() {
 		$auth = $this->header('AUTHORIZATION');

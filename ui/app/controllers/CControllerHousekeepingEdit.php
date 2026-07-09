@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 数据清理设置编辑控制器。
- *
- * 菜单: 管理 → 通用 → 数据清理
- * Action: housekeeping.edit
- * 页面: 渲染数据清理设置编辑表单页，配置事件/告警/IT服务/审计等数据的保留时间和清理策略。
- * doAction 逻辑: 从全局设置中加载当前的数据清理配置参数（事件、审计、会话、历史、趋势等各类保留策略），传递到编辑视图。
- */
 class CControllerHousekeepingEdit extends CController {
 
 	protected function init(): void {

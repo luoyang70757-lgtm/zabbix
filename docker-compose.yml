@@ -1,0 +1,110 @@
+# Zabbix 7.0.28 容器化部署
+#
+# 使用前：
+#   1. 将 ui/modules 挂载到 zabbix-web 容器的模块目录
+#   2. 构建自定义 web 镜像：docker build -t zabbix/zabbix-web-nginx-pgsql:7.0.28-centos3 .
+#   3. docker compose up -d
+#
+# 架构：
+#   postgres:18.4          → 数据库
+#   zabbix-server-pgsql    → Server（监控核心）
+#   zabbix-web-nginx-pgsql → Web 界面 + 自定义模块
+#
+# 网络：
+#   zabbix-net (bridge)
+#   postgres:5432 ← server:10051 ← web:8080 ← 用户浏览器
+
+networks:
+  zabbix-net:
+    driver: bridge
+
+volumes:
+  postgres-data:
+    driver: local
+
+services:
+  # ─── 数据库 ───
+  postgres:
+    image: postgres:18.4
+    container_name: zabbix-postgres
+    networks:
+      - zabbix-net
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    environment:
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: zabbix
+      POSTGRES_DB: zabbix
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zabbix"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─── Zabbix Server ───
+  zabbix-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.server
+    image: zabbix/zabbix-server-pgsql:7.0.28-custom
+    container_name: zabbix-server
+    networks:
+      - zabbix-net
+    ports:
+      - "10051:10051"
+    environment:
+      DB_SERVER_HOST: postgres
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: zabbix
+      POSTGRES_DB: zabbix
+      ZBX_CACHESIZE: 256M
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ─── Zabbix Web（含自定义模块） ───
+  zabbix-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: zabbix/zabbix-web-nginx-pgsql:7.0.28-custom
+    container_name: zabbix-web
+    networks:
+      - zabbix-net
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./ui/modules:/usr/share/zabbix/modules:ro
+    environment:
+      ZBX_SERVER_HOST: zabbix-server
+      DB_SERVER_HOST: postgres
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: zabbix
+      POSTGRES_DB: zabbix
+      PHP_TZ: Asia/Shanghai
+      TZ: Asia/Shanghai
+    depends_on:
+      postgres:
+        condition: service_healthy
+      zabbix-server:
+        condition: service_started
+
+  # ─── Grafana（集成 Zabbix 数据源） ───
+  grafana:
+    image: grafana/grafana-oss:11.6.0
+    container_name: grafana
+    networks:
+      - zabbix-net
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    environment:
+      GF_SECURITY_ADMIN_USER: Admin
+      GF_SECURITY_ADMIN_PASSWORD: zabbix
+      GF_INSTALL_PLUGINS: alexanderzobnin-zabbix-app
+      GF_TIMEZONE: Asia/Shanghai
+      TZ: Asia/Shanghai
+    depends_on:
+      zabbix-web:
+        condition: service_started

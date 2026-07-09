@@ -18,35 +18,21 @@
  * @var CView $this
  */
 
-/**
- * 触发器显示选项页面
- *
- * 页面结构：单个标签页 ——
- *   自定义事件状态颜色 / 未确认PROBLEM颜色+闪烁 / 已确认PROBLEM颜色+闪烁 /
- *   未确认RESOLVED颜色+闪烁 / 已确认RESOLVED颜色+闪烁 /
- *   显示OK触发器时长 / 状态变更闪烁时长 /
- *   6 种严重度自定义名称+颜色
- * 控制器：CControllerTrigDisplayEdit - 读取 config 表中事件显示/严重度配置
- */
 $this->addJsFile('colorpicker.js');
 
 $this->includeJsFile('administration.trigdisplay.edit.js.php');
 
-// 页面标题
 $html_page = (new CHtmlPage())
 	->setTitle(_('Trigger displaying options'))
 	->setTitleSubmenu(getAdministrationGeneralSubmenu())
 	->setDocUrl(CDocHelper::getUrl(CDocHelper::ADMINISTRATION_TRIGDISPLAY_EDIT));
 
-// 触发器显示选项表单
 $form_list = (new CFormList())
-	// 自定义事件状态颜色开关
 	->addRow(_('Use custom event status colors'), (new CCheckBox('custom_color'))
 		->setUncheckedValue(EVENT_CUSTOM_COLOR_DISABLED)
 		->setChecked($data['custom_color'] == EVENT_CUSTOM_COLOR_ENABLED)
 		->setAttribute('autofocus', 'autofocus')
 	)
-	// 未确认 PROBLEM 事件颜色
 	->addRow((new CLabel(_('Unacknowledged PROBLEM events'), 'problem_unack_color'))->setAsteriskMark(), [
 		(new CColor('problem_unack_color', $data['problem_unack_color']))
 			->setEnabled($data['custom_color'] == EVENT_CUSTOM_COLOR_ENABLED)
@@ -59,7 +45,6 @@ $form_list = (new CFormList())
 			->setChecked($data['problem_unack_style'] == 1)
 			->setUncheckedValue('0')
 	])
-	// 已确认 PROBLEM 事件颜色
 	->addRow((new CLabel(_('Acknowledged PROBLEM events'), 'problem_ack_color'))->setAsteriskMark(), [
 		(new CColor('problem_ack_color', $data['problem_ack_color']))
 			->setEnabled($data['custom_color'] == EVENT_CUSTOM_COLOR_ENABLED)
@@ -72,7 +57,6 @@ $form_list = (new CFormList())
 			->setChecked($data['problem_ack_style'] == 1)
 			->setUncheckedValue('0')
 	])
-	// 未确认 RESOLVED 事件颜色
 	->addRow((new CLabel(_('Unacknowledged RESOLVED events'), 'ok_unack_color'))->setAsteriskMark(), [
 		(new CColor('ok_unack_color', $data['ok_unack_color']))
 			->setEnabled($data['custom_color'] == EVENT_CUSTOM_COLOR_ENABLED)
@@ -85,7 +69,6 @@ $form_list = (new CFormList())
 			->setChecked($data['ok_unack_style'] == 1)
 			->setUncheckedValue('0')
 	])
-	// 已确认 RESOLVED 事件颜色
 	->addRow((new CLabel(_('Acknowledged RESOLVED events'), 'ok_ack_color'))->setAsteriskMark(), [
 		(new CColor('ok_ack_color', $data['ok_ack_color']))
 			->setEnabled($data['custom_color'] == EVENT_CUSTOM_COLOR_ENABLED)
@@ -99,7 +82,6 @@ $form_list = (new CFormList())
 			->setUncheckedValue('0')
 	])
 	->addRow(null)
-	// 显示 OK 触发器时长 / 状态变更闪烁时长
 	->addRow((new CLabel(_('Display OK triggers for'), 'ok_period'))->setAsteriskMark(), [
 		(new CTextBox('ok_period', $data['ok_period'], false, DB::getFieldLength('config', 'ok_period')))
 			->setWidth(ZBX_TEXTAREA_TINY_WIDTH)
@@ -111,7 +93,6 @@ $form_list = (new CFormList())
 			->setAriaRequired()
 	])
 	->addRow(null)
-	// 严重度级别自定义名称和颜色
 	->addRow((new CLabel(_('Not classified'), 'severity_name_0'))->setAsteriskMark(), [
 		(new CTextBox('severity_name_0', $data['severity_name_0'], false,
 			DB::getFieldLength('config', 'severity_name_0')

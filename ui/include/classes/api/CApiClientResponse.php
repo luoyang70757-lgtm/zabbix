@@ -15,41 +15,33 @@
 
 
 /**
- * API 客户端响应类。
- *
- * 封装 API 调用的返回结果，包含以下信息：
- * - data:        服务方法返回的业务数据
- * - errorCode:   错误码（0 表示成功）
- * - errorMessage: 错误消息
- * - debug:       调试信息（调用栈等）
- *
- * 由 CApiClient 子类在执行 API 方法后填充并返回给调用方。
+ * This class is used by the API client to return the results of an API call.
  */
 class CApiClientResponse {
 
 	/**
-	 * 服务方法返回的数据。
+	 * Data returned by the service method.
 	 *
 	 * @var mixed
 	 */
 	public $data;
 
 	/**
-	 * 错误码。0 表示调用成功。
+	 * Error code.
 	 *
 	 * @var	int
 	 */
 	public $errorCode;
 
 	/**
-	 * 错误消息。
+	 * Error message.
 	 *
 	 * @var	string
 	 */
 	public $errorMessage;
 
 	/**
-	 * 调试信息（仅在调试模式开启时填充）。
+	 * Debug information.
 	 *
 	 * @var	array
 	 */

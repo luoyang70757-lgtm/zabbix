@@ -14,17 +14,6 @@
 **/
 
 
-/**
- * 仪表盘小部件视图控制器。
- *
- * 对应菜单：监控 -> 仪表盘（AJAX 渲染小部件）
- * 动作名称：dashboard.widget.view
- * 渲染页面：无页面（返回 JSON 含渲染后的小部件 HTML）
- *
- * doAction() 逻辑：
- * 实例化小部件，加载主机和模板数据，调用小部件的渲染逻辑生成 HTML 返回给前端。
- */
-
 use Zabbix\Core\CWidget;
 
 use Zabbix\Widgets\CWidgetForm;

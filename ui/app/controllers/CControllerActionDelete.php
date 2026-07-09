@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 动作删除控制器。
- *
- * 对应菜单：配置 -> 动作
- * 动作名称：action.delete
- * 渲染页面：无页面（返回 JSON 响应，用于前端列表批量删除操作）
- *
- * doAction() 逻辑：
- * 接收前端传入的 actionids 数组，调用 API 批量删除动作。成功时返回成功消息，失败时返回错误及仍存在的动作 ID 列表。
- */
 class CControllerActionDelete extends CController {
 
 	protected function init(): void {

@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 事件关联列表控制器。
- *
- * 对应菜单：配置 -> 事件关联
- * 动作名称：correlation.list
- * 渲染页面：事件关联列表页（全页面），支持按名称、状态过滤、排序和分页
- *
- * doAction() 逻辑：
- * 读取过滤条件，通过 API 获取事件关联规则列表，检查条件缺失状态，分页后渲染视图。
- */
 class CControllerCorrelationList extends CController {
 
 	protected function init(): void {

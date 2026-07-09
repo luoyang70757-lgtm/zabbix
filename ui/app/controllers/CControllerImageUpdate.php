@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 图片更新控制器。
- *
- * 菜单: 管理 → 通用 → 图片
- * Action: image.update
- * 页面: 处理更新图片的表单提交，支持更新已有图片或创建新图片，成功后重定向到列表页。
- * doAction 逻辑: 先处理图片上传，若有 imageid 则调用 update API，否则调用 create API，根据结果重定向并显示提示。
- */
 class CControllerImageUpdate extends CController {
 
 	protected function checkInput() {
@@ -61,7 +53,6 @@ class CControllerImageUpdate extends CController {
 			return false;
 		}
 
-		// 验证图片是否存在
 		$images = API::Image()->get(['imageids' => $this->getInput('imageid')]);
 		if (!$images) {
 			return false;
@@ -99,10 +90,8 @@ class CControllerImageUpdate extends CController {
 	}
 
 	protected function doAction() {
-		// 处理图片上传
 		$image = $this->uploadImage($error);
 
-		// 上传出错则返回编辑页
 		if ($error) {
 			$response = new CControllerResponseRedirect(
 				(new CUrl('zabbix.php'))
@@ -118,7 +107,6 @@ class CControllerImageUpdate extends CController {
 			return;
 		}
 
-		// 根据是否有 imageid 判断更新或创建
 		if ($this->hasInput('imageid')) {
 			$options = [
 				'imageid' => $this->getInput('imageid'),
@@ -145,7 +133,6 @@ class CControllerImageUpdate extends CController {
 		}
 
 		if ($result) {
-			// 操作成功：重定向到列表页
 			$response = new CControllerResponseRedirect(
 				(new CUrl('zabbix.php'))
 					->setArgument('action', 'image.list')
@@ -154,7 +141,6 @@ class CControllerImageUpdate extends CController {
 			CMessageHelper::setSuccessTitle(_('Image updated'));
 		}
 		else {
-			// 操作失败：返回编辑页保留用户输入
 			$response = new CControllerResponseRedirect(
 				(new CUrl('zabbix.php'))
 					->setArgument('action', 'image.edit')

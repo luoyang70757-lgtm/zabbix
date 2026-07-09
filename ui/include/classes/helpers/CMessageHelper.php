@@ -15,12 +15,7 @@
 
 
 /**
- * CMessageHelper - Zabbix 消息通知辅助类
- *
- * 管理页面级别的消息提示（成功、错误、警告），用于在页面间传递消息。
- * 支持三种消息类型：error（错误）、success（成功）、warning（警告）。
- * 支持消息调度机制（schedule messages）：先设置消息，在后续请求中恢复显示。
- * 包含重复消息检测功能。
+ * Helper to store success / error messages.
  */
 class CMessageHelper {
 
@@ -28,24 +23,43 @@ class CMessageHelper {
 	public const MESSAGE_TYPE_SUCCESS = 'success';
 	public const MESSAGE_TYPE_WARNING = 'warning';
 
-	/** @var string 当前消息类型 */
+	/**
+	 * @var string
+	 */
 	private static $type;
-	/** @var string 消息标题 */
+
+	/**
+	 * @var string
+	 */
 	private static $title;
-	/** @var array 消息列表 */
+
+	/**
+	 * Messages array.
+	 *
+	 * @var array
+	 */
 	private static $messages = [];
-	/** @var array 调度的消息（跨请求传递） */
+
+	/**
+	 * Schedule messages from form data.
+	 *
+	 * @var array
+	 */
 	private static $schedule_messages = [];
 
 	/**
-	 * 获取所有消息。
+	 * Get messages.
+	 *
+	 * @return array
 	 */
 	public static function getMessages(): array {
 		return self::$messages;
 	}
 
 	/**
-	 * 根据消息数组自动判断类型并添加消息。
+	 * Add message.
+	 *
+	 * @param array $message
 	 */
 	public static function addMessage(array $message): void {
 		if ($message['type'] === self::MESSAGE_TYPE_SUCCESS) {
@@ -60,7 +74,10 @@ class CMessageHelper {
 	}
 
 	/**
-	 * 添加错误消息。
+	 * Add message with type error.
+	 *
+	 * @param string $message
+	 * @param bool   $is_technical_error
 	 */
 	public static function addError(string $message, bool $is_technical_error = false): void {
 		if (self::$type === null) {
@@ -75,7 +92,9 @@ class CMessageHelper {
 	}
 
 	/**
-	 * 添加成功消息。
+	 * Add message with type info.
+	 *
+	 * @param string $message
 	 */
 	public static function addSuccess(string $message): void {
 		self::$messages[] = [
@@ -85,7 +104,9 @@ class CMessageHelper {
 	}
 
 	/**
-	 * 添加警告消息。
+	 * Add message with type warning.
+	 *
+	 * @param string $message
 	 */
 	public static function addWarning(string $message): void {
 		self::$messages[] = [
@@ -94,14 +115,56 @@ class CMessageHelper {
 		];
 	}
 
-	public static function getTitle(): ?string { return self::$title; }
-	public static function setErrorTitle(string $title): void { self::$type = self::MESSAGE_TYPE_ERROR; self::$title = $title; }
-	public static function setSuccessTitle(string $title): void { self::$type = self::MESSAGE_TYPE_SUCCESS; self::$title = $title; }
-	public static function setWarningTitle(string $title): void { self::$type = self::MESSAGE_TYPE_WARNING; self::$title = $title; }
-	public static function getType(): ?string { return self::$type; }
+	/**
+	 * Get messages title.
+	 *
+	 * @return string|null
+	 */
+	public static function getTitle(): ?string {
+		return self::$title;
+	}
 
 	/**
-	 * 清除所有消息和标题。
+	 * Set title for error messages.
+	 *
+	 * @param string $title
+	 */
+	public static function setErrorTitle(string $title): void {
+		self::$type = self::MESSAGE_TYPE_ERROR;
+		self::$title = $title;
+	}
+
+	/**
+	 * Set title for info messages.
+	 *
+	 * @param $title
+	 */
+	public static function setSuccessTitle(string $title): void {
+		self::$type = self::MESSAGE_TYPE_SUCCESS;
+		self::$title = $title;
+	}
+
+	/**
+	 * Set title for warning messages.
+	 *
+	 * @param string $title
+	 */
+	public static function setWarningTitle(string $title): void {
+		self::$type = self::MESSAGE_TYPE_WARNING;
+		self::$title = $title;
+	}
+
+	/**
+	 * Get messages type.
+	 *
+	 * @return string
+	 */
+	public static function getType(): ?string {
+		return self::$type;
+	}
+
+	/**
+	 * Clear messages.
 	 */
 	public static function clear(): void {
 		self::$type = null;
@@ -110,14 +173,16 @@ class CMessageHelper {
 	}
 
 	/**
-	 * 设置调度的消息（跨请求传递）。
+	 * Set messages from FormData.
+	 *
+	 * @param array $messages
 	 */
 	public static function setScheduleMessages(array $messages): void {
 		self::$schedule_messages = $messages;
 	}
 
 	/**
-	 * 恢复之前调度的消息，并与当前消息做去重检查。
+	 * Restore schedule messages.
 	 */
 	public static function restoreScheduleMessages(array $current_messages = []): void {
 		if (self::$schedule_messages) {
@@ -144,7 +209,12 @@ class CMessageHelper {
 	}
 
 	/**
-	 * 检查消息是否与当前已显示消息重复（防止重复显示）。
+	 * Check duplicate from current message for schedule message.
+	 *
+	 * @param array $message
+	 * @param array $current_messages
+	 *
+	 * @return boolean
 	 */
 	protected static function checkDuplicates(array $message, array $current_messages): bool {
 		foreach ($current_messages as $known_messages) {

@@ -13,67 +13,9 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 数据库底层操作函数库
- *
- * 本文件提供 Zabbix 前端的数据库底层操作函数，封装了 MySQL、PostgreSQL 和 Oracle
- * 三种数据库的差异，提供统一的数据库访问接口。所有数据库操作都应通过本库中的函数进行。
- *
- * 主要函数分组：
- *   1. 连接与事务管理：
- *      - DBconnect()      —— 创建全局数据库连接（支持加密连接、多数据库后端）
- *      - DBclose()        —— 关闭数据库连接
- *      - DBstart()        —— 开始事务
- *      - DBend()          —— 结束事务（提交或回滚）
- *      - DBcommit()       —— 提交事务
- *      - DBrollback()     —— 回滚事务
- *
- *   2. SQL 查询与执行：
- *      - DBselect()       —— 执行 SELECT 查询并返回结果集资源
- *      - DBexecute()      —— 执行非查询 SQL（INSERT/UPDATE/DELETE 等）
- *      - DBaddLimit()     —— 为 SQL 查询添加 LIMIT/OFFSET 子句（处理数据库差异）
- *
- *   3. 结果集处理：
- *      - DBfetch()         —— 从结果集获取下一行（关联数组），可选 null 转 0
- *      - DBfetchArray()    —— 将结果集转换为索引数组
- *      - DBfetchArrayAssoc() —— 将结果集转换为以指定字段为键的关联数组
- *      - DBfetchColumn()   —— 提取结果集中某一列的所有值
- *
- *   4. SQL 条件生成：
- *      - dbConditionInt()     —— 生成整数字段的 WHERE 条件（支持 BETWEEN 优化）
- *      - dbConditionId()      —— 生成 ID 字段的 WHERE 条件（0 和 NULL 等同处理）
- *      - dbConditionString()  —— 生成字符串字段的 WHERE 条件
- *      - dbConditionCoalesce() —— 生成 COALESCE/NVL 表达式（处理 NULL 值）
- *      - zbx_db_search()      —— 生成搜索 WHERE 条件
- *
- *   5. 辅助函数：
- *      - zbx_dbstr()           —— 字符串 SQL 转义（自动适配三种数据库）
- *      - zbx_dbcast_2bigint()  —— 生成转换 bigint 的 SQL 表达式
- *      - zbx_sql_mod()         —— 生成 MOD 取模 SQL 表达式
- *      - get_dbid()            —— 获取新的唯一 ID（使用 ids 表）
- *      - dbQuoteInt()          —— 引用整数值（超 BC Math 范围则按字符串处理）
- *      - check_db_fields()     —— 检查并补充数据库字段默认值
- *      - idcmp()               —— ID 安全比较
- *      - pg_connect_escape()   —— PostgreSQL 连接字符串转义
- *
- * 全局变量 $DB：
- *   - $DB['TYPE']             —— 数据库类型（MYSQL/POSTGRESQL/ORACLE）
- *   - $DB['DB']               —— 数据库连接资源
- *   - $DB['TRANSACTIONS']     —— 当前嵌套事务层级
- *   - $DB['TRANSACTION_NO_FAILED_SQLS'] —— 事务中是否有失败的 SQL
- *   - $DB['SELECT_COUNT']     —— SELECT 查询计数（统计用）
- *   - $DB['EXECUTE_COUNT']    —— 非查询 SQL 执行计数（统计用）
- *
- * 加载时机：由 include/config.inc.php 在 Zabbix 启动时加载，在数据库连接建立之前。
- */
-
 
 /**
- * 创建全局数据库连接。
- *
- * 支持 MySQL、PostgreSQL、Oracle 三种数据库后端，
- * 支持 TLS/SSL 加密连接，自动检测数据库类型并实例化对应的后端类。
- *
+ * Creates global database connection.
  *
  * @param string $error returns a message in case of an error
  * @param bool   $debug turns On or Off trace calls when making connections. Suggested debug mode Off during Zabbix setup

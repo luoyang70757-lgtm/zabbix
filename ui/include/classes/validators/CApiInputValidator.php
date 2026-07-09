@@ -15,10 +15,7 @@
 
 
 /**
- * API 输入验证器
- *
- * Zabbix API 输入参数的统一验证器。根据验证规则数组对传入数据进行递归验证，
- * 支持多种验证类型：字符串、整数、数组、ID、颜色、正则等。是 API 层数据校验的核心类。
+ * API validator
  */
 class CApiInputValidator {
 

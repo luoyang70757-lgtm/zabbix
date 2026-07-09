@@ -14,12 +14,6 @@
 **/
 
 
-/**
- * 导入读取器抽象基类
- *
- * 所有导入格式读取器的基类。子类实现 read() 方法，
- * 将导入文件的字符串内容解析为 PHP 数组。支持 XML、JSON、YAML 格式。
- */
 abstract class CImportReader {
 
 	/**

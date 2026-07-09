@@ -15,15 +15,7 @@
 
 
 /**
- * 主机监控视图异步刷新控制器。
- *
- * 对应菜单：监控 -> 主机（AJAX 刷新）
- * 动作名称：monitoring.hosts.view.refresh
- * 渲染页面：无页面（返回 JSON 含渲染后的主机列表 HTML，用于 AJAX 刷新）
- *
- * doAction() 逻辑：
- * 与 monitoring.hosts.view 逻辑相同，但返回 JSON 格式的 HTML 片段供前端异步刷新。
- */
+ * Controller for the "Host->Monitoring" asynchronous refresh page.
  */
 class CControllerHostViewRefresh extends CControllerHostView {
 

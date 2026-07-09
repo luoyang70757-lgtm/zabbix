@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 仪表盘配置哈希控制器。
- *
- * 对应菜单：监控 -> 仪表盘（AJAX）
- * 动作名称：dashboard.config.hash
- * 渲染页面：无页面（返回 JSON，用于前端检测仪表盘配置是否变更）
- *
- * doAction() 逻辑：
- * 计算仪表盘当前配置的哈希值并返回，供前端判断是否需要刷新仪表盘。
- */
 class CControllerDashboardConfigHash extends CController {
 
 	protected function init(): void {

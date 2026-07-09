@@ -18,11 +18,6 @@ namespace Zabbix\Widgets\Fields;
 
 use Zabbix\Widgets\CWidgetField;
 
-/**
- * URL 输入字段
- *
- * 仪表盘小部件配置表单中的 URL 输入字段。验证规则支持用户宏。
- */
 class CWidgetFieldUrl extends CWidgetField {
 
 	public const DEFAULT_VIEW = \CWidgetFieldUrlView::class;

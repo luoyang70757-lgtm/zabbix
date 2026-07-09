@@ -19,14 +19,7 @@
  * @var array $data
  */
 
-/**
- * 发现规则编辑弹窗
- *
- * 页面结构：表单 —— 名称/发现执行者/IP范围/更新间隔/并发数/检查列表/设备唯一性准则/主机名源/可见名称源/启用开关
- * 返回 JSON 格式 {header, body, buttons, script_inline} 渲染弹窗
- * 控制器：CControllerDiscoveryEdit - 编辑或创建网络发现规则
- */
-// 隐藏表单弹窗
+// Create form.
 $form = (new CForm())
 	->addItem((new CVar(CSRF_TOKEN_NAME, CCsrfTokenHelper::get('discovery')))->removeId())
 	->setId('discoveryForm')
@@ -37,7 +30,7 @@ if ($this->data['drule']['druleid'] !== null) {
 	$form->addVar('druleid', $this->data['drule']['druleid']);
 }
 
-// 发现规则编辑表单
+// Create form grid.
 $form_grid = (new CFormGrid())
 	->addItem([
 		(new CLabel(_('Name'), 'name'))->setAsteriskMark(),
@@ -110,7 +103,6 @@ $form_grid = (new CFormGrid())
 		]))->addClass(ZBX_STYLE_NOWRAP)
 	]);
 
-// 检查列表（可增删的发现检查项）
 $form_grid->addItem([
 	(new CLabel(_('Checks'), 'dcheckList'))->setAsteriskMark(),
 	(new CFormField(
@@ -131,7 +123,7 @@ $form_grid->addItem([
 		->setId('dcheckList')
 ]);
 
-// 设备唯一性准则
+// Append uniqueness criteria to form list.
 $form_grid->addItem([
 	new CLabel(_('Device uniqueness criteria')),
 	(new CFormField(
@@ -153,7 +145,7 @@ $uniqueness_template = (new CTemplateTag('unique-row-tmpl'))->addItem(
 	]))->setId('uniqueness_criteria_row_#{dcheckid}')
 );
 
-// 主机名源
+// Append host source to form list.
 $form_grid->addItem([
 	new CLabel(_('Host name')),
 	(new CFormField(
@@ -177,7 +169,7 @@ $host_source_template = (new CTemplateTag('host-source-row-tmpl'))->addItem(
 	]))->setId('host_source_row_#{dcheckid}')
 );
 
-// 可见名称源
+// Append name source to form list.
 $form_grid->addItem([
 	new CLabel(_('Visible name')),
 	(new CFormField(
@@ -202,7 +194,6 @@ $name_source_template = (new CTemplateTag('name-source-row-tmpl'))->addItem(
 	]))->setId('name_source_row_#{dcheckid}')
 );
 
-// 启用开关
 $form_grid->addItem([
 	new CLabel(_('Enabled'), 'status'),
 	new CFormField((new CCheckBox('status', DRULE_STATUS_ACTIVE))
@@ -211,7 +202,6 @@ $form_grid->addItem([
 	)
 ]);
 
-// 检查行模板
 $check_template_default = (new CTemplateTag('dcheck-row-tmpl'))->addItem(
 	(new CRow([
 		(new CCol('#{name}'))
@@ -246,7 +236,6 @@ $form
 		'))->setOnDocumentReady()
 	);
 
-// 弹窗按钮
 if ($data['drule']['druleid']) {
 	$buttons = [
 		[
@@ -301,7 +290,6 @@ else {
 	];
 }
 
-// 输出为 JSON 弹窗数据
 $output = [
 	'header' => $data['drule']['druleid'] ? _('Discovery rule') : _('New discovery rule'),
 	'doc_url' => CDocHelper::getUrl(CDocHelper::DATA_COLLECTION_DISCOVERY_EDIT),

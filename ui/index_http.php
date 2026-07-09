@@ -13,19 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * HTTP 认证登录页面（HTTP Authentication Login - index_http.php）
- *
- * 页面用途：当 Zabbix 配置为 HTTP 认证模式时，处理基于 Web 服务器认证的登录流程。
- *           从服务器环境变量（PHP_AUTH_USER / REMOTE_USER / AUTH_USER）中获取用户名，
- *           支持 AD 域名解析和剥离（HTTP_STRIP_DOMAINS），调用 loginByUsername 完成认证。
- *           认证成功则重定向到用户默认页面，失败则显示未登录警告。
- * URL 路径：/index_http.php
- * 请求流程：
- *   1. 检查 HTTP_AUTH_ENABLED 配置 -> 2. 提取 HTTP 认证用户名 ->
- *   3. 解析 AD 域名属性 -> 4. 域名剥离（如配置）-> 5. 调用 loginByUsername ->
- *   6. 成功则重定向，失败则显示错误页面
- */
 
 require_once dirname(__FILE__).'/include/classes/user/CWebUser.php';
 require_once dirname(__FILE__).'/include/config.inc.php';

@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 媒介类型更新控制器。
- *
- * 菜单: 管理 → 媒介类型
- * Action: mediatype.update
- * 页面: 返回 JSON 响应，处理媒介类型更新表单提交。
- * doAction 逻辑: 根据媒介类型组装配置参数（Email的供应商特殊处理等），调用 API 更新媒介类型，返回 JSON 结果。
- */
 class CControllerMediatypeUpdate extends CController {
 
 	protected function init(): void {

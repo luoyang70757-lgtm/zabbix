@@ -13,48 +13,8 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * Zabbix 全局常量定义文件
- *
- * 本文件是 Zabbix 前端最核心的常量定义文件，定义了几乎所有的系统常量。
- * 这些常量贯穿整个前端代码，包括版本信息、数据库类型、监控项类型、触发器严重级别、
- * 事件源、操作类型、图形配置、验证规则等。所有 PHP 文件在使用这些常量之前
- * 都必须（直接或间接）加载本文件。
- *
- * 常量分类：
- *   - 版本信息：ZABBIX_VERSION、ZABBIX_API_VERSION、ZABBIX_DB_VERSION
- *   - 数据库相关：ZBX_DB_MYSQL/POSTGRESQL/ORACLE、ORACLE_MAX_STRING_SIZE
- *   - 认证相关：ZBX_AUTH_INTERNAL/LDAP、MFA 配置、TOTP 参数
- *   - 用户类型：USER_TYPE_ZABBIX_USER/ADMIN/SUPER_ADMIN
- *   - 权限：PERM_READ_WRITE/READ/DENY/NONE
- *   - 监控项（Item）类型：ITEM_TYPE_ZABBIX/SNMP/TRAPPER/.../BROWSER (共 23 种)
- *   - 监控项值类型：ITEM_VALUE_TYPE_FLOAT/STR/LOG/UINT64/TEXT/BINARY
- *   - 预处理步骤：ZBX_PREPROC_MULTIPLIER/RTRIM/.../SNMP_GET_VALUE (共 30 种)
- *   - 触发器：TRIGGER_SEVERITY_*（6 个等级）、TRIGGER_VALUE_FALSE/TRUE
- *   - 事件：EVENT_SOURCE_TRIGGERS/DISCOVERY/...、EVENT_OBJECT_*
- *   - 动作/操作：OPERATION_TYPE_MESSAGE/COMMAND/HOST_ADD 等 15 种
- *   - 动作条件：ZBX_CONDITION_TYPE_HOST_GROUP/... (29 种)
- *   - 图形：GRAPH_TYPE_NORMAL/STACKED/PIE 等 10 种
- *   - 图形绘制：GRAPH_ITEM_DRAWTYPE_LINE/FILLED_REGION 等 8 种
- *   - 发现规则：ZBX_LLD_*、DRULE_STATUS_*、DHOST_STATUS_*
- *   - 服务：ZBX_SERVICE_STATUS_RULE_TYPE_*、SERVICE_STATUS_*
- *   - 地图：SYSMAP_ELEMENT_TYPE_*、SYSMAP_LABEL_TYPE_*、MAP_LINK_DRAWTYPE_*
- *   - 维护：MAINTENANCE_STATUS_*、MAINTENANCE_TAG_*
- *   - 仪表盘：DASHBOARD_MAX_PAGES/COLUMNS/ROWS
- *   - 时间常量：SEC_PER_MIN/HOUR/DAY/WEEK/MONTH/YEAR
- *   - 时间后缀：ZBX_TIME_SUFFIXES、ZBX_TIME_SUFFIX_MULTIPLIERS
- *   - 页面类型：PAGE_TYPE_HTML/IMAGE/JS/CSS/JSON 等
- *   - API 验证类型：API_STRING_UTF8/INT32/ID/BOOLEAN/... (70+ 种)
- *   - 网络/协议：INTERFACE_TYPE_*、SNMP 版本、代理运行模式
- *   - 其他：数值范围、字体配置、会话配置等
- *
- * 注意：需要翻译的日期格式常量在 translateDefines.inc.php 中定义（因为需要先初始化 gettext）。
- *
- * 加载时机：由 include/config.inc.php 启动文件加载，是所有 PHP 脚本的依赖基础。
- */
-
-define('ZABBIX_VERSION',		'7.0.27');
-define('ZABBIX_API_VERSION',	'7.0.27');
+define('ZABBIX_VERSION',		'7.0.28');
+define('ZABBIX_API_VERSION',	'7.0.28');
 define('ZABBIX_EXPORT_VERSION',	'7.0');
 
 define('ZABBIX_DB_VERSION',		7000000);

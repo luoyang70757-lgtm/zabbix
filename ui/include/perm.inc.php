@@ -13,23 +13,9 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 用户权限检查函数库
- *
- * 本文件提供用户权限验证和用户组查询函数。权限检查是 Zabbix 访问控制的核心部分，
- * 涉及用户是否能访问系统、用户 GUI 访问级别、以及用户所属用户组的查询。
- *
- * 提供的函数：
- *   - check_perm2system()       —— 检查用户是否有权限访问系统（用户组未被禁用）
- *   - getUserGuiAccess()        —— 获取用户 GUI 访问级别（取所有用户组中的最高权限）
- *   - getUserGroupsByUserId()   —— 获取指定用户所属的所有用户组 ID 列表
- *
- * 加载时机：由 include/discovery.inc.php 及其他需要权限检查的模块引入。
- */
-
 
 /***********************************************
-	检查用户对系统状态的访问权限
+	CHECK USER ACCESS TO SYSTEM STATUS
 ************************************************/
 /* Function: check_perm2system()
  *

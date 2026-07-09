@@ -27,12 +27,6 @@ use Zabbix\Widgets\Fields\{
 	CWidgetFieldTimePeriod
 };
 
-/**
- * 仪表盘小部件数据类。
- *
- * 提供仪表盘小部件的元数据信息，包括每种小部件的已知字段定义、默认值、
- * 多选字段配置等。用于前端仪表盘编辑器的字段渲染和数据绑定。
- */
 class CWidgetsData {
 
 	public const DATA_TYPE_HOST_GROUP_ID =		'_hostgroupid';

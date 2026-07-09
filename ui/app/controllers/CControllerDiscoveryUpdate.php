@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 发现规则更新控制器。
- *
- * 对应菜单：配置 -> 发现规则
- * 动作名称：discovery.update
- * 渲染页面：无页面（返回 JSON 响应，用于发现规则编辑表单提交）
- *
- * doAction() 逻辑：
- * 构建更新数据（名称、IP范围、检查项等），调用 API::DiscoveryRule()->update() 更新发现规则。
- */
 class CControllerDiscoveryUpdate extends CController {
 
 	protected function init(): void {

@@ -14,17 +14,6 @@
 **/
 
 
-/**
- * 收藏删除控制器。
- *
- * 对应菜单：全局（AJAX 取消收藏功能）
- * 动作名称：favorite.delete
- * 渲染页面：无页面（返回 JSON 响应，用于取消收藏）
- *
- * doAction() 逻辑：
- * 从当前用户的收藏列表中移除指定对象。
- */
-
 use Zabbix\Core\CWidget;
 
 class CControllerFavoriteDelete extends CController {

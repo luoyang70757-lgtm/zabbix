@@ -14,26 +14,28 @@
 **/
 
 
-/**
- * CHintBoxHelper - Zabbix 事件提示框辅助类
- *
- * 准备触发器事件列表数据，用于前端 Ajax 弹窗展示事件时间线。
- * 支持标签显示配置、标签过滤和时间线显示开关。
- */
 class CHintBoxHelper {
 
 	/**
-	 * 准备触发器事件列表的提示数据。
-	 * 返回的数据结构包含 type='eventlist' 及事件查询参数，
-	 * 用于前端通过 Ajax 动态加载事件列表。
+	 * Prepare data for a hint with trigger events and, if defined, trigger description and a clickable URL.
 	 *
-	 * @param string $triggerid          触发器 ID
-	 * @param string $eventid_till       事件 ID 截止点（分页用）
-	 * @param bool   $show_timeline      是否显示时间线
-	 * @param int    $show_tags          标签显示级别（SHOW_TAGS_NONE/1/2/3）
-	 * @param array  $filter_tags        标签过滤数组
-	 * @param int    $tag_name_format    标签名称格式
-	 * @param string $tag_priority       优先标签名列表（逗号分隔）
+	 * @param string $triggerid                  Trigger ID to select events.
+	 * @param string $eventid_till
+	 * @param bool   $show_timeline              (optional) Show time line flag.
+	 * @param int    $show_tags                  (optional) Show tags flag. Possible values:
+	 *                                             - SHOW_TAGS_NONE;
+	 *                                             - SHOW_TAGS_1;
+	 *                                             - SHOW_TAGS_2;
+	 *                                             - SHOW_TAGS_3 (default).
+	 * @param array  $filter_tags                (optional) An array of tag filtering data.
+	 * @param string $filter_tags[]['tag']       Tag name.
+	 * @param int    $filter_tags[]['operator']  Tag operator.
+	 * @param string $filter_tags[]['value']     Tag value.
+	 * @param int    $tag_name_format            (optional) Tag name format. Possible values:
+	 *                                             - TAG_NAME_FULL (default);
+	 *                                             - TAG_NAME_SHORTENED;
+	 *                                             - TAG_NAME_NONE.
+	 * @param string $tag_priority               (optional) A list of comma-separated tag names.
 	 *
 	 * @return array
 	 */

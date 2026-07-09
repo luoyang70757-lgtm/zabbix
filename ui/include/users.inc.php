@@ -13,26 +13,9 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 用户（Users）函数库
- *
- * 本文件提供 Zabbix 用户管理相关的辅助函数，包括用户主题设置、用户类型翻译、
- * 认证类型翻译、用户查询等。在 blocks.inc.php 中被引入，用于显示用户名等信息。
- *
- * 提供的函数：
- *   - getUserTheme()             —— 获取用户主题（或系统默认主题）
- *   - user_type2str()            —— 用户类型常量转可读字符串（User/Admin/Super admin）
- *   - user_auth_type2str()       —— 用户认证类型转可读字符串
- *   - getUserFullname()          —— 获取用户全名（优先显示姓名，其次用户名）
- *   - getUsersByUserGroupIds()   —— 根据用户组 ID 获取用户列表
- *   - getUserGroupIdsByUserId()  —— 根据用户 ID 获取所属用户组 ID 列表
- *
- * 加载时机：由 blocks.inc.php 等需要用户信息和名称显示的模块加载。
- */
-
 
 /**
- * 获取用户主题，如果用户未设置则返回系统默认主题。
+ * Find user theme or get default theme.
  *
  * @param array $userData
  *

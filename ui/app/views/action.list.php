@@ -19,15 +19,8 @@
  * @var array $data
  */
 
-/**
- * 动作列表页面
- *
- * 页面结构：副菜单（按事件源分类）+ 过滤器（名称/状态）+ 动作列表表格（名称/条件/操作/状态/信息）+ 批量操作按钮（启用/禁用/删除）
- * 控制器：CControllerActionList - 提供按 eventsource 分类的动作数据、条件描述和操作描述
- */
 $this->includeJsFile('action.list.js.php');
 
-// 构建事件源副菜单（触发器动作/服务动作/发现动作/自动注册动作/内部动作）
 $submenu_source = [
 	EVENT_SOURCE_TRIGGERS => _('Trigger actions'),
 	EVENT_SOURCE_SERVICE => _('Service actions'),
@@ -40,7 +33,6 @@ $current_url = (new CUrl('zabbix.php'))
 	->setArgument('action', 'action.list')
 	->setArgument('eventsource', $data['eventsource']);
 
-// 页面标题、副菜单和控件（新建动作按钮）
 $html_page = (new CHtmlPage())
 	->setTitle($submenu_source[$data['eventsource']])
 	->setTitleSubmenu(getAlertsActionsSubmenu())
@@ -53,7 +45,6 @@ $html_page = (new CHtmlPage())
 		))->setAttribute('aria-label', _('Content controls'))
 	);
 
-// 过滤器：按名称和状态筛选
 $filter = (new CFilter())
 	->setResetUrl($current_url)
 	->addVar('action', 'action.list')
@@ -81,13 +72,11 @@ $filter = (new CFilter())
 
 $current_url->removeArgument('filter_rst');
 
-// 主表单：动作列表 + 批量操作
 $form = (new CForm())
 	->addItem((new CVar(CSRF_TOKEN_NAME, CCsrfTokenHelper::get('action')))->removeId())
 	->setId('action-list')
 	->setName('action_list');
 
-// 动作列表表格：全选框、可排序名称/状态、条件、操作、信息
 $action_list = (new CTableInfo())
 	->setHeader([
 		(new CColHeader((new CCheckBox('all_actions'))
@@ -101,7 +90,6 @@ $action_list = (new CTableInfo())
 	])
 	->setPageNavigation($data['paging']);
 
-// 遍历动作数据渲染每一行：复选框/名称链接/条件描述/操作描述/状态切换/警告
 if ($data['actions']) {
 	$actionConditionStringValues = $data['actionConditionStringValues'];
 
@@ -159,7 +147,6 @@ if ($data['actions']) {
 	}
 }
 
-// 批量操作按钮：启用、禁用、删除
 $form->addItem([
 	$action_list,
 	new CActionButtonList('action', 'actionids', [
@@ -184,13 +171,11 @@ $form->addItem([
 	], 'action_'.$data['eventsource'])
 ]);
 
-// 最终渲染：过滤器 + 表单
 $html_page
 	->addItem($filter)
 	->addItem($form)
 	->show();
 
-// JS 初始化：传递当前事件源类型给前端 view 对象
 (new CScriptTag('
 	view.init('.json_encode([
 		'eventsource' => $data['eventsource']

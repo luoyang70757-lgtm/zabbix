@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 事件关联编辑控制器。
- *
- * 对应菜单：配置 -> 事件关联
- * 动作名称：correlation.edit
- * 渲染页面：事件关联编辑表单页（全页面）
- *
- * doAction() 逻辑：
- * 根据 correlationid 读取关联规则数据（包括条件和操作），与用户提交的数据合并后呈现编辑表单。
- */
 class CControllerCorrelationEdit extends CController {
 
 	/**

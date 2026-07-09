@@ -14,20 +14,13 @@
 **/
 
 
-/**
- * CTemplateHelper - Zabbix 模板辅助类
- *
- * 递归获取主机或模板的所有父模板 ID 列表。
- * 支持两种上下文：'host'（主机）和 'template'（模板）。
- * 第一次迭代使用对应上下文 API，后续均使用 Template API。
- */
 class CTemplateHelper {
 
 	/**
-	 * 递归获取主机或模板的所有父模板 ID（含输入的主机/模板自身）。
+	 * Get host or template parent templates recursively, input host or template will be added to result array.
 	 *
-	 * @param array  $hostids  主机或模板 ID 数组
-	 * @param string $context  'host' 或 'template'
+	 * @param array  $hostids  An array of host or template IDs.
+	 * @param string $context  'host' or 'template'
 	 *
 	 * @return array
 	 */
@@ -36,7 +29,6 @@ class CTemplateHelper {
 		$all_templateids = $templateids;
 
 		do {
-			// 第一次迭代使用 Host API（如果 context 是 'host'），之后统一使用 Template API
 			$entity = ($context == 'host') ? API::Host() : API::Template();
 			$param = ($context == 'host') ? 'hostids' : 'templateids';
 			$context = 'template';

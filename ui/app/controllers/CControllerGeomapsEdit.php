@@ -15,14 +15,7 @@
 
 
 /**
- * 地理地图设置编辑控制器。
- *
- * 对应菜单：管理 -> 地理地图
- * 动作名称：geomaps.edit
- * 渲染页面：地理地图设置编辑表单页（全页面）
- *
- * doAction() 逻辑：
- * 读取当前地理地图配置（地图提供商、瓦片URL等），传递给视图渲染编辑表单。
+ * Edit view controller for "Geographical maps" administration screen.
  */
 class CControllerGeomapsEdit extends CController {
 

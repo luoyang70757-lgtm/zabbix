@@ -13,28 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 自动发现规则配置页面（Discovery Rule Configuration - host_discovery.php）
- *
- * 页面用途：管理主机的低级别自动发现（LLD）规则配置。
- *           支持创建、编辑、克隆、删除发现规则，以及批量启用/禁用/删除操作。
- *           context 参数区分 "host"（主机）和 "template"（模板）模式。
- *           每个发现规则可配置监控项类型（Zabbix 客户端/SNMP/IPMI/JMX/HTTP 等）、
- *           更新间隔、过滤器条件、LLD 宏路径、预处理步骤和覆写规则等。
- * URL 路径：/host_discovery.php?context=host&hostid=<id>
- * 请求参数（主要）：
- *   - context:       上下文（host|template，必填）
- *   - hostid:        主机/模板 ID
- *   - itemid:        发现规则 ID（编辑时）
- *   - type:          监控项类型（0=Zabbix 客户端,7=Zabbix 主被动,9=SSH 等）
- *   - key:           键值
- *   - delay:         更新间隔
- *   - lifetime_type: 资源保留策略类型
- *   - evaltype:      过滤条件评估类型
- *   - conditions:    过滤器条件数组
- * 请求流程：
- *   1. 字段验证 -> 2. 权限检查 -> 3. 筛选器处理 -> 4. 操作处理（增删改批量） -> 5. 列表/表单视图渲染
- */
 
 require_once dirname(__FILE__).'/include/config.inc.php';
 require_once dirname(__FILE__).'/include/hosts.inc.php';

@@ -18,11 +18,6 @@ namespace Zabbix\Widgets\Fields;
 
 use Zabbix\Widgets\CWidgetField;
 
-/**
- * 下拉选择字段
- *
- * 仪表盘小部件配置表单中的下拉选择器字段。支持字符串和整数类型的选项键值。
- */
 class CWidgetFieldSelect extends CWidgetField {
 
 	public const DEFAULT_VIEW = \CWidgetFieldSelectView::class;

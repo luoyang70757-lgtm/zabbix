@@ -13,29 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 页面页头渲染文件
- *
- * 本文件在每个 Zabbix 页面请求开始时引入，负责：
- *   1. 初始化全局 $page 变量（页面类型、文件路径、布局模式等默认值）
- *   2. 根据页面类型设置 HTTP 响应头（Content-Type、安全头 X-Frame-Options、CSP 等）
- *   3. 渲染 HTML <head> 部分（标题、主题 CSS、JS 加载器、模块资源等）
- *   4. 渲染页面侧边栏导航和布局容器
- *
- * 页面类型（$page['type']）：
- *   - PAGE_TYPE_HTML       —— 标准 HTML 页面
- *   - PAGE_TYPE_IMAGE      —— 图片输出
- *   - PAGE_TYPE_JS         —— JavaScript 文件
- *   - PAGE_TYPE_JSON       —— JSON 响应
- *   - PAGE_TYPE_JSON_RPC   —— JSON-RPC API 响应
- *   - PAGE_TYPE_CSS        —— CSS 样式表
- *   - PAGE_TYPE_TEXT       —— 纯文本输出
- *   - PAGE_TYPE_HTML_BLOCK —— HTML 片段
- *
- * 加载时机：每个 PHP 页面脚本的开头，如 require_once dirname(__FILE__).'/include/page_header.php';
- */
-
-
 global $page;
 
 if (!isset($page['type'])) {

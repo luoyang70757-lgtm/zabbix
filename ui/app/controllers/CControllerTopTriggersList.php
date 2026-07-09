@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * Top 100 触发器报表控制器。
- *
- * 菜单: 报表 → Top 100 触发器
- * Action: toptriggers.list
- * 页面: 渲染 Top 100 触发器页面，显示在指定时间范围内触发次数最多的 100 个触发器。
- * doAction 逻辑: 根据筛选条件（主机组/主机/严重级别/标签/时间范围）从事件 API 获取问题事件统计，按数量降序排列，前 100 条传递到视图。
- */
 class CControllerTopTriggersList extends CController {
 
 	protected function init(): void {

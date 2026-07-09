@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 连接器删除控制器。
- *
- * 对应菜单：管理 -> 连接器
- * 动作名称：connector.delete
- * 渲染页面：无页面（返回 JSON 响应，用于前端列表批量删除）
- *
- * doAction() 逻辑：
- * 调用 API::Connector()->delete() 删除指定连接器，成功返回消息，失败返回错误及仍存在的连接器 ID。
- */
 class CControllerConnectorDelete extends CController {
 
 	protected function init(): void {

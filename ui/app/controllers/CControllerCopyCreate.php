@@ -14,18 +14,6 @@
 **/
 
 
-/**
- * 复制创建控制器。
- *
- * 对应菜单：配置 -> 主机/模板（从列表批量复制监控项/触发器/图形到目标主机/模板/主机组/模板组）
- * 动作名称：copy.create
- * 渲染页面：无页面（返回 JSON 响应）
- *
- * doAction() 逻辑：
- * 1. 根据 copy_type 获取目标主机/模板列表
- * 2. 根据 source 类型（items/triggers/graphs）调用对应的 Helper 类执行复制操作
- * 3. 在事务中完成复制，返回成功/失败结果
- */
 class CControllerCopyCreate extends CController {
 
 	protected function init(): void {

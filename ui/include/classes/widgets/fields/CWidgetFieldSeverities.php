@@ -16,11 +16,6 @@
 
 namespace Zabbix\Widgets\Fields;
 
-/**
- * 严重性多选字段
- *
- * 仪表盘小部件配置表单中的告警严重性级别选择器。预设所有严重性级别选项。
- */
 class CWidgetFieldSeverities extends CWidgetFieldCheckBoxList {
 
 	public const DEFAULT_VIEW = \CWidgetFieldSeveritiesView::class;

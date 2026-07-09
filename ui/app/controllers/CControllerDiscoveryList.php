@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 发现规则列表控制器。
- *
- * 对应菜单：配置 -> 发现规则
- * 动作名称：discovery.list
- * 渲染页面：发现规则列表页（全页面），支持按名称、状态过滤、排序和分页
- *
- * doAction() 逻辑：
- * 读取过滤条件，通过 API 获取发现规则列表，分页处理后渲染视图。
- */
 class CControllerDiscoveryList extends CController {
 
 	protected function init(): void {

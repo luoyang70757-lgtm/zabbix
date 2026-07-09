@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 监控项历史/趋势数据清除控制器。
- *
- * 菜单: 配置 → 主机（或模板）→ 监控项
- * Action: item.clear
- * 页面: 返回 JSON 响应，清除指定监控项的历史和趋势数据。
- * doAction 逻辑: 调用 API 清除历史数据，返回 JSON 格式的成功或错误响应。
- */
 class CControllerItemClear extends CControllerItem {
 
 	protected function init(): void {

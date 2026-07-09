@@ -18,11 +18,6 @@ namespace Widgets\Honeycomb;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 蜂巢小部件
- *
- * 在仪表盘中以六边形蜂巢网格形式展示主机或服务的状态。
- */
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {

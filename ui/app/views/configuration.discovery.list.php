@@ -19,12 +19,6 @@
  * @var array $data
  */
 
-/**
- * 发现规则列表页面
- *
- * 页面结构：新建按钮 + 过滤器（名称/状态）+ 表格（名称/IP范围/代理/间隔/检查/状态/信息）+ 批量操作（启用/禁用/删除）
- * 控制器：CControllerDiscoveryList - 提供所有 drules 数据、过滤器和分页
- */
 $this->includeJsFile('configuration.discovery.list.js.php');
 
 $html_page = (new CHtmlPage())
@@ -37,7 +31,6 @@ $html_page = (new CHtmlPage())
 			)
 		))->setAttribute('aria-label', _('Content controls'))
 	)
-	// 过滤器：按名称和状态筛选
 	->addItem((new CFilter())
 		->setResetUrl((new CUrl('zabbix.php'))->setArgument('action', 'discovery.list'))
 		->setProfile($data['profileIdx'])
@@ -71,7 +64,7 @@ $html_page = (new CHtmlPage())
 
 $discoveryForm = (new CForm())->setName('druleForm');
 
-// 发现规则列表表格
+// create table
 $discoveryTable = (new CTableInfo())
 	->setHeader([
 		(new CColHeader(
@@ -125,7 +118,6 @@ foreach ($data['drules'] as $drule) {
 	]);
 }
 
-// 批量操作：启用/禁用/删除
 $discoveryForm->addItem([
 	$discoveryTable,
 	new CActionButtonList('action', 'druleids', [
@@ -154,7 +146,6 @@ $html_page
 	->addItem($discoveryForm)
 	->show();
 
-// JS 初始化
 (new CScriptTag('view.init();'))
 	->setOnDocumentReady()
 	->show();

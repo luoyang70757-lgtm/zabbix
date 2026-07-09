@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 软件版本检查请求控制器。
- *
- * 菜单: 管理 → 通用 → 软件更新（后台请求）
- * Action: softwareversioncheck.get
- * 页面: 返回 JSON 响应，检查软件版本更新状态。
- * doAction 逻辑: 检查软件更新功能是否启用，计算下次检查时间，返回是否需要发起版本检查的指示和必要参数。
- */
 class CControllerSoftwareVersionCheckGet extends CController {
 
 	protected function init(): void {

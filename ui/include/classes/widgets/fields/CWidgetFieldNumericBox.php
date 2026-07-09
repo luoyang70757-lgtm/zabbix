@@ -18,12 +18,6 @@ namespace Zabbix\Widgets\Fields;
 
 use Zabbix\Widgets\CWidgetField;
 
-/**
- * 数值输入框字段
- *
- * 仪表盘小部件配置表单中的数值输入字段。支持带符号的十进制数值，
- * 以及 K/M/G/T/s/m/h/d/w 后缀单位。
- */
 class CWidgetFieldNumericBox extends CWidgetField {
 
 	public const DEFAULT_VIEW = \CWidgetFieldNumericBoxView::class;

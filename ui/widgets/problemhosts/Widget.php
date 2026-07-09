@@ -18,11 +18,6 @@ namespace Widgets\ProblemHosts;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 问题主机小部件
- *
- * 在仪表盘中显示存在告警问题的主机列表。
- */
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {

@@ -13,30 +13,9 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 语言环境（Locale）配置函数库
- *
- * 本文件提供 Zabbix 前端支持的所有语言/地区配置信息，以及根据操作系统
- * 生成对应 locale 名称变体的函数。
- *
- * 提供的函数：
- *   - getLocales()              —— 返回所有支持的语言列表（含名称和显示状态）
- *   - getSupportUrl()           —— 根据语言返回对应的技术支持 URL
- *   - getIntegrationsUrl()      —— 根据语言返回对应的集成页面 URL
- *   - zbx_locale_variants()     —— 根据操作系统返回 locale 名称变体列表
- *   - zbx_locale_variants_unix() —— Unix/Linux 下的 locale 名称变体
- *   - zbx_locale_variants_win()  —— Windows 下的 locale 名称变体
- *
- * 加载时机：由 include/config.inc.php 引导文件在初始化流程中加载。
- */
-
 
 /**
- * 返回所有已使用的语言环境列表。
- *
- * 每个语言环境具有以下属性：
- * - name    - 语言的完整名称
- * - display - 是否在前端界面中显示该语言
+ * Returns a list of all used locales.
  *
  * Each locale has the following properties:
  * - name       - the full name of the locale

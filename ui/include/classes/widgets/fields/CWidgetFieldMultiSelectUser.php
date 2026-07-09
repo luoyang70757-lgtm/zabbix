@@ -16,11 +16,6 @@
 
 namespace Zabbix\Widgets\Fields;
 
-/**
- * 用户多选字段
- *
- * 仪表盘小部件配置表单中的 Zabbix 用户选择器。
- */
 class CWidgetFieldMultiSelectUser extends CWidgetFieldMultiSelect {
 
 	public const DEFAULT_VIEW = \CWidgetFieldMultiSelectUserView::class;

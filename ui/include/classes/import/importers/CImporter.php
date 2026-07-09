@@ -14,13 +14,6 @@
 **/
 
 
-/**
- * 导入器抽象基类
- *
- * 所有实体导入器的基类。子类实现 import() 方法，
- * 负责将特定类型的配置数据（主机、模板、拓扑图等）导入数据库。
- * 使用 CImportReferencer 解析引用，CImportedObjectContainer 追踪已导入对象。
- */
 abstract class CImporter {
 
 	/**

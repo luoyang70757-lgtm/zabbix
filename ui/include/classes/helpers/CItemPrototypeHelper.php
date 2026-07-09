@@ -14,18 +14,10 @@
 **/
 
 
-/**
- * CItemPrototypeHelper - Zabbix 监控项原型辅助类
- *
- * 继承自 CItemGeneralHelper，专门处理 LLD 发现的监控项原型（Item Prototype）功能：
- * - 监控项原型的默认值定义（含 discover 字段）
- * - API 数据转表单（支持 LLD 宏解析）
- * - 复制监控项原型到目标主机/模板（含依赖项原型处理）
- */
 class CItemPrototypeHelper extends CItemGeneralHelper {
 
 	/**
-	 * 获取监控项原型默认值（添加 discover 和 flags 字段）。
+	 * Get item prototype fields default values.
 	 */
 	public static function getDefaults(): array {
 		$general_fields = parent::getDefaults();
@@ -37,8 +29,9 @@ class CItemPrototypeHelper extends CItemGeneralHelper {
 	}
 
 	/**
-	 * 将 API 监控项原型数据转换为表单格式。
-	 * 与 CItemHelper 的区别：LLD 宏解析启用了 lldmacros。
+	 * Convert API data to be ready to use for edit or create form.
+	 *
+	 * @param array $item  Array of API fields data.
 	 */
 	public static function convertApiInputForForm(array $item): array {
 		$item = parent::convertApiInputForForm($item);
@@ -51,7 +44,7 @@ class CItemPrototypeHelper extends CItemGeneralHelper {
 		$item['parent_discoveryid'] = $item['discoveryRule']['itemid'];
 		$update_interval_parser = new CUpdateIntervalParser([
 			'usermacros' => true,
-			'lldmacros' => true  // 监控项原型允许 LLD 宏
+			'lldmacros' => true
 		]);
 
 		if ($update_interval_parser->parse($item['delay']) == CParser::PARSE_SUCCESS) {
@@ -83,11 +76,9 @@ class CItemPrototypeHelper extends CItemGeneralHelper {
 	}
 
 	/**
-	 * 复制监控项原型到目标发现规则。
-	 * 自动处理依赖项原型的创建顺序。
-	 *
-	 * @param array  $dst_ruleids  目标规则 ID 映射 [源规则ID][目标主机ID] = 目标规则ID
-	 * @param array  $dst_hosts    目标主机/模板
+	 * @param array  $dst_ruleids
+	 * @param string $dst_ruleids[<src_ruleid>][<dst_hostid]  ID of target LLD rule.
+	 * @param array  $dst_hosts
 	 *
 	 * @return bool
 	 */
@@ -182,18 +173,41 @@ class CItemPrototypeHelper extends CItemGeneralHelper {
 	}
 
 	/**
-	 * 获取源监控项原型数据。
+	 * @param array  $src_options
+	 *
+	 * @return array
 	 */
 	private static function getSourceItemPrototypes(array $src_options): array {
 		return API::ItemPrototype()->get([
 			'output' => ['itemid', 'name', 'type', 'key_', 'value_type', 'units', 'history', 'trends',
 				'valuemapid', 'logtimefmt', 'description', 'status', 'discover',
+
+				// Type fields.
+				// The fields used for multiple item types.
 				'interfaceid', 'authtype', 'username', 'password', 'params', 'timeout', 'delay', 'trapper_hosts',
+
+				// Dependent item type specific fields.
 				'master_itemid',
+
+				// HTTP Agent item type specific fields.
 				'url', 'query_fields', 'request_method', 'post_type', 'posts',
 				'headers', 'status_codes', 'follow_redirects', 'retrieve_mode', 'output_format', 'http_proxy',
 				'verify_peer', 'verify_host', 'ssl_cert_file', 'ssl_key_file', 'ssl_key_password', 'allow_traps',
-				'ipmi_sensor', 'jmx_endpoint', 'parameters', 'snmp_oid', 'publickey', 'privatekey'
+
+				// IPMI item type specific fields.
+				'ipmi_sensor',
+
+				// JMX item type specific fields.
+				'jmx_endpoint',
+
+				// Script item type specific fields.
+				'parameters',
+
+				// SNMP item type specific fields.
+				'snmp_oid',
+
+				// SSH item type specific fields.
+				'publickey', 'privatekey'
 			],
 			'selectPreprocessing' => ['type', 'params', 'error_handler', 'error_handler_params'],
 			'selectTags' => ['tag', 'value'],

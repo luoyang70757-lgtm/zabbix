@@ -15,10 +15,7 @@
 
 
 /**
- * 导入数据适配器
- *
- * 负责将不同版本的导入数据格式化为当前版本的数据结构。
- * 通过版本转换器链（CImportConverterFactory）处理各版本间的差异。
+ * Import formatter
  */
 class CImportDataAdapter {
 

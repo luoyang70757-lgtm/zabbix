@@ -15,14 +15,7 @@
 
 
 /**
- * 数学函数功能信息类。
- *
- * 提供 Zabbix 计算监控项中可用的数学函数信息：
- * - 已知函数及其参数数量和范围（abs、avg、count、sum 等）
- * - 表达式中的额外规则（如 count 需要 forearch 子表达式）
- * - 区分通用函数和仅计算监控项可用的聚合函数（CALCULATED_ONLY）
- *
- * 用于触发器表达式和计算监控项公式的解析和校验。
+ * Class containing information on math functions.
  */
 final class CMathFunctionData {
 

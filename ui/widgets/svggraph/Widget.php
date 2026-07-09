@@ -18,12 +18,6 @@ namespace Widgets\SvgGraph;
 
 use Zabbix\Core\CWidget;
 
-/**
- * SVG 图表小部件
- *
- * 在仪表盘中使用 SVG 技术渲染交互式图表。支持多数据集、叠加显示、百分比线、
- * 问题高亮等功能。相比经典图表提供更好的交互体验。
- */
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {

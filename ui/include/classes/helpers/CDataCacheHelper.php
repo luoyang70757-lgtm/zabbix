@@ -15,32 +15,28 @@
 
 
 /**
- * CDataCacheHelper - Zabbix 数据缓存辅助类
- *
- * 将数据缓存在系统临时目录的 JSON 文件中（zbx_config_cache）。
- * 提供基于文件的键值对缓存，支持 TTL 过期机制。
- * 缓存文件在 ZBX_DATA_CACHE_TTL 为 0 或被清空时自动删除。
+ * A class for manage values cached in "tmp" file.
  */
 class CDataCacheHelper {
 
 	/**
-	 * 缓存数据缓冲区。
+	 * Cache buffer.
 	 *
 	 * @var array
 	 */
 	protected static $data = null;
 
 	/**
-	 * 缓存文件名。
+	 * File name to store cache.
 	 *
 	 * @var string
 	 */
 	protected const DATA_CACHE_FILE_NAME = 'zbx_config_cache';
 
 	/**
-	 * 批量保存键值对到缓存。
+	 * Save value in cache.
 	 *
-	 * @param array $values  键值对数组
+	 * @param array $values  Array of key-value pairs to store in cache.
 	 */
 	public static function setValueArray(array $values): void {
 		if (self::$data === null) {
@@ -55,10 +51,10 @@ class CDataCacheHelper {
 	}
 
 	/**
-	 * 获取指定键的缓存值。
+	 * Get cached value by particular key.
 	 *
-	 * @param string $key      缓存键
-	 * @param type   $default  默认值（键不存在时返回）
+	 * @param string $key    Key of requested value.
+	 * @param type $default  (optional) Default value.
 	 *
 	 * @return mixed
 	 */
@@ -71,10 +67,9 @@ class CDataCacheHelper {
 	}
 
 	/**
-	 * 清除指定键的缓存值。
-	 * 如果所有键都被清除，则删除缓存文件。
+	 * Clear values of given keys from cache.
 	 *
-	 * @param array $keys  要清除的键列表
+	 * @param array $keys  List of keys to erase from cache.
 	 */
 	public static function clearValues(array $keys): void {
 		if (self::$data === null) {
@@ -94,8 +89,7 @@ class CDataCacheHelper {
 	}
 
 	/**
-	 * 从文件加载缓存到内存缓冲区。
-	 * 如果缓存文件不存在或已过期，初始化为空数组。
+	 * Load cached values from file to buffer.
 	 */
 	protected static function loadCache(): void {
 		self::$data = (is_file(self::getDataCacheFileName()) && self::checkCacheTTL())
@@ -104,8 +98,7 @@ class CDataCacheHelper {
 	}
 
 	/**
-	 * 将缓存缓冲区保存到文件。
-	 * 如果 ZBX_DATA_CACHE_TTL 为 0，则删除缓存文件（禁用缓存）。
+	 * Save values stored in buffer into file.
 	 */
 	protected static function saveCache(): void {
 		if (ZBX_DATA_CACHE_TTL == 0) {
@@ -117,7 +110,7 @@ class CDataCacheHelper {
 	}
 
 	/**
-	 * 删除缓存文件。
+	 * Delete cache file.
 	 */
 	protected static function deleteCacheFile(): void {
 		if (is_file(self::getDataCacheFileName())) {
@@ -126,7 +119,7 @@ class CDataCacheHelper {
 	}
 
 	/**
-	 * 获取缓存文件的绝对路径。
+	 * Return absolute path to "tmp" file to store cache.
 	 *
 	 * @return string
 	 */
@@ -135,7 +128,7 @@ class CDataCacheHelper {
 	}
 
 	/**
-	 * 检查缓存文件是否未过期（基于文件修改时间和 ZBX_DATA_CACHE_TTL）。
+	 * Check if cached data is not expired.
 	 *
 	 * @return bool
 	 */

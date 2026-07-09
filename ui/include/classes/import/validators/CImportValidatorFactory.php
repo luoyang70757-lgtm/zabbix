@@ -14,12 +14,6 @@
 **/
 
 
-/**
- * 导入验证器工厂类
- *
- * 根据导入文件格式和版本创建对应的导入数据验证器实例。
- * 支持 XML 格式的各版本验证器（1.0 至 7.0）。
- */
 class CImportValidatorFactory extends CRegistryFactory {
 
 	public function __construct(string $format) {

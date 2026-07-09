@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 仪表盘更新控制器。
- *
- * 对应菜单：监控 -> 仪表盘
- * 动作名称：dashboard.update
- * 渲染页面：无页面（返回 JSON 响应，用于仪表盘编辑表单提交）
- *
- * doAction() 逻辑：
- * 构建仪表盘更新数据（名称、页面、小部件配置、自动刷新等），调用 API::Dashboard()->update() 或 create() 保存仪表盘。
- */
 class CControllerDashboardUpdate extends CController {
 
 	private ?array $db_dashboard = null;

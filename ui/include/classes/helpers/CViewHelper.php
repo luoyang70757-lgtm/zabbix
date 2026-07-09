@@ -15,41 +15,59 @@
 
 
 /**
- * CViewHelper - Zabbix 视图辅助类
- *
- * 处理 Zabbix UI 的视图相关操作：
- * - 表格数据行数的 sup 显示（如 </a>&nbsp;<sup>5</sup>）
- * - 布局模式（普通/全屏）的保存和加载
- * - 侧边栏模式（完整/紧凑/隐藏）的保存和加载
+ * A helper class for CView related tasks.
  */
 class CViewHelper {
 
 	/**
-	 * 生成表格中数据数量的上标显示（如 "(num)" 格式）。
-	 * 如果数量为 0 返回 null。
+	 * Generate </a>&nbsp;<sup>num</sup>" to be used in tables. Null is returned if equal to zero.
+	 *
+	 * @param int $num
+	 *
+	 * @return mixed
 	 */
 	public static function showNum($num) {
-		if ($num == 0) { return null; }
+		if ($num == 0) {
+			return null;
+		}
+
 		return [NBSP(), new CSup($num)];
 	}
 
 	/**
-	 * 保存布局模式到用户配置。
+	 * Save web layout mode into user's profile.
+	 *
+	 * @param int $layout_mode  ZBX_LAYOUT_NORMAL | ZBX_LAYOUT_KIOSKMODE
 	 */
-	public static function saveLayoutMode($layout_mode) { CProfile::update('web.layout.mode', $layout_mode, PROFILE_TYPE_INT); }
+	public static function saveLayoutMode($layout_mode) {
+		CProfile::update('web.layout.mode', $layout_mode, PROFILE_TYPE_INT);
+	}
 
 	/**
-	 * 从用户配置加载布局模式（默认 ZBX_LAYOUT_NORMAL）。
+	 * Load web layout mode from user's profile.
+	 *
+	 * @return int  Stored web layout mode (ZBX_LAYOUT_NORMAL by default).
 	 */
-	public static function loadLayoutMode() { return (int) CProfile::get('web.layout.mode', ZBX_LAYOUT_NORMAL); }
+	public static function loadLayoutMode() {
+		return (int) CProfile::get('web.layout.mode', ZBX_LAYOUT_NORMAL);
+	}
 
 	/**
-	 * 保存侧边栏模式到用户配置。
+	 * Save sidebar mode into user's profile.
+	 *
+	 * @param int $sidebar_mode  ZBX_SIDEBAR_VIEW_MODE_FULL | ZBX_SIDEBAR_VIEW_MODE_COMPACT
+	 *                           | ZBX_SIDEBAR_VIEW_MODE_HIDDEN
 	 */
-	public static function saveSidebarMode($sidebar_mode) { CProfile::update('web.sidebar.mode', $sidebar_mode, PROFILE_TYPE_INT); }
+	public static function saveSidebarMode($sidebar_mode) {
+		CProfile::update('web.sidebar.mode', $sidebar_mode, PROFILE_TYPE_INT);
+	}
 
 	/**
-	 * 从用户配置加载侧边栏模式（默认 ZBX_SIDEBAR_VIEW_MODE_FULL）。
+	 * Return sidebar mode setting.
+	 *
+	 * @return int  Stored sidebar mode (ZBX_SIDEBAR_VIEW_MODE_FULL by default).
 	 */
-	public static function loadSidebarMode() { return (int) CProfile::get('web.sidebar.mode', ZBX_SIDEBAR_VIEW_MODE_FULL); }
+	public static function loadSidebarMode() {
+		return (int) CProfile::get('web.sidebar.mode', ZBX_SIDEBAR_VIEW_MODE_FULL);
+	}
 }

@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 模板列表控制器。
- *
- * 菜单: 配置 → 模板
- * Action: template.list
- * 页面: 渲染模板列表页，支持按名称、厂商名、版本、模板组、标签等等筛选和排序。
- * doAction 逻辑: 从 API 获取模板列表（含关联模板组、标签等数据），处理筛选条件、排序和分页，传递到视图渲染。
- */
 class CControllerTemplateList extends CController {
 
 	protected function init(): void {

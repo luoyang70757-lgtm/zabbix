@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 监控项更新控制器。
- *
- * 菜单: 配置 → 主机（或模板）→ 监控项
- * Action: item.update
- * 页面: 返回 JSON 响应，处理监控项更新表单提交。
- * doAction 逻辑: 将表单数据转换为 API 格式并与数据库现有数据合并，调用 API 更新监控项，返回 JSON 结果。
- */
 class CControllerItemUpdate extends CControllerItem {
 
 	protected function init(): void {

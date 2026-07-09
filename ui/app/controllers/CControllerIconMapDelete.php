@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 图标映射删除控制器。
- *
- * 菜单: 管理 → 通用 → 图标映射
- * Action: iconmap.delete
- * 页面: 处理删除图标映射请求，成功后重定向到列表页，失败则回编辑页。
- * doAction 逻辑: 调用 API 删除指定的图标映射，根据结果重定向并显示相应的提示消息。
- */
 class CControllerIconMapDelete extends CController {
 
 	protected function checkInput() {
@@ -43,7 +35,6 @@ class CControllerIconMapDelete extends CController {
 			return false;
 		}
 
-		// 验证该图标映射是否可编辑
 		return (bool) API::IconMap()->get([
 			'output' => [],
 			'iconmapids' => $this->getInput('iconmapid'),
@@ -52,18 +43,15 @@ class CControllerIconMapDelete extends CController {
 	}
 
 	protected function doAction() {
-		// 调用 API 删除图标映射
 		$result = (bool) API::IconMap()->delete([$this->getInput('iconmapid')]);
 
 		if ($result) {
-			// 删除成功：重定向到列表页
 			$response = new CControllerResponseRedirect(
 				(new CUrl('zabbix.php'))->setArgument('action', 'iconmap.list')
 			);
 			CMessageHelper::setSuccessTitle(_('Icon map deleted'));
 		}
 		else {
-			// 删除失败：重定向回编辑页
 			$response = new CControllerResponseRedirect(
 				(new CUrl('zabbix.php'))
 					->setArgument('action', 'iconmap.edit')

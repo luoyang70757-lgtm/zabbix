@@ -22,58 +22,48 @@ use Zabbix\Core\{
 };
 
 /**
- * Zabbix 模块管理器
- *
- * final 类，负责用户模块（插件）的完整生命周期管理：
- * 清单加载、冲突检测、实例化、初始化、动作路由、事件分发。
- *
- * 模块系统架构：
- * - 模块位于 /modules/ 目录下，每个模块是一个独立子目录
- * - 每个模块必须包含 manifest.json 清单文件
- * - 可选提供 Module.php 或 Widget.php 自定义类
- *
- * 加载流程：
- * 1. addModule() - 从数据库获取启用的模块，加载 manifest.json
- * 2. checkConflicts() - 检测模块间的 ID/命名空间/动作冲突
- * 3. initModules() - 实例化模块类，调用 init()
- * 4. initModuleManager() - 注册模块命名空间到自动加载器
- *
- * 冲突检测机制：
- * - ID 冲突：两个模块不能使用相同的 ID
- * - 命名空间冲突：两个模块不能声明相同的命名空间
- * - 动作冲突：两个模块不能注册相同的动作名称
- * - 冲突的模块会被排除，不参与后续加载
- *
- * 安全设计：
- * - 只加载数据库中状态为启用的模块
- * - 检查用户角色权限（CWebUser::checkAccess）
- * - 检查 manifest 版本兼容性
- * - 检查命名空间格式合法性
+ * Module manager class for testing and loading user modules.
  */
 final class CModuleManager {
 
-	/** 支持的最低清单版本 */
+	/**
+	 * Lowest supported manifest version.
+	 */
 	private const MIN_MANIFEST_VERSION = 2;
 
-	/** 支持的最高清单版本 */
+	/**
+	 * Highest supported manifest version.
+	 */
 	private const MAX_MANIFEST_VERSION = 2;
 
-	/** 模块根目录路径 */
+	/**
+	 * Root path of modules.
+	 */
 	private string $root_path;
 
-	/** 当前请求的动作名称 */
+	/**
+	 * Current action name.
+	 */
 	private string $action_name;
 
-	/** 已添加模块的清单数据，键为相对路径 */
+	/**
+	 * Manifest data of added modules.
+	 */
 	private array $manifests = [];
 
-	/** 已添加模块的数据库 moduleid，键为相对路径 */
+	/**
+	 * DB moduleids of added modules.
+	 */
 	private array $moduleids = [];
 
-	/** 已实例化并初始化的模块列表，键为模块 ID */
+	/**
+	 * List of instantiated, initialized modules.
+	 */
 	private array $modules = [];
 
-	/** 模块初始化过程中产生的错误信息列表 */
+	/**
+	 * List of errors caused by module initialization.
+	 */
 	private array $errors = [];
 
 	/**
@@ -84,31 +74,31 @@ final class CModuleManager {
 	}
 
 	/**
-	 * 添加模块并准备其清单数据。
+	 * Add module and prepare it's manifest data.
 	 *
-	 * @param string      $relative_path  模块相对路径
-	 * @param string|null $moduleid       数据库中的模块 ID
-	 * @param string|null $id             存储的模块 ID，用于校验清单中的 ID 是否匹配
-	 * @param array|null  $config         覆盖配置（用于替代清单文件中的默认配置）
+	 * @param string      $relative_path  Relative path to the module.
+	 * @param string|null $moduleid       DB module ID.
+	 * @param string|null $id             Stored module ID to optionally check the manifest module ID against.
+	 * @param array|null  $config         Override configuration to use instead of one stored in the manifest file.
 	 *
-	 * @return array|null  成功返回清单数据，失败（清单无效或 ID 不匹配）返回 null
+	 * @return array|null  Either manifest data or null if manifest file had errors or IDs didn't match.
 	 */
 	public function addModule(string $relative_path, ?string $moduleid = null, ?string $id = null,
 			?array $config = null): ?array {
 
 		$manifest = $this->loadManifest($relative_path);
 
-		// 清单文件无效，忽略此模块
+		// Ignore module without a valid manifest.
 		if ($manifest === null) {
 			return null;
 		}
 
-		// ID 不匹配（模块可能已被替换），忽略
+		// Ignore module with an unexpected id.
 		if ($id !== null && $manifest['id'] !== $id) {
 			return null;
 		}
 
-		// 使用提供的覆盖配置
+		// Use override configuration, if supplied.
 		if (is_array($config)) {
 			$manifest['config'] = $config;
 		}
@@ -119,34 +109,21 @@ final class CModuleManager {
 		return $manifest;
 	}
 
-	/**
-	 * 初始化所有非冲突模块。
-	 *
-	 * 流程：
-	 * 1. 执行冲突检测
-	 * 2. 排除冲突的模块
-	 * 3. 逐个实例化模块类（优先使用模块自定义类，否则使用基类）
-	 * 4. 调用模块的 init() 方法
-	 * 5. 收集初始化过程中的所有错误
-	 */
 	public function initModules(): void {
 		[
 			'conflicts' => $this->errors,
 			'conflicting_manifests' => $conflicting_manifests
 		] = $this->checkConflicts();
 
-		// 排除冲突的模块，只初始化无冲突的模块
 		$non_conflicting_manifests = array_diff_key($this->manifests, array_flip($conflicting_manifests));
 
 		foreach ($non_conflicting_manifests as $relative_path => $manifest) {
-			// 根据类型确定基类和用户类名
 			$base_classname = $manifest['type'] === CModule::TYPE_WIDGET ? CWidget::class : CModule::class;
 			$classname = $manifest['type'] === CModule::TYPE_WIDGET ? 'Widget' : 'Module';
 
 			$module_class = $base_classname;
 
 			try {
-				// 如果模块提供了自定义类文件，使用自定义类
 				if (is_file($this->root_path.'/'.$relative_path.'/'.$classname.'.php')) {
 					$module_class = implode('\\', [$manifest['namespace'], $classname]);
 
@@ -162,7 +139,6 @@ final class CModuleManager {
 				/** @var CModule $instance */
 				$instance = new $module_class($manifest, $this->moduleids[$relative_path], $relative_path);
 
-				// 验证实例是预期基类的子类
 				if ($instance instanceof $base_classname) {
 					$instance->init();
 
@@ -365,52 +341,35 @@ final class CModuleManager {
 	}
 
 	/**
-	 * 向所有已加载的模块发布事件。
-	 * 负责处理当前请求的模块最后接收事件（确保其作为主要模块可以覆盖其他模块的行为）。
+	 * Publish an event to all loaded modules. The module of the responsible action will be served last.
 	 *
-	 * @param CAction $action  当前请求对应的控制器实例
-	 * @param string  $event   事件名称（方法名，如 'onBeforeAction'、'onTerminate'）
+	 * @param CAction $action  Action responsible for the current request.
+	 * @param string  $event   Event to publish.
 	 */
 	public function publishEvent(CAction $action, string $event): void {
 		$action_module = $this->getActionModule();
 
-		// 非责任模块先接收事件
 		foreach ($this->modules as $module) {
 			if ($module != $action_module) {
 				$module->$event($action);
 			}
 		}
 
-		// 责任模块最后接收事件（给予覆盖优先级）
 		if ($action_module) {
 			$action_module->$event($action);
 		}
 	}
 
 	/**
-	 * 加载并解析模块清单文件 (manifest.json)。
+	 * Load and parse module manifest file.
 	 *
-	 * 验证项目：
-	 * - 路径格式（必须有 2 级：厂商/模块名）
-	 * - 文件存在且可读
-	 * - JSON 格式有效
-	 * - 必需字段齐全（manifest_version, id, name, namespace, version）
-	 * - manifest_version 在支持范围内
-	 * - id 和 name 不能为空
-	 * - namespace 只能包含字母、数字、下划线
-	 * - type 必须为 'module' 或 'widget'
+	 * @param string $relative_path  Relative path to the module.
 	 *
-	 * 命名空间规则：最终的命名空间由路径第一段（首字母大写）+ 清单中的 namespace 组成。
-	 * 例如路径 "vendor/mymodule"，namespace="Module"，最终为 "Vendor\Module"。
-	 *
-	 * @param string $relative_path  模块相对路径（格式：vendor/module_name）
-	 *
-	 * @return array|null  成功返回清单数据，失败返回 null
+	 * @return array|null  Either manifest data or null if manifest file had errors.
 	 */
 	private function loadManifest(string $relative_path): ?array {
 		$relative_path_parts = explode('/', $relative_path, 2);
 
-		// 路径必须有两级（厂商/模块名）
 		if (count($relative_path_parts) != 2) {
 			return null;
 		}
@@ -433,12 +392,12 @@ final class CModuleManager {
 			return null;
 		}
 
-		// 验证必需字段是否存在
+		// Check required keys in manifest.
 		if (array_diff_key(array_flip(['manifest_version', 'id', 'name', 'namespace', 'version']), $manifest)) {
 			return null;
 		}
 
-		// 验证清单版本号兼容性
+		// Check manifest version.
 		if (!is_numeric($manifest['manifest_version']) || $manifest['manifest_version'] < self::MIN_MANIFEST_VERSION
 				|| $manifest['manifest_version'] > self::MAX_MANIFEST_VERSION) {
 			return null;
@@ -448,21 +407,20 @@ final class CModuleManager {
 			return null;
 		}
 
-		// 验证命名空间格式（仅允许字母、数字、下划线）
+		// Check manifest namespace syntax.
 		if (!preg_match('/^[0-9a-z_]+$/i', $manifest['namespace'])) {
 			return null;
 		}
 
-		// 构造完整的命名空间：首字母大写的路径前缀 + 清单命名空间
 		$manifest['namespace'] = ucfirst($relative_path_parts[0]).'\\'.$manifest['namespace'];
 
-		// 验证模块类型
+		// Check module type.
 		if (array_key_exists('type', $manifest)
 				&& !in_array($manifest['type'], [CModule::TYPE_MODULE, CModule::TYPE_WIDGET], true)) {
 			return null;
 		}
 
-		// 填充默认值，确保所有可选字段存在
+		// Ensure empty defaults.
 		$manifest += [
 			'type' => CModule::TYPE_MODULE,
 			'author' => '',
@@ -478,7 +436,6 @@ final class CModuleManager {
 			'js' => []
 		];
 
-		// 小组件类型需要额外的 widget 配置默认值
 		if ($manifest['type'] === CModule::TYPE_WIDGET) {
 			if (!array_key_exists('widget', $manifest)) {
 				$manifest['widget'] = [];

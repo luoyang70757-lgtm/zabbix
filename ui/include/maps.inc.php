@@ -13,27 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 拓扑地图（Maps）函数库
- *
- * 本文件提供 Zabbix 拓扑地图（Sysmap / Network Map）的配置、渲染和交互函数。
- * 拓扑地图用于可视化展示网络拓扑结构，包括主机、主机组、触发器、子地图和图片元素，
- * 支持连线、形状、标签和问题高亮等功能。
- *
- * 提供的函数：
- *   - sysmap_element_types()       —— 地图元素类型常量转可读字符串
- *   - sysmapElementLabel()         —— 地图元素标签类型常量转可读字符串
- *   - getActionsBySysmap()         —— 获取地图元素的弹出菜单（操作链接）
- *   - get_map_elements()           —— 解析地图元素中的主机/主机组/触发器 ID
- *   - getActionMapData()           —— 获取地图操作（Action Map）的数据
- *   - makeSystemMap()              —— 渲染拓扑地图的完整 HTML 和 JS
- *   - map_link_drawtypes()         —— 返回所有连线绘制样式
- *   - map_link_drawtype2str()      —— 连线绘制样式转字符串
- *   - getMapsByElementType()       —— 获取包含指定类型元素的地图列表
- *
- * 加载时机：由拓扑地图查看页面（sysmap.php）、仪表盘地图小部件加载。
- */
-
 
 function sysmap_element_types($type = null) {
 	$types = [

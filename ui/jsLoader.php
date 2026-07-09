@@ -13,15 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * JavaScript 加载器（JS Loader - jsLoader.php）
- *
- * 页面用途：将多个 JS 文件合并为一个响应以减少 HTTP 请求。
- *           支持 ETag 缓存验证，根据语言自动注入国际化字符串。
- * URL 路径：/jsLoader.php?lang=<locale>&files[]=...
- * 请求流程：1.语言翻译 -> 2.JS文件列表 -> 3.注入翻译字符串 -> 4.拼接JS -> 5.ETag缓存 -> 6.输出
- */
-
 require_once dirname(__FILE__).'/include/defines.inc.php';
 
 // get language translations
@@ -262,7 +253,11 @@ $translate_strings = [
 		'S_THURSDAY_SHORT_BIG' => _x('T', 'Thursday short'),
 		'S_FRIDAY_SHORT_BIG' => _x('F', 'Friday short'),
 		'S_SATURDAY_SHORT_BIG' => _x('S', 'Saturday short'),
-		'S_SUNDAY_SHORT_BIG' => _x('S', 'Sunday short')
+		'S_SUNDAY_SHORT_BIG' => _x('S', 'Sunday short'),
+		'Previous year' => _('Previous year'),
+		'Next year' => _('Next year'),
+		'Previous month' => _('Previous month'),
+		'Next month' => _('Next month')
 	],
 	'class.cmap.js' => [
 		'S_ON' => _('On'),

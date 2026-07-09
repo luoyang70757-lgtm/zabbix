@@ -18,11 +18,6 @@ namespace Widgets\FavGraphs;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 收藏图表小部件
- *
- * 在仪表盘中显示用户收藏的自定义图表。
- */
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {

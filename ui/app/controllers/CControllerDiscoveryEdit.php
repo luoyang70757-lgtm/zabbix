@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 发现规则编辑控制器。
- *
- * 对应菜单：配置 -> 发现规则
- * 动作名称：discovery.edit
- * 渲染页面：发现规则编辑表单页（全页面）
- *
- * doAction() 逻辑：
- * 根据 itemid 读取发现规则数据（包括 IP 范围、检查项、预处理步骤等），与用户提交数据合并后呈现编辑表单。
- */
 class CControllerDiscoveryEdit extends CController {
 
 	/**

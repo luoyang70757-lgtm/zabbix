@@ -15,72 +15,55 @@
 
 
 /**
- * 局部视图（Partial）渲染类。
- *
- * 局部视图是可在多个页面中复用的 HTML 片段，支持两种使用模式：
- *   1. 初始渲染：在 View 中通过 PHP include 直接嵌入页面。
- *   2. 异步更新：通过 AJAX 请求重新渲染同一个 Partial，替换页面中的对应区域。
- *
- * 与 CView 的区别：
- *   - CView 渲染完整的页面视图，通常配合 Layout（布局）使用。
- *   - CPartial 渲染可复用的页面片段，不涉及 Layout。
- *
- * 目录搜索优先级（从高到低）：
- *   1. 通过 registerDirectory() 注册的自定义目录（后注册的优先）。
- *   2. local/app/partials/     —— 本地覆盖（优先级高于默认）。
- *   3. app/partials/           —— 默认模块目录。
+ * Class for rendering partial-views, which are useful for reusing the same partial-views or updating specific parts of
+ * the page asynchronously, i.e., partials can be included into a view initially and updated in AJAX manner, later.
  */
 class CPartial {
 
 	/**
-	 * 局部视图目录列表，按搜索优先级排序。
-	 * 静态变量，可通过 registerDirectory() 扩展。
+	 * Directory list of MVC partials ordered by search priority.
 	 *
 	 * @var array
 	 */
 	private static $directories = ['local/app/partials', 'app/partials'];
 
 	/**
-	 * 局部视图名称（点号分隔，如 'monitoring.overview' 对应文件 monitoring/overview.php）。
+	 * Partial name.
 	 *
 	 * @var string
 	 */
 	private $name;
 
 	/**
-	 * 传递给局部视图的数据。
+	 * Data provided for partial.
 	 *
 	 * @var array
 	 */
 	private $data;
 
 	/**
-	 * 找到局部视图文件的实际目录。
+	 * Directory where the partial file was found.
 	 *
 	 * @var string
 	 */
 	private $directory;
 
 	/**
-	 * 根据名称和数据创建局部视图实例。
+	 * Create a partial based on partial name and data.
 	 *
-	 * 名称格式校验：仅允许小写字母、正斜杠（子目录）和点号，防止路径遍历攻击。
+	 * @param string $name  Partial name to search for.
+	 * @param array  $data  Accessible data within the partial.
 	 *
-	 * @param string $name  局部视图名称（如 'monitoring.overview'）。
-	 * @param array  $data  传递到局部视图内部的可用数据。
-	 *
-	 * @throws InvalidArgumentException 名称格式不合法。
-	 * @throws RuntimeException          文件未找到或不可读。
+	 * @throws InvalidArgumentException if partial name not valid.
+	 * @throws RuntimeException if partial not found or not readable.
 	 */
 	public function __construct($name, array $data = []) {
-		// 严格控制名称格式，防止路径遍历。
 		if (!preg_match('/^[a-z]+(\/[a-z]+)*(\.[a-z]+)*$/', $name)) {
 			throw new InvalidArgumentException(sprintf('Invalid partial name: "%s".', $name));
 		}
 
 		$file_path = null;
 
-		// 按优先级顺序搜索局部视图文件。
 		foreach (self::$directories as $directory) {
 			$file_path = $directory.'/'.$name.'.php';
 			if (is_file($file_path)) {
@@ -102,14 +85,12 @@ class CPartial {
 	}
 
 	/**
-	 * 渲染局部视图并以字符串返回输出。
+	 * Render partial and return the output.
+	 * Note: partial should only output textual content like HTML, JSON, scripts or similar.
 	 *
-	 * 使用输出缓冲（ob_start）捕获 include 产生的 HTML 输出。
-	 * 局部视图文件内可直接使用 $data 变量访问传入的数据。
+	 * @throws RuntimeException if partial not found, not readable or returned false.
 	 *
-	 * @throws RuntimeException 渲染失败时抛出。
-	 *
-	 * @return string 渲染后的 HTML/JSON/脚本等文本内容。
+	 * @return string
 	 */
 	public function getOutput() {
 		$data = $this->data;
@@ -128,17 +109,17 @@ class CPartial {
 	}
 
 	/**
-	 * 读取经 PHP 预处理后的 JavaScript 文件内容。
+	 * Get the contents of a PHP-preprocessed JavaScript file.
+	 * Notes:
+	 *   - JavaScript file will be searched in the "js" subdirectory of the partial file.
+	 *   - A copy of $data variable will be available for using within the file.
 	 *
-	 * JS 文件位于局部视图同目录下的 "js/" 子目录中。
-	 * 在 include 时 $data 变量在文件作用域内可用，因此可以在 JS 中内嵌 PHP 变量。
+	 * @param string $file_name
+	 * @param array  $data
 	 *
-	 * @param string     $file_name JS 文件名。
-	 * @param array|null $data      可选的自定义数据（默认使用构造时传入的数据）。
+	 * @throws RuntimeException if the file not found, not readable or returned false.
 	 *
-	 * @throws RuntimeException 文件未找到、不可读或 include 失败。
-	 *
-	 * @return string JS 文件预处理后的内容。
+	 * @return string
 	 */
 	public function readJsFile(string $file_name, ?array $data = null): string {
 		$data = ($data === null) ? $this->data : $data;
@@ -157,27 +138,24 @@ class CPartial {
 	}
 
 	/**
-	 * 内联输出（echo）经 PHP 预处理后的 JavaScript 文件。
+	 * Include a PHP-preprocessed JavaScript file inline.
+	 * Notes:
+	 *   - JavaScript file will be searched in the "js" subdirectory of the partial file.
+	 *   - A copy of $data variable will be available for using within the file.
 	 *
-	 * 与 readJsFile() 功能相同，但直接输出而非返回字符串。
-	 * 适用于在 PHP 模板中通过 <?php $partial->includeJsFile(...) ?> 语法引入 JS。
+	 * @param string $file_name
+	 * @param array  $data
 	 *
-	 * @param string     $file_name JS 文件名。
-	 * @param array|null $data      可选的自定义数据。
-	 *
-	 * @throws RuntimeException 文件未找到、不可读或 include 失败。
+	 * @throws RuntimeException if the file not found, not readable or returned false.
 	 */
 	public function includeJsFile(string $file_name, ?array $data = null): void {
 		echo $this->readJsFile($file_name, $data);
 	}
 
 	/**
-	 * 注册自定义的局部视图目录。
+	 * Register custom directory of MVC partials. The last registered will have the first priority.
 	 *
-	 * 后注册的目录具有更高的搜索优先级（插入到数组头部）。
-	 * 这允许模块（Modules）将自己的 partials 注入到搜索路径中。
-	 *
-	 * @param string $directory 目录路径（相对于 Zabbix UI 根目录）。
+	 * @param string $directory
 	 */
 	public static function registerDirectory($directory) {
 		if (!in_array($directory, self::$directories)) {
@@ -186,7 +164,7 @@ class CPartial {
 	}
 
 	/**
-	 * 获取局部视图名称。
+	 * Get partial file name.
 	 *
 	 * @return string
 	 */

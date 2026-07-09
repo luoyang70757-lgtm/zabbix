@@ -13,16 +13,7 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * HTML <th> 表头单元格组件。
- *
- * 继承自 CCol，将标签名覆盖为 'th'。用于表格的表头行。
- * 当 CRow 设置了 heading_column 参数时，该列会自动使用 CColHeader。
- *
- * 使用示例：
- *   // 手动创建表头单元格
- *   (new CColHeader('主机名'))->setColSpan(2);
- */
+
 class CColHeader extends CCol {
 
 	public function __construct($item = null) {

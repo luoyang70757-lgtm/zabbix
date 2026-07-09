@@ -18,11 +18,6 @@ namespace Widgets\Web;
 
 use Zabbix\Core\CWidget;
 
-/**
- * Web 监控小部件
- *
- * 在仪表盘中显示 Web 监控场景的状态和响应时间。
- */
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {

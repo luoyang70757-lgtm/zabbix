@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 导航树部件展开/折叠控制器。
- *
- * 菜单: 仪表盘 → 导航树部件
- * Action: widget.navigationtree.toggle
- * 页面: 返回 JSON 响应，处理仪表盘导航树部件中节点的展开/折叠状态。
- * doAction 逻辑: 从用户配置中读取当前展开的节点组，根据 is_open 参数添加或移除节点组到配置文件中，保存后返回空 JSON。
- */
 class CControllerWidgetNavigationTreeToggle extends CController {
 
 	protected function init(): void {

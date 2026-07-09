@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 媒介类型删除控制器。
- *
- * 菜单: 管理 → 媒介类型
- * Action: mediatype.delete
- * 页面: 返回 JSON 响应，批量删除指定媒介类型。
- * doAction 逻辑: 调用 API 批量删除媒介类型，删除失败时返回仍存在的媒介类型 ID 供前端保留显示。
- */
 class CControllerMediatypeDelete extends CController {
 
 	protected function init(): void {

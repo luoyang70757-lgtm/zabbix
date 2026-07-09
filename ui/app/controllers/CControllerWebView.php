@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * Web 监测视图控制器。
- *
- * 菜单: 监测 → Web
- * Action: web.view
- * 页面: 渲染 Web 场景监测页面，显示各 Web 场景的状态和响应详情。
- * doAction 逻辑: 根据筛选条件（主机组/主机/标签）获取 HTTP 测试数据，处理排序和分页，传递到视图渲染。
- */
 class CControllerWebView extends CController {
 
 	protected function init() {

@@ -18,18 +18,11 @@
  * @var CView $this
  */
 
-/**
- * 队列概览页面
- *
- * 页面结构：按监控项类型汇总的延迟分布表格（5秒/10秒/30秒/1分钟/5分钟/10分钟以上），带严重度色标 + 自动刷新
- * 控制器：CControllerQueueOverview - 按 item type 聚合队列延迟数据
- */
 $html_page = (new CHtmlPage())
 	->setTitle(_('Queue overview'))
 	->setTitleSubmenu(getAdministrationQueueSubmenu())
 	->setDocUrl(CDocHelper::getUrl(CDocHelper::QUEUE_OVERVIEW));
 
-// 队列概览表格：按监控项类型统计各延迟段的监控项数量
 $table = (new CTableInfo())->setHeader([
 	_('Items'),
 	_('5 seconds'),
@@ -69,7 +62,6 @@ foreach ($data['item_types'] as $item_type) {
 	]);
 }
 
-// 自动刷新支持
 if (CWebUser::getRefresh()) {
 	(new CScriptTag('PageRefresh.init('.(CWebUser::getRefresh() * 1000).');'))
 		->setOnDocumentReady()

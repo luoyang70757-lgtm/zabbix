@@ -15,35 +15,29 @@
 
 
 /**
- * 对象关系映射辅助类。
- *
- * 用于存储和管理对象之间的关联关系，并将关联对象映射回基础对象。
- * 典型场景：将主机的模板、监控项的触发器、主机的接口等关联对象附加到主对象上。
- *
- * mapMany() 用于一对多关系（如一个主机有多个接口）
- * mapOne()  用于一对一关系（如一个监控项对应一个主机）
+ * A helper class for storing relations between objects, and mapping related objects.
  */
 class CRelationMap {
 
 	/**
-	 * 关系映射表。键为基础对象 ID，值为关联对象 ID 的哈希表。
+	 * A hash with IDs of base objects as keys and hashes of related object IDs as values.
 	 *
 	 * @var array
 	 */
 	protected $map = [];
 
 	/**
-	 * 所有关联对象 ID 的哈希表（去重）。
+	 * A hash of related object IDs.
 	 *
 	 * @var array
 	 */
 	protected $relatedIds = [];
 
 	/**
-	 * 添加一个新的关联关系。
+	 * Adds a new relation.
 	 *
-	 * @param string $baseObjectId    基础对象 ID
-	 * @param string $relatedObjectId 关联对象 ID
+	 * @param string $baseObjectId
+	 * @param string $relatedObjectId
 	 */
 	public function addRelation($baseObjectId, $relatedObjectId) {
 		$this->map[$baseObjectId][$relatedObjectId] = $relatedObjectId;
@@ -51,7 +45,7 @@ class CRelationMap {
 	}
 
 	/**
-	 * 获取所有关联对象的 ID 列表（去重）。
+	 * Returns the IDs of all related objects.
 	 *
 	 * @return array
 	 */
@@ -60,13 +54,13 @@ class CRelationMap {
 	}
 
 	/**
-	 * 将多个关联对象映射到基础对象上（一对多关系）。
-	 * 每个基础对象将获得一个包含所有匹配关联对象的数组。
+	 * Maps multiple related objects to the base objects and adds them under the $name property. Each base object will
+	 * have an array of related objects.
 	 *
-	 * @param array  $baseObjects     基础对象哈希表（键为 ID）
-	 * @param array  $relatedObjects  关联对象哈希表（键为 ID）
-	 * @param string $name            在基础对象上添加的属性名称
-	 * @param int    $limit           每个基础对象最多关联的对象数量
+	 * @param array  $baseObjects		a hash of base objects with IDs as keys
+	 * @param array  $relatedObjects	a hash of related objects with IDs as keys
+	 * @param string $name				the name of the property under which the related objects will be added
+	 * @param int    $limit				maximum number of related objects for each base objects
 	 *
 	 * @return array
 	 */
@@ -92,12 +86,12 @@ class CRelationMap {
 	}
 
 	/**
-	 * 将一个关联对象映射到每个基础对象上（一对一关系）。
-	 * 每个基础对象只会获得一个关联对象（取第一个匹配的）。
+	 * Maps multiple related objects to the base objects and adds them under the $name property.
+	 * Each base object will have only one related object.
 	 *
-	 * @param array  $baseObjects     基础对象哈希表（键为 ID）
-	 * @param array  $relatedObjects  关联对象哈希表（键为 ID）
-	 * @param string $name            在基础对象上添加的属性名称
+	 * @param array  $baseObjects		a hash of base objects with IDs as keys
+	 * @param array  $relatedObjects	a hash of related objects with IDs as keys
+	 * @param string $name				the name of the property under which the related object will be added
 	 *
 	 * @return array
 	 */

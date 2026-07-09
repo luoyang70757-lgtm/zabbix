@@ -18,11 +18,6 @@ namespace Widgets\ActionLog;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 操作日志小部件
- *
- * 在仪表盘中显示 Zabbix 告警操作的执行日志记录。
- */
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {

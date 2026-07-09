@@ -18,11 +18,6 @@ namespace Zabbix\Widgets\Fields;
 
 use Zabbix\Widgets\CWidgetField;
 
-/**
- * 标签配置字段
- *
- * 仪表盘小部件配置表单中的标签输入字段。支持添加多个标签（tag-value 对）用于过滤。
- */
 class CWidgetFieldTags extends CWidgetField {
 
 	public const DEFAULT_VIEW = \CWidgetFieldTagsView::class;

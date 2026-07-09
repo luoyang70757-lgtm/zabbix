@@ -18,11 +18,6 @@ namespace Widgets\SlaReport;
 
 use Zabbix\Core\CWidget;
 
-/**
- * SLA 报告小部件
- *
- * 在仪表盘中显示服务的 SLA（服务等级协议）合规性报告。
- */
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {

@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 动作启用控制器。
- *
- * 对应菜单：配置 -> 动作
- * 动作名称：action.enable
- * 渲染页面：无页面（返回 JSON 响应，用于前端列表批量启用操作）
- *
- * doAction() 逻辑：
- * 将传入的 actionids 对应的动作状态设置为启用（ACTION_STATUS_ENABLED），通过 API::Action()->update() 批量更新。
- */
 class CControllerActionEnable extends CController {
 
 	protected function init(): void {

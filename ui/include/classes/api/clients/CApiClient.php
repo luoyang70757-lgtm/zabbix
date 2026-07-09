@@ -15,26 +15,21 @@
 
 
 /**
- * API 客户端抽象基类。
- *
- * 定义了调用 API 服务的统一接口。子类（如 CLocalApiClient）实现具体的调用逻辑。
- * 所有 API 调用最终都通过 callMethod() 方法执行，返回 CApiClientResponse 响应对象。
+ * This class should be used for calling API services.
  */
 abstract class CApiClient {
 
 	/**
-	 * 调用指定的 API 服务方法并返回响应。
+	 * Call the given API service method and return the response.
 	 *
-	 * @param string $api             API 服务名称（如 'host', 'item', 'user' 等）
-	 * @param string $method          要调用的方法名（如 'get', 'create', 'update', 'delete' 等）
-	 * @param array  $params          传递给 API 方法的参数数组
-	 * @param array  $auth            认证信息
-	 * @param int    $auth['type']    认证类型：CJsonRpc::AUTH_TYPE_PARAM（参数传递）、
-	 *                                CJsonRpc::AUTH_TYPE_HEADER（Header 传递）、
-	 *                                CJsonRpc::AUTH_TYPE_COOKIE（Cookie 传递）
-	 * @param string $auth['auth']    认证令牌（session ID 或 API token）
+	 * @param string $api
+	 * @param string $method
+	 * @param array  $params
+	 * @param array  $auth
+	 * @param int    $auth['type']  CJsonRpc::AUTH_TYPE_PARAM, CJsonRpc::AUTH_TYPE_HEADER, CJsonRpc::AUTH_TYPE_COOKIE
+	 * @param string $auth['auth']
 	 *
-	 * @return CApiClientResponse     封装了调用结果的响应对象
+	 * @return CApiClientResponse
 	 */
 	abstract public function callMethod(string $api, string $method, array $params, array $auth);
 }

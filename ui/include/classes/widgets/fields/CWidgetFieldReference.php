@@ -18,12 +18,6 @@ namespace Zabbix\Widgets\Fields;
 
 use Zabbix\Widgets\CWidgetField;
 
-/**
- * 引用标识字段
- *
- * 仪表盘小部件配置表单中的引用标识字段。用于生成仪表盘内唯一的引用值，
- * 保存在数据库中，用于建立小部件之间的关联关系。
- */
 class CWidgetFieldReference extends CWidgetField {
 
 	public const DEFAULT_VALUE = '';

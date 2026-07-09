@@ -14,25 +14,14 @@
 **/
 
 
-/**
- * CGraphGeneralHelper - Zabbix 图形通用辅助类（基类）
- *
- * 为 CGraphHelper 和 CGraphPrototypeHelper 提供公共的目标监控项映射逻辑。
- * 负责在复制/克隆图形时，将源图形中的监控项 ID 映射到目标主机/模板上的对应监控项。
- * 通过监控项的 key_ 进行源和目标之间的匹配。
- */
 class CGraphGeneralHelper {
 
 	/**
-	 * 获取源图形中各监控项在目标主机/模板中的对应监控项 ID。
-	 * 匹配逻辑：通过 key_ 在源和目标之间建立映射。
-	 * 如果目标上缺少匹配的监控项，则抛出异常并显示错误。
+	 * @param array  $src_graphs
+	 * @param array  $dst_options
+	 * @param array  $src_options
 	 *
-	 * @param array  $src_graphs   源图形数组
-	 * @param array  $dst_options  目标选项（hostids 或 templateids）
-	 * @param array  $src_options  源选项
-	 *
-	 * @return array  [源监控项ID][目标主机ID] = 目标监控项ID
+	 * @return array
 	 *
 	 * @throws Exception
 	 */
@@ -40,7 +29,6 @@ class CGraphGeneralHelper {
 		$dst_hostids = reset($dst_options);
 		$src_item_graphs = [];
 
-		// 收集图形中所有引用的监控项 ID
 		foreach ($src_graphs as $src_graph) {
 			if ($src_graph['ymin_itemid'] != 0) {
 				$src_item_graphs[$src_graph['ymin_itemid']][$src_graph['graphid']] = true;
@@ -61,7 +49,6 @@ class CGraphGeneralHelper {
 			'itemids' => array_keys($src_item_graphs)
 		]);
 
-		// 如果指定了源主机，过滤掉非该主机的监控项
 		if (array_key_exists('hostids', $src_options) && $src_options['hostids'] != 0) {
 			foreach ($src_items as $i => $src_item) {
 				if (bccomp($src_item['hostid'], $src_options['hostids']) != 0) {

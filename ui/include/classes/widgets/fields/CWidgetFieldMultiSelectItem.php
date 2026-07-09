@@ -16,11 +16,6 @@
 
 namespace Zabbix\Widgets\Fields;
 
-/**
- * 监控项多选字段
- *
- * 仪表盘小部件配置表单中的监控项选择器。
- */
 class CWidgetFieldMultiSelectItem extends CWidgetFieldMultiSelect {
 
 	public const DEFAULT_VIEW = \CWidgetFieldMultiSelectItemView::class;

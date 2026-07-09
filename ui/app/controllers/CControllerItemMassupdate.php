@@ -14,14 +14,7 @@
 **/
 
 
-/**
- * 监控项批量更新控制器。
- *
- * 菜单: 配置 → 主机（或模板）→ 监控项
- * Action: item.massupdate
- * 页面: 支持批量更新表单展示和提交处理，同时支持普通监控项和监控项原型。
- * doAction 逻辑: 如果有 update 参数则执行批量更新操作（调用 API 逐个更新每个监控项），否则渲染批量更新表单。
- */
+require_once dirname(__FILE__).'/../../include/forms.inc.php';
 
 class CControllerItemMassupdate extends CController {
 

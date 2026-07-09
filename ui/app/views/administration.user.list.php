@@ -19,12 +19,6 @@
  * @var array $data
  */
 
-/**
- * 用户列表页面
- *
- * 页面结构：过滤器（用户名/姓名/姓氏/角色/群组）+ 用户列表表格（用户名/姓名/姓氏/角色/群组/在线/登录/前端访问/API访问/调试/状态/配置/信息）+ 批量操作（LDAP配置/重置TOTP/解锁/删除）
- * 控制器：CControllerUserList - 提供所有用户数据、会话信息、IDP 配置
- */
 $this->includeJsFile('administration.user.list.js.php');
 
 if ($data['uncheck']) {
@@ -45,7 +39,6 @@ $html_page = (new CHtmlPage())
 				))->setAttribute('aria-label', _('Content controls'))
 		]))
 	)
-	// 过滤器：用户名/姓名/姓氏/角色/用户群组
 	->addItem((new CFilter())
 		->setResetUrl((new CUrl('zabbix.php'))->setArgument('action', 'user.list'))
 		->setProfile($data['profileIdx'])
@@ -119,11 +112,11 @@ $form = (new CForm())
 	->setName('user_form')
 	->setId('users');
 
+// create users table
 $url = (new CUrl('zabbix.php'))
 	->setArgument('action', 'user.list')
 	->getUrl();
 
-// 用户列表表格
 $table = (new CTableInfo())
 	->setHeader([
 		(new CColHeader(
@@ -147,12 +140,11 @@ $table = (new CTableInfo())
 
 $csrf_token = CCsrfTokenHelper::get('user');
 
-// 遍历用户数据
 foreach ($data['users'] as $user) {
 	$userid = $user['userid'];
 	$session = $data['sessions'][$userid];
 
-	// 在线状态判断
+	// Online time.
 	if ($session['lastaccess']) {
 		$autologout = timeUnitToSeconds($user['autologout']);
 
@@ -171,7 +163,6 @@ foreach ($data['users'] as $user) {
 		$online = (new CCol(_('No')))->addClass(ZBX_STYLE_RED);
 	}
 
-	// 登录失败阻塞状态
 	$blocked = ($user['attempt_failed'] >= $data['config']['login_attempts'])
 		? (new CLink(_('Blocked'), 'zabbix.php?action=user.unblock&userids[]='.$userid))
 			->addClass(ZBX_STYLE_LINK_ACTION)
@@ -226,7 +217,6 @@ foreach ($data['users'] as $user) {
 		$checkbox->setAttribute('data-actions', 'ldap');
 	}
 
-	// GUI 访问和 API 访问状态
 	if ($user['userdirectoryid']) {
 		$idp = $data['idp_names'][$user['userdirectoryid']];
 		$provisioned->setHint($idp['idp_type'] == IDP_TYPE_SAML ? _('SAML') : $idp['name']);
@@ -277,7 +267,7 @@ foreach ($data['users'] as $user) {
 		}
 	}
 
-	// 添加用户行到表格
+	// Append user to table.
 	$table->addRow([
 		$checkbox,
 		(new CCol($username))->addClass(ZBX_STYLE_NOWRAP),
@@ -300,7 +290,7 @@ foreach ($data['users'] as $user) {
 	]);
 }
 
-// 批量操作按钮：LDAP配置/重置TOTP/解锁/删除
+// Append table to form.
 $form->addItem([
 	$table,
 	new CActionButtonList('action', 'userids', [
@@ -333,6 +323,7 @@ $form->addItem([
 	], 'user')
 ]);
 
+// Append form to widget.
 $html_page
 	->addItem($form)
 	->show();

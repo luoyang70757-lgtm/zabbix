@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * API 令牌列表控制器。
- *
- * 菜单: 管理 → 通用 → API 令牌
- * Action: token.list
- * 页面: 渲染 API 令牌列表页，支持按名称、用户、过期状态、创建者、状态等筛选和排序。
- * doAction 逻辑: 从 API 获取令牌列表（含关联用户数据），处理筛选条件、排序和分页，传递到视图渲染。
- */
 class CControllerTokenList extends CController {
 
 	protected function init() {

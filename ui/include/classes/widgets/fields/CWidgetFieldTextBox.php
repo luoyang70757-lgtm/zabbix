@@ -18,11 +18,6 @@ namespace Zabbix\Widgets\Fields;
 
 use Zabbix\Widgets\CWidgetField;
 
-/**
- * 文本框字段
- *
- * 仪表盘小部件配置表单中的单行文本框字段。用于输入字符串类型的配置值。
- */
 class CWidgetFieldTextBox extends CWidgetField {
 
 	public const DEFAULT_VIEW = \CWidgetFieldTextBoxView::class;

@@ -13,31 +13,21 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 监控项类型工厂类。
- *
- * 根据监控项类型常量（ITEM_TYPE_ZABBIX、ITEM_TYPE_SNMP 等）返回对应的
- * CItemType 子类实例。使用静态缓存避免重复创建对象。
- *
- * 各子类负责定义该类型监控项所需的特定字段和校验逻辑。
- */
 final class CItemTypeFactory {
 
 	/**
-	 * 已创建的对象实例缓存。
+	 * An array of created object instances.
 	 *
-	 * @var array
+	 * @param array
 	 */
 	private static $instances = [];
 
 	/**
-	 * 根据监控项类型获取对应的 CItemType 实例。
-	 *
-	 * @param int $type 监控项类型常量
+	 * @param int $type
 	 *
 	 * @return CItemType
 	 *
-	 * @throws APIException 如果传入无效的监控项类型
+	 * @throws APIException
 	 */
 	public static function getObject(int $type): CItemType {
 		if (array_key_exists($type, self::$instances)) {

@@ -18,11 +18,6 @@ namespace Zabbix\Widgets\Fields;
 
 use Zabbix\Widgets\CWidgetField;
 
-/**
- * 颜色选择器字段
- *
- * 仪表盘小部件配置表单中的颜色选择字段。支持自定义颜色和继承模式（allow_inherited）。
- */
 class CWidgetFieldColor extends CWidgetField {
 
 	public const DEFAULT_VIEW = \CWidgetFieldColorView::class;

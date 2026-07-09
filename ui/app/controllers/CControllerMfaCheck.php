@@ -14,14 +14,7 @@
 **/
 
 
-/**
- * MFA 配置校验控制器。
- *
- * 菜单: 管理 → 认证 → MFA 设置
- * Action: mfa.check
- * 页面: 返回 JSON 响应，校验 MFA 配置参数的有效性。
- * doAction 逻辑: 接收 MFA 配置参数（支持 TOTP 和 Duo），处理类型特定校验，返回校验通过后的格式化数据。
- */
+class CControllerMfaCheck extends CController {
 
 	protected function init(): void {
 		$this->setPostContentType(self::POST_CONTENT_TYPE_JSON);

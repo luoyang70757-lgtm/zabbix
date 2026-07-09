@@ -14,13 +14,6 @@
 **/
 
 
-/**
- * 配置导出类
- *
- * 负责将 Zabbix 配置数据（主机、模板、拓扑图、介质类型等）导出为指定格式。
- * 支持 XML、JSON、YAML 和原始格式。使用 CExportWriter 子类执行实际的格式转换，
- * 使用 CConfigurationExportBuilder 构建导出数据结构。
- */
 class CConfigurationExport {
 
 	/**

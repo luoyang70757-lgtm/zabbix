@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 模板组列表控制器。
- *
- * 菜单: 配置 → 模板组
- * Action: templategroup.list
- * 页面: 渲染模板组列表页，支持按名称筛选和排序。
- * doAction 逻辑: 从 API 获取模板组列表，处理筛选条件、排序和分页，传递到视图渲染。
- */
 class CControllerTemplateGroupList extends CController {
 
 	protected function init(): void {

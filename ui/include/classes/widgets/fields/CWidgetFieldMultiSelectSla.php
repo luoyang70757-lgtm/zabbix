@@ -16,11 +16,6 @@
 
 namespace Zabbix\Widgets\Fields;
 
-/**
- * SLA 多选字段
- *
- * 仪表盘小部件配置表单中的 SLA（服务等级协议）选择器。
- */
 class CWidgetFieldMultiSelectSla extends CWidgetFieldMultiSelect {
 
 	public const DEFAULT_VIEW = \CWidgetFieldMultiSelectSlaView::class;

@@ -13,27 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 图表/图表原型配置页面（Graph Configuration - graphs.php）
- *
- * 页面用途：管理自定义图表和图表原型（Graph Prototype）的配置。
- *           支持创建、编辑、克隆、删除图表以及批量操作。
- *           当传入 parent_discoveryid 参数时，管理的是自动发现规则下的图表原型；
- *           否则管理的是普通自定义图表。
- *           context 参数区分 "host"（主机）和 "template"（模板）模式。
- * URL 路径：/graphs.php?context=host&hostid=<id> 或 /graphs.php?context=template
- * 请求参数（主要）：
- *   - context:              上下文（host|template，必填）
- *   - hostid:               主机/模板 ID
- *   - parent_discoveryid:   父自动发现规则 ID（管理图表原型时使用）
- *   - graphid:              图表 ID（编辑/删除时传入）
- *   - form:                 表单状态（create|update|clone）
- *   - graphtype:            图表类型（0=普通折线,1=堆叠,2=饼图,3=爆炸饼图）
- * 请求流程：
- *   1. 字段验证 -> 2. 权限检查（区分图表/图表原型/模板权限） -> 3. 操作处理（增删改克隆批量）
- *   4. 筛选器处理 -> 5. 列表视图或表单视图渲染
- */
-
 
 require_once dirname(__FILE__).'/include/config.inc.php';
 require_once dirname(__FILE__).'/include/hosts.inc.php';
@@ -126,7 +105,7 @@ $_REQUEST['show_legend'] = getRequest('show_legend', 0);
 $hostid = getRequest('hostid', 0);
 
 if (hasRequest('parent_discoveryid')) {
-	// 检查父自动发现规则是否可编辑
+	// check whether discovery rule is editable by user
 	$discoveryRule = API::DiscoveryRule()->get([
 		'output' => ['itemid', 'hostid'],
 		'itemids' => getRequest('parent_discoveryid'),
@@ -139,7 +118,7 @@ if (hasRequest('parent_discoveryid')) {
 
 	$hostid = $discoveryRule['hostid'];
 
-	// 如果是编辑模式，还需检查图表原型是否可编辑
+	// check whether graph prototype is editable by user
 	if (hasRequest('graphid')) {
 		$graphPrototype = (bool) API::GraphPrototype()->get([
 			'output' => [],
@@ -152,7 +131,7 @@ if (hasRequest('parent_discoveryid')) {
 	}
 }
 elseif (hasRequest('graphid')) {
-	// 检查普通图表是否可编辑
+	// check whether graph is normal and editable by user
 	$graph = (bool) API::Graph()->get([
 		'output' => [],
 		'graphids' => getRequest('graphid'),
@@ -166,7 +145,7 @@ elseif ($hostid && !isWritableHostTemplates([$hostid])) {
 	access_deny();
 }
 
-// 验证 backurl 安全性
+// Validate backurl.
 if (hasRequest('backurl') && !CHtmlUrlValidator::validateSameSite(getRequest('backurl'))) {
 	access_deny();
 }
@@ -175,7 +154,7 @@ if (hasRequest('backurl') && !CHtmlUrlValidator::validateSameSite(getRequest('ba
  * Actions
  */
 if (isset($_REQUEST['clone']) && isset($_REQUEST['graphid'])) {
-	// 克隆图表：获取原图表数据
+	// graph
 	$options = [
 		'graphids' => $_REQUEST['graphid'],
 		'output' => API_OUTPUT_EXTEND
@@ -199,10 +178,11 @@ if (isset($_REQUEST['clone']) && isset($_REQUEST['graphid'])) {
 	}
 
 	unset($_REQUEST['graphid']);
+
 	$_REQUEST['form'] = 'clone';
 }
 elseif (hasRequest('add') || hasRequest('update')) {
-	// 新增或更新图表
+	// remove passing "gitemid" to API if new items added via pop-up
 	foreach ($gitems as &$item) {
 		if (array_key_exists('gitemid', $item) && !$item['gitemid']) {
 			unset($item['gitemid']);
@@ -232,36 +212,42 @@ elseif (hasRequest('add') || hasRequest('update')) {
 
 	DBstart();
 
-	// 图表原型操作
+	// create and update graph prototypes
 	if (hasRequest('parent_discoveryid')) {
 		$graph['discover'] = getRequest('discover', DB::getDefault('graphs', 'discover'));
 
 		if (hasRequest('graphid')) {
 			$graph['graphid'] = getRequest('graphid');
 			$result = API::GraphPrototype()->update($graph);
+
 			$messageSuccess = _('Graph prototype updated');
 			$messageFailed = _('Cannot update graph prototype');
 		}
 		else {
 			$result = API::GraphPrototype()->create($graph);
+
 			$messageSuccess = _('Graph prototype added');
 			$messageFailed = _('Cannot add graph prototype');
 		}
+
 		$cookieId = getRequest('parent_discoveryid');
 	}
-	// 普通图表操作
+	// create and update graphs
 	else {
 		if (hasRequest('graphid')) {
 			$graph['graphid'] = getRequest('graphid');
 			$result = API::Graph()->update($graph);
+
 			$messageSuccess = _('Graph updated');
 			$messageFailed = _('Cannot update graph');
 		}
 		else {
 			$result = API::Graph()->create($graph);
+
 			$messageSuccess = _('Graph added');
 			$messageFailed = _('Cannot add graph');
 		}
+
 		$cookieId = $hostid;
 	}
 
@@ -277,7 +263,6 @@ elseif (hasRequest('add') || hasRequest('update')) {
 	show_messages($result, $messageSuccess, $messageFailed);
 }
 elseif (hasRequest('delete') && hasRequest('graphid')) {
-	// 删除单个图表或图表原型
 	$graphId = getRequest('graphid');
 
 	if (hasRequest('parent_discoveryid')) {
@@ -302,7 +287,6 @@ elseif (hasRequest('delete') && hasRequest('graphid')) {
 	}
 }
 elseif (getRequest('graphid', '') && getRequest('action', '') === 'graph.updatediscover') {
-	// 更新图表原型的发现状态
 	$result = API::GraphPrototype()->update([
 		'graphid' => getRequest('graphid'),
 		'discover' => getRequest('discover', DB::getDefault('graphs', 'discover'))
@@ -321,7 +305,6 @@ elseif (getRequest('graphid', '') && getRequest('action', '') === 'graph.updated
 	}
 }
 elseif (hasRequest('action') && getRequest('action') === 'graph.massdelete' && hasRequest('group_graphid')) {
-	// 批量删除图表
 	$graphIds = getRequest('group_graphid');
 	$graphs_count = count($graphIds);
 
@@ -372,7 +355,7 @@ elseif (hasRequest('action') && getRequest('action') === 'graph.massdelete' && h
 $prefix = (getRequest('context') === 'host') ? 'web.hosts.' : 'web.templates.';
 
 /**
- * 更新用户配置文件的排序和筛选参数
+ * Update profile keys.
  */
 $sort_field = getRequest('sort', CProfile::get($prefix.$page['file'].'.sort', 'name'));
 $sort_order = getRequest('sortorder', CProfile::get($prefix.$page['file'].'.sortorder', ZBX_SORT_UP));
@@ -406,7 +389,7 @@ $filter = [
 
 $filter_groupids = getSubGroups($filter_groupids, $filter['groups'], getRequest('context'));
 
-// 获取主机/模板数据
+// Get hosts.
 if (getRequest('context') === 'host') {
 	$filter['hosts'] = $filter_hostids
 		? CArrayHelper::renameObjectsKeys(API::Host()->get([
@@ -428,12 +411,12 @@ else {
 		: [];
 }
 
+// Get hostid.
 if ($hostid == 0 && count($filter['hosts']) == 1) {
 	$hostid = reset($filter['hosts'])['id'];
 }
 
 if (isset($_REQUEST['form'])) {
-	// 表单模式：构建图表编辑表单数据
 	$data = [
 		'form' => getRequest('form'),
 		'form_refresh' => getRequest('form_refresh', 0),
@@ -446,7 +429,6 @@ if (isset($_REQUEST['form'])) {
 	];
 
 	if ($data['graphid'] != 0 && ($data['readonly'] || !$data['form_refresh'])) {
-		// 编辑已有图表：从数据库加载图表数据
 		$options = [
 			'output' => API_OUTPUT_EXTEND,
 			'selectHosts' => ['hostid'],
@@ -494,27 +476,28 @@ if (isset($_REQUEST['form'])) {
 			$data['discover'] = $graph['discover'];
 		}
 
-		// 如果导航面板未选择主机，使用图表的第一个主机
+		// if no host has been selected for the navigation panel, use the first graph host
 		if ($data['hostid'] == 0) {
 			$host = reset($graph['hosts']);
 			$data['hostid'] = $host['hostid'];
 		}
 
-		// 模板信息
+		// templates
 		$flag = ($data['parent_discoveryid'] === null) ? ZBX_FLAG_DISCOVERY_NORMAL : ZBX_FLAG_DISCOVERY_PROTOTYPE;
 		$data['templates'] = makeGraphTemplatesHtml($graph['graphid'], getGraphParentTemplates([$graph], $flag),
 			$flag, CWebUser::checkAccess(CRoleHelper::UI_CONFIGURATION_TEMPLATES)
 		);
 
-		// 图形项
+		// items
 		$data['items'] = API::GraphItem()->get([
-			'output' => ['gitemid', 'graphid', 'itemid', 'type', 'drawtype', 'yaxisside', 'calc_fnc', 'color', 'sortorder'],
+			'output' => [
+				'gitemid', 'graphid', 'itemid', 'type', 'drawtype', 'yaxisside', 'calc_fnc', 'color', 'sortorder'
+			],
 			'graphids' => $data['graphid'],
 			'sortfield' => 'gitemid'
 		]);
 	}
 	else {
-		// 新建或表单刷新
 		$data['name'] = getRequest('name', '');
 		$data['graphtype'] = getRequest('graphtype', GRAPH_TYPE_NORMAL);
 
@@ -552,14 +535,12 @@ if (isset($_REQUEST['form'])) {
 		}
 	}
 
-	// 新建图表时的默认值
 	if ($data['graphid'] == 0 && !$data['form_refresh']) {
 		$data['show_legend'] = $_REQUEST['show_legend'] = 1;
 		$data['show_work_period'] = $_REQUEST['show_work_period'] = 1;
 		$data['show_triggers'] = $_REQUEST['show_triggers'] = 1;
 	}
 
-	// Y 轴基准监控项数据处理
 	if ($data['ymax_itemid'] || $data['ymin_itemid']) {
 		$options = [
 			'output' => ['itemid', 'hostid', 'name', 'key_'],
@@ -576,16 +557,19 @@ if (isset($_REQUEST['form'])) {
 		}
 
 		$data['yaxis_items'] = $items;
+
 		unset($items);
 	}
 
-	// 图形项数据处理
+	// items
 	if ($data['items']) {
 		$items = API::Item()->get([
 			'output' => ['itemid', 'hostid', 'name', 'flags'],
 			'selectHosts' => ['hostid', 'name'],
 			'itemids' => array_column($data['items'], 'itemid'),
-			'filter' => ['flags' => [ZBX_FLAG_DISCOVERY_NORMAL, ZBX_FLAG_DISCOVERY_PROTOTYPE, ZBX_FLAG_DISCOVERY_CREATED]],
+			'filter' => [
+				'flags' => [ZBX_FLAG_DISCOVERY_NORMAL, ZBX_FLAG_DISCOVERY_PROTOTYPE, ZBX_FLAG_DISCOVERY_CREATED]
+			],
 			'webitems' => true,
 			'preservekeys' => true
 		]);
@@ -593,6 +577,7 @@ if (isset($_REQUEST['form'])) {
 		if ($items) {
 			foreach ($data['items'] as &$item) {
 				$host = reset($items[$item['itemid']]['hosts']);
+
 				$item['host'] = $host['name'];
 				$item['hostid'] = $items[$item['itemid']]['hostid'];
 				$item['name'] = $items[$item['itemid']]['name'];
@@ -602,7 +587,7 @@ if (isset($_REQUEST['form'])) {
 		}
 	}
 
-	// 设置 ymin/ymax 监控项名称
+	// Set ymin_item_name.
 	$data['ymin_item_name'] = '';
 	$data['ymax_item_name'] = '';
 
@@ -611,7 +596,9 @@ if (isset($_REQUEST['form'])) {
 			'output' => ['itemid', 'name'],
 			'selectHosts' => ['name'],
 			'itemids' => array_filter([$data['ymin_itemid'], $data['ymax_itemid']]),
-			'filter' => ['flags' => [ZBX_FLAG_DISCOVERY_NORMAL, ZBX_FLAG_DISCOVERY_PROTOTYPE, ZBX_FLAG_DISCOVERY_CREATED]],
+			'filter' => [
+				'flags' => [ZBX_FLAG_DISCOVERY_NORMAL, ZBX_FLAG_DISCOVERY_PROTOTYPE, ZBX_FLAG_DISCOVERY_CREATED]
+			],
 			'webitems' => true,
 			'preservekeys' => true
 		]);
@@ -627,10 +614,10 @@ if (isset($_REQUEST['form'])) {
 		}
 	}
 
-	// 处理重复的 sortorder 值
 	$data['items'] = array_values($data['items']);
 	$itemCount = count($data['items']);
 	for ($i = 0; $i < $itemCount - 1;) {
+		// check if we delete an item
 		$next = $i + 1;
 		while (!isset($data['items'][$next]) && $next < ($itemCount - 1)) {
 			$next++;
@@ -649,14 +636,13 @@ if (isset($_REQUEST['form'])) {
 	CArrayHelper::sort($data['items'], ['sortorder']);
 	$data['items'] = array_values($data['items']);
 
-	// 判断是否为模板
+	// is template
 	$data['is_template'] = ($data['hostid'] == 0) ? false : isTemplate($data['hostid']);
 
-	// 渲染编辑视图
+	// render view
 	echo (new CView('configuration.graph.edit', $data))->getOutput();
 }
 else {
-	// 列表视图
 	$data = [
 		'filter' => $filter,
 		'hostid' => $hostid,
@@ -669,7 +655,7 @@ else {
 		'context' => getRequest('context')
 	];
 
-	// 查询图表列表
+	// Select graphs.
 	$options = [
 		'output' => ['graphid', 'name', 'graphtype'],
 		'hostids' => $filter['hosts'] ? array_keys($filter['hosts']) : null,
@@ -702,7 +688,7 @@ else {
 
 	order_result($data['graphs'], $sort_field, $sort_order);
 
-	// 分页处理
+	// pager
 	if (hasRequest('page')) {
 		$page_num = getRequest('page');
 	}
@@ -723,7 +709,7 @@ else {
 
 	$data['paging'] = CPagerHelper::paginate($page_num, $data['graphs'], $sort_order, $url);
 
-	// 分页后重新获取图表详情
+	// Get graphs after paging.
 	$options = [
 		'output' => ['graphid', 'name', 'templateid', 'graphtype', 'width', 'height'],
 		'selectDiscoveryRule' => ['itemid', 'name'],
@@ -760,7 +746,7 @@ else {
 
 	$data['allowed_ui_conf_templates'] = CWebUser::checkAccess(CRoleHelper::UI_CONFIGURATION_TEMPLATES);
 
-	// 渲染列表视图
+	// render view
 	echo (new CView('configuration.graph.list', $data))->getOutput();
 }
 

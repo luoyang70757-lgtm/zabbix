@@ -19,12 +19,6 @@ namespace Zabbix\Widgets\Fields;
 use CWidgetsData;
 use Zabbix\Widgets\CWidgetField;
 
-/**
- * 列配置列表字段
- *
- * 仪表盘小部件配置表单中的列配置字段。用于配置表格类小部件的列定义，
- * 支持数据来源选择（监控项值、主机名、文本）和显示方式（原样、柱状图、指示灯）。
- */
 class CWidgetFieldColumnsList extends CWidgetField {
 
 	public const DEFAULT_VIEW = \CWidgetFieldColumnsListView::class;

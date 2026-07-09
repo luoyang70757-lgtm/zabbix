@@ -13,32 +13,9 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 主机（Hosts）相关函数库
- *
- * 本文件提供与 Zabbix 主机配置和展示相关的函数，包括 IPMI 认证设置翻译、
- * 主机资产清单字段管理、主机加密配置、代理选择等功能。
- *
- * 提供的函数：
- *   - ipmiAuthTypes()            —— IPMI 认证类型常量转可读字符串
- *   - ipmiPrivileges()           —— IPMI 权限级别常量转可读字符串
- *   - getHostInventories()       —— 获取主机资产清单字段定义（字段名/编号/标题）
- *   - getHostInventoryModes()    —— 获取主机资产清单模式（禁用/手动/自动）
- *   - getHostEncryptionOptions() —— 获取主机加密选项（无/PSK/证书）
- *   - getHostPrototypePopupMenu() —— 生成主机原型弹出菜单
- *   - getHostPrototypeForm()     —— 获取主机原型编辑表单数据
- *   - makeHostInterfaceSelect()  —— 生成主机接口选择器
- *   - makeProxySelect()          —— 生成代理选择器
- *   - getTriggersHostsList()     —— 获取触发器关联的主机列表
- *   - makeTriggersHostsList()    —— 生成触发器主机列表的 HTML
- *   - getTriggerHostsSelectData() —— 获取触发器主机选择的数据
- *
- * 加载时机：由主机编辑页面、触发器编辑页面等需要主机配置的页面加载。
- */
-
 
 /**
- * 根据 IPMI 认证类型编号获取对应的文字标签。
+ * Get ipmi auth type label by it's number.
  *
  * @param null|int $type
  *

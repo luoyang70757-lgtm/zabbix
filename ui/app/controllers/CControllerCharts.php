@@ -15,16 +15,7 @@
 
 
 /**
- * 图表基类控制器（抽象类）。
- *
- * 为 charts.view 和 charts.view.json 提供公共方法。
- * 不直接处理请求，由子类 CControllerChartsView 和 CControllerChartsViewJson 继承使用。
- *
- * 提供以下核心功能：
- * - 获取主机图形和简单图形
- * - 图表尺寸和URL准备
- * - 子过滤器（标签名/标签值）选项收集与匹配
- * - 图形和项目的标签处理
+ * Common methods for "charts.view" and "charts.view.json" actions.
  */
 abstract class CControllerCharts extends CController {
 	// Number of subfilter values per row.

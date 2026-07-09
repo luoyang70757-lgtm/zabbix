@@ -22,11 +22,6 @@ use CAbsoluteTimeParser,
 
 use Zabbix\Widgets\CWidgetField;
 
-/**
- * 日期选择器字段
- *
- * 仪表盘小部件配置表单中的日期时间选择字段。支持绝对时间、相对时间和仅日期模式。
- */
 class CWidgetFieldDatePicker extends CWidgetField {
 
 	public const DEFAULT_VIEW = \CWidgetFieldDatePickerView::class;

@@ -15,14 +15,7 @@
 
 
 /**
- * 主机创建控制器。
- *
- * 对应菜单：配置 -> 主机
- * 动作名称：host.create
- * 渲染页面：无页面（返回 JSON 响应，用于主机创建表单提交）
- *
- * doAction() 逻辑：
- * 继承自 CControllerHostUpdateGeneral，构建新主机数据（名称、分组、接口、标签等），调用 API::Host()->create() 创建主机。
+ * Controller for host creation.
  */
 class CControllerHostCreate extends CControllerHostUpdateGeneral {
 

@@ -18,11 +18,6 @@ namespace Widgets\ItemHistory;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 监控项历史小部件
- *
- * 在仪表盘中以表格形式显示多个监控项的历史数据。支持列配置、显示方式自定义。
- */
 class Widget extends CWidget {
 
 	public const DEFAULT_FILL = '#97AAB3';

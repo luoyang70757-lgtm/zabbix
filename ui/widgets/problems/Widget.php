@@ -18,11 +18,6 @@ namespace Widgets\Problems;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 问题列表小部件
- *
- * 在仪表盘以列表形式展示告警问题，支持按严重性、状态、时间等条件筛选和排序。
- */
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {

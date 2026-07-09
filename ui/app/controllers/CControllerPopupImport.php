@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 导入弹出窗口控制器。
- *
- * 对应菜单：配置 -> 导入
- * 动作名称：popup.import
- * 渲染页面：弹出窗口（Popup），用于配置导入（上传文件、选择导入规则）
- *
- * doAction() 逻辑：
- * 处理文件上传和导入规则选择，支持预览导入内容，执行导入操作后返回结果。
- */
 class CControllerPopupImport extends CController {
 
 	protected function checkInput() {

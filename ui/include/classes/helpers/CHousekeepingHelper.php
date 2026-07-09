@@ -15,22 +15,13 @@
 
 
 /**
- * CHousekeepingHelper - Zabbix 数据清理（Housekeeping）辅助类
- *
- * 用于访问一次性加载的 Housekeeping API 参数，包括：
- * - 历史和趋势数据的保留策略（全局/自定义）
- * - 事件数据的保留策略
- * - 审计日志、会话、服务数据的清理设置
- * - 数据库扩展（如 TimescaleDB）的压缩配置
- *
- * 同时提供针对 TimescaleDB 的覆盖警告检测（压缩块状态检查）。
+ * A class for accessing once loaded parameters of Housekeeping API object.
  */
 class CHousekeepingHelper {
 
 	public const COMPRESS_OLDER = 'compress_older';
 	public const COMPRESSION_STATUS = 'compression_status';
 	public const DB_EXTENSION = 'db_extension';
-	// ... 所有常量定义（与原文相同）
 	public const HK_AUDIT = 'hk_audit';
 	public const HK_AUDIT_MODE = 'hk_audit_mode';
 	public const HK_EVENTS_AUTOREG = 'hk_events_autoreg';
@@ -59,7 +50,7 @@ class CHousekeepingHelper {
 	protected static $params = [];
 
 	/**
-	 * 获取指定清理参数字段的值（懒加载机制）。
+	 * Get the value of the given Housekeeping API object's field.
 	 *
 	 * @param string $field
 	 *
@@ -88,10 +79,6 @@ class CHousekeepingHelper {
 	}
 
 	/**
-	 * 获取 TimescaleDB 相关的警告信息。
-	 * 检查压缩块状态：如果历史/趋势的压缩块已存在且清理模式为自定义，
-	 * 则发出需要覆盖的警告。
-	 *
 	 * @return array
 	 */
 	public static function getWarnings(): array {

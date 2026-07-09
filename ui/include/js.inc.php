@@ -13,29 +13,9 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * JavaScript 辅助函数库
- *
- * 本文件提供前端 JavaScript 代码生成和 PHP 值到 JS 的转换辅助函数。
- * 用于在 PHP 后端生成嵌入 HTML 页面的 JavaScript 代码。
- *
- * 提供的函数：
- *   - zbx_jsvalue()（已废弃）  —— 将 PHP 变量转为 JavaScript 字符串表示（建议使用 json_encode()）
- *   - insert_js()              —— 直接输出 JavaScript 代码（可包装在 jQuery ready 中）
- *   - get_js()                 —— 生成 JavaScript 脚本标签字符串
- *   - insert_js_function()     —— 输出 JavaScript 函数定义
- *   - insertPagePostJs()       —— 输出页面加载后执行的 JS 代码
- *   - get_js_translation_strings() —— 生成 JS 端可用的翻译字符串
- *   - addJsTranslationStrings()    —— 添加 JS 翻译字符串到页面
- *
- * 加载时机：由需要生成内嵌 JavaScript 的页面加载。
- */
-
 
 /**
- * 将 PHP 变量转换为 JavaScript 风格的字符串表示。
- *
- * @deprecated  请使用 json_encode() 替代。
+ * Convert PHP variable to string version of JavaScript style
  *
  * @deprecated  Use json_encode() instead.
  *

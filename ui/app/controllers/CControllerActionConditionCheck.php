@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 动作条件检查控制器。
- *
- * 对应菜单：配置 -> 动作
- * 动作名称：action.condition.check
- * 渲染页面：弹出窗口（Popup），用于添加/编辑动作条件
- *
- * doAction() 逻辑：
- * 验证动作条件的有效性后，生成条件描述字符串并返回给前端，用于在动作编辑弹窗中展示新添加的条件行。
- */
 class CControllerActionConditionCheck extends CController {
 
 	protected function init(): void {
@@ -94,7 +84,6 @@ class CControllerActionConditionCheck extends CController {
 			'value2' => $value2
 		];
 
-		// 如果条件值是数组（多选），为每个值生成独立的描述字符串
 		if (is_array($value)) {
 			foreach ($value as $condition_value) {
 				$condition['value'] = $condition_value;
@@ -104,13 +93,11 @@ class CControllerActionConditionCheck extends CController {
 			}
 		}
 		else {
-			// 单值条件：直接生成描述字符串
 			$action = $this->getDefaultAction();
 			$action['filter']['conditions'] = [$condition];
 			$actionConditionStringValues = actionConditionValueToString([$action])[0];
 		}
 
-		// 构建返回给前端的数据，用于渲染条件行
 		$data = [
 			'title' => _('New condition'),
 			'command' => '',

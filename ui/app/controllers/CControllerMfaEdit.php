@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * MFA 编辑控制器。
- *
- * 对应菜单：管理 -> 认证 -> MFA 设置
- * 动作名称：mfa.edit
- * 渲染页面：MFA 编辑表单页（全页面）
- *
- * doAction() 逻辑：
- * 根据 mfaid 读取 MFA 方法数据（TOTP 或 Duo），传递给视图渲染编辑表单。
- */
 class CControllerMfaEdit extends CController {
 
 	protected function init(): void {

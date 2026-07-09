@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 右键菜单弹出控制器。
- *
- * 菜单: 全局右键菜单
- * Action: menu.popup
- * 页面: 返回 JSON 数据用于前端渲染上下文菜单。
- * doAction 逻辑: 根据 type 参数分发到不同的菜单数据准备方法（历史/主机/监控项/监控项原型/拓扑图元素/触发器/触发器宏/发现规则），返回对应的菜单配置。
- */
 class CControllerMenuPopup extends CController {
 
 	protected function init() {

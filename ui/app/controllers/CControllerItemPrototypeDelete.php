@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 监控项原型删除控制器。
- *
- * 菜单: 配置 → 主机（或模板）→ 发现规则 → 监控项原型
- * Action: item.prototype.delete
- * 页面: 返回 JSON 响应，批量删除指定监控项原型。
- * doAction 逻辑: 调用 API 批量删除监控项原型，返回 JSON 格式的成功或错误响应。
- */
 class CControllerItemPrototypeDelete extends CControllerItemPrototype {
 
 	protected function init(): void {

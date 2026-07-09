@@ -13,30 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * HTML 辅助函数库
- *
- * 本文件提供前端 HTML 构建的辅助函数，包括文本格式化标签生成、
- * URL 参数处理、页面布局工具等。与 html_page_header.php 不同，
- * 本文件提供的是可复用的 HTML 片段构建函数。
- *
- * 提供的函数：
- *   - italic()              —— 将字符串/数组包装为斜体（<em>）标签
- *   - bold()                —— 将字符串/数组包装为粗体（<b>）标签
- *   - make_decoration()     —— 在文本中高亮搜索关键词
- *   - prepareUrlParam()     —— 准备 URL 参数（递归处理数组参数）
- *   - url_param()           —— 构建 URL 参数字符串
- *   - BR()                  —— 返回 HTML 换行标签
- *   - NBSP()                —— 返回 HTML 不间断空格
- *   - RARR()                —— 返回 HTML 右箭头
- *   - makePageTitle()       —— 生成页面标题
- *   - makeFormActionsTable() —— 生成表单操作按钮区
- *   - makeFormActions()     —— 生成表单操作按钮
- *   - makeFormActionButtons() —— 生成表单操作按钮组
- *
- * 加载时机：由所有需要构建 HTML 输出的页面加载。
- */
-
 
 function italic($str) {
 	if (is_array($str)) {

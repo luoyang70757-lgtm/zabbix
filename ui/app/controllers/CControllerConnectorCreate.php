@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 连接器创建控制器。
- *
- * 对应菜单：管理 -> 连接器
- * 动作名称：connector.create
- * 渲染页面：无页面（返回 JSON 响应，用于连接器创建表单提交）
- *
- * doAction() 逻辑：
- * 构建连接器数据（名称、协议、数据类型、URL、认证方式、标签等），调用 API::Connector()->create() 创建连接器。
- */
 class CControllerConnectorCreate extends CController {
 
 	protected function init(): void {

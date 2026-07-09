@@ -15,10 +15,7 @@
 
 
 /**
- * 导出写入器抽象基类
- *
- * 所有导出格式写入器的基类。子类实现 formatString() 方法将导出数据数组
- * 转换为特定格式（XML、JSON、YAML 等）。支持格式化输出开关。
+ * Abstract class for all export writers.
  */
 abstract class CExportWriter {
 

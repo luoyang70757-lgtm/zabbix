@@ -18,23 +18,12 @@
  * @var CView $this
  */
 
-/**
- * 数据清理 (Housekeeping) 设置页面
- *
- * 页面结构：单个标签页下的多个区域 ——
- *   事件和告警 / 服务 / 用户会话 / 历史 / 趋势 各自的启用和数据存储周期
- *   如果是 TimescaleDB 扩展，额外显示压缩设置
- *   审计日志链接（如果有权限）
- * 控制器：CControllerHousekeepingEdit - 读取 config 表中所有 hk_* 配置项
- */
 $this->includeJsFile('administration.housekeeping.edit.js.php');
 
-// 页面标题
 $html_page = (new CHtmlPage())
 	->setTitle(_('Housekeeping'))
 	->setDocUrl(CDocHelper::getUrl(CDocHelper::ADMINISTRATION_HOUSEKEEPING_EDIT));
 
-// 表单：POST 到 housekeeping.update
 $form = (new CForm())
 	->addItem((new CVar(CSRF_TOKEN_NAME, CCsrfTokenHelper::get('housekeeping')))->removeId())
 	->setId('housekeeping-form')
@@ -44,9 +33,7 @@ $form = (new CForm())
 	)
 	->setAttribute('aria-labelledby', CHtmlPage::PAGE_TITLE_ID);
 
-// 数据清理表单：多个区域
 $house_keeper_tab = (new CFormList())
-	// 事件和告警区域
 	->addRow((new CTag('h4', true, _('Events and alerts')))->addClass('input-section-header'))
 	->addRow(
 		new CLabel(_('Enable internal housekeeping'), 'hk_events_mode'),
@@ -101,7 +88,6 @@ $house_keeper_tab = (new CFormList())
 			->setEnabled($data['hk_events_mode'] == 1)
 			->setAriaRequired()
 	)
-	// 服务区域
 	->addRow((new CTag('h4', true, _('Services')))->addClass('input-section-header'))
 	->addRow(
 		new CLabel(_('Enable internal housekeeping'), 'hk_services_mode'),
@@ -115,7 +101,6 @@ $house_keeper_tab = (new CFormList())
 			->setEnabled($data['hk_services_mode'] == 1)
 			->setAriaRequired()
 	)
-	// 用户会话区域
 	->addRow((new CTag('h4', true, _('User sessions')))->addClass('input-section-header'))
 	->addRow(
 		new CLabel(_('Enable internal housekeeping'), 'hk_sessions_mode'),
@@ -129,7 +114,6 @@ $house_keeper_tab = (new CFormList())
 			->setEnabled($data['hk_sessions_mode'] == 1)
 			->setAriaRequired()
 	)
-	// 历史数据区域
 	->addRow((new CTag('h4', true, _('History')))->addClass('input-section-header'))
 	->addRow(
 		new CLabel(_('Enable internal housekeeping'), 'hk_history_mode'),
@@ -156,7 +140,6 @@ $house_keeper_tab = (new CFormList())
 			->setEnabled($data['hk_history_global'] == 1)
 			->setAriaRequired()
 	)
-	// 趋势数据区域
 	->addRow((new CTag('h4', true, _('Trends')))->addClass('input-section-header'))
 	->addRow(
 		new CLabel(_('Enable internal housekeeping'), 'hk_trends_mode'),
@@ -182,78 +165,76 @@ $house_keeper_tab = (new CFormList())
 			->setAriaRequired()
 	);
 
-// TimescaleDB 压缩设置：仅在 TimescaleDB 扩展时显示
-if ($data['db_extension'] === ZBX_DB_EXTENSION_TIMESCALEDB) {
-	$timescaledb_label = _('Unsupported TimescaleDB time-series database extension for PostgreSQL is used.');
+	if ($data['db_extension'] === ZBX_DB_EXTENSION_TIMESCALEDB) {
+		$timescaledb_label = _('Unsupported TimescaleDB time-series database extension for PostgreSQL is used.');
 
-	switch ($data['extension_err_code']) {
-		case ZBX_EXT_ERR_UNDEFINED:
-			$timescaledb_error = _('Unable to retrieve compression support status of TimescaleDB time-series database extension for PostgreSQL.');
-			break;
+		switch ($data['extension_err_code']) {
+			case ZBX_EXT_ERR_UNDEFINED:
+				$timescaledb_error = _('Unable to retrieve compression support status of TimescaleDB time-series database extension for PostgreSQL.');
+				break;
 
-		case ZBX_TIMESCALEDB_VERSION_FAILED_TO_RETRIEVE:
-			$timescaledb_error = _('Compression is not supported.').' '.
-				_('Unable to retrieve version of TimescaleDB time-series database extension for PostgreSQL.');
-			break;
+			case ZBX_TIMESCALEDB_VERSION_FAILED_TO_RETRIEVE:
+				$timescaledb_error = _('Compression is not supported.').' '.
+					_('Unable to retrieve version of TimescaleDB time-series database extension for PostgreSQL.');
+				break;
 
-		case ZBX_TIMESCALEDB_VERSION_LOWER_THAN_MINIMUM:
-			$timescaledb_error = _('Compression is not supported.').' '.$timescaledb_label.' '.
-				_s('Minimum required version is %1$s.', $data['timescaledb_min_version']);
-			break;
+			case ZBX_TIMESCALEDB_VERSION_LOWER_THAN_MINIMUM:
+				$timescaledb_error = _('Compression is not supported.').' '.$timescaledb_label.' '.
+					_s('Minimum required version is %1$s.', $data['timescaledb_min_version']);
+				break;
 
-		case ZBX_TIMESCALEDB_VERSION_NOT_SUPPORTED:
-			$timescaledb_error = $timescaledb_label.' '._s('Should be at least %1$s.',
-				$data['timescaledb_min_supported_version']
+			case ZBX_TIMESCALEDB_VERSION_NOT_SUPPORTED:
+				$timescaledb_error = $timescaledb_label.' '._s('Should be at least %1$s.',
+					$data['timescaledb_min_supported_version']
+				);
+
+				if (!$data['compression_availability']) {
+					$timescaledb_error = _('Compression is not supported.').' '.$timescaledb_error;
+				}
+				break;
+
+			case ZBX_TIMESCALEDB_VERSION_HIGHER_THAN_MAXIMUM:
+				$timescaledb_error = $timescaledb_label.' '._s('Should not be higher than %1$s.',
+					$data['timescaledb_max_version']
+				);
+				break;
+
+			case ZBX_TIMESCALEDB_LICENSE_NOT_COMMUNITY:
+				$timescaledb_error = $timescaledb_label.' '.
+					_('Detected license does not support compression. Compression is supported in TimescaleDB Community Edition.');
+				break;
+
+			case ZBX_EXT_SUCCEED:
+			default:
+				$timescaledb_error = '';
+		}
+
+		$timescaledb_error = $timescaledb_error !== '' ? makeErrorIcon($timescaledb_error) : null;
+
+		$compression_status_checkbox = (new CCheckBox('compression_status'))
+			->setChecked($data['compression_availability'] && $data['compression_status'] == 1
+				|| $data['compression_not_detected']
+			)
+			->setEnabled($data['compression_availability']);
+
+		$house_keeper_tab
+			->addRow((new CTag('h4', true, _('History, trends and audit log compression')))->addClass('input-section-header'))
+			->addRow(
+				new CLabel([_('Enable compression'), $timescaledb_error], 'compression_status'),
+				$compression_status_checkbox
+			)
+			->addRow(
+				(new CLabel(_('Compress records older than'), 'compress_older'))
+					->setAsteriskMark(),
+				(new CTextBox('compress_older', $data['compress_older'], false,
+					DB::getFieldLength('config', 'compress_older')
+				))
+					->setWidth(ZBX_TEXTAREA_TINY_WIDTH)
+					->setEnabled($data['compression_status'] == 1 && $data['compression_availability'])
+					->setAriaRequired()
 			);
-
-			if (!$data['compression_availability']) {
-				$timescaledb_error = _('Compression is not supported.').' '.$timescaledb_error;
-			}
-			break;
-
-		case ZBX_TIMESCALEDB_VERSION_HIGHER_THAN_MAXIMUM:
-			$timescaledb_error = $timescaledb_label.' '._s('Should not be higher than %1$s.',
-				$data['timescaledb_max_version']
-			);
-			break;
-
-		case ZBX_TIMESCALEDB_LICENSE_NOT_COMMUNITY:
-			$timescaledb_error = $timescaledb_label.' '.
-				_('Detected license does not support compression. Compression is supported in TimescaleDB Community Edition.');
-			break;
-
-		case ZBX_EXT_SUCCEED:
-		default:
-			$timescaledb_error = '';
 	}
 
-	$timescaledb_error = $timescaledb_error !== '' ? makeErrorIcon($timescaledb_error) : null;
-
-	$compression_status_checkbox = (new CCheckBox('compression_status'))
-		->setChecked($data['compression_availability'] && $data['compression_status'] == 1
-			|| $data['compression_not_detected']
-		)
-		->setEnabled($data['compression_availability']);
-
-	$house_keeper_tab
-		->addRow((new CTag('h4', true, _('History, trends and audit log compression')))->addClass('input-section-header'))
-		->addRow(
-			new CLabel([_('Enable compression'), $timescaledb_error], 'compression_status'),
-			$compression_status_checkbox
-		)
-		->addRow(
-			(new CLabel(_('Compress records older than'), 'compress_older'))
-				->setAsteriskMark(),
-			(new CTextBox('compress_older', $data['compress_older'], false,
-				DB::getFieldLength('config', 'compress_older')
-			))
-				->setWidth(ZBX_TEXTAREA_TINY_WIDTH)
-				->setEnabled($data['compression_status'] == 1 && $data['compression_availability'])
-				->setAriaRequired()
-		);
-}
-
-// 审计日志链接（如果用户有权限）
 if (CWebUser::checkAccess(CRoleHelper::UI_ADMINISTRATION_AUDIT_LOG)) {
 	$house_keeper_tab
 		->addRow((new CTag('h4', true, _('Audit log')))->addClass('input-section-header'))
@@ -263,7 +244,6 @@ if (CWebUser::checkAccess(CRoleHelper::UI_ADMINISTRATION_AUDIT_LOG)) {
 		);
 }
 
-// 单标签页布局
 $form->addItem(
 	(new CTabView())
 		->addTab('houseKeeper', _('Housekeeping'), $house_keeper_tab)

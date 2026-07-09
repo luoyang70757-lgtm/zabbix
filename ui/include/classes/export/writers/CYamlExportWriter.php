@@ -17,10 +17,7 @@
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * YAML 导出写入器
- *
- * 将导出数据数组转换为 YAML 格式输出。使用 Symfony YAML 组件进行序列化。
- */
+ * Class for converting array with export data to YAML format.
  */
 class CYamlExportWriter extends CExportWriter {
 

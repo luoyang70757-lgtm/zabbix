@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 主机宏列表控制器。
- *
- * 对应菜单：配置 -> 主机（主机编辑表单中的宏标签页，AJAX 刷新）
- * 动作名称：host.macros.list
- * 渲染页面：无页面（返回 JSON 含宏列表 HTML，用于 AJAX 刷新宏标签页）
- *
- * doAction() 逻辑：
- * 获取主机的所有用户宏，包括继承的宏，渲染为宏列表表格。
- */
 class CControllerHostMacrosList extends CController {
 
 	public const DISCOVERY_STATE_AUTOMATIC = 0x1;

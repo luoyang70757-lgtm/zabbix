@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 监控项禁用控制器。
- *
- * 菜单: 配置 → 主机（或模板）→ 监控项
- * Action: item.disable
- * 页面: 返回 JSON 响应，批量禁用指定监控项。
- * doAction 逻辑: 遍历传入的监控项 ID 列表，将状态设为禁用，调用 API 批量更新，返回 JSON 结果。
- */
 class CControllerItemDisable extends CControllerItem {
 
 	protected function init(): void {

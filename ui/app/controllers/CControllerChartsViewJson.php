@@ -15,14 +15,7 @@
 
 
 /**
- * 图表列表 JSON 刷新控制器。
- *
- * 对应菜单：监控 -> 图表（AJAX 刷新）
- * 动作名称：charts.view.json
- * 渲染页面：无页面（返回 JSON 数据，用于 AJAX 刷新图表列表）
- *
- * doAction() 逻辑：
- * 与 charts.view 类似，但返回 JSON 格式数据供前端动态刷新图表列表。
+ * Controller for the chart list refresh in "Charts" charts.view.
  */
 class CControllerChartsViewJson extends CControllerCharts {
 

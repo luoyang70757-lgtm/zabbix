@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 超时设置编辑控制器。
- *
- * 菜单: 管理 → 通用 → 超时
- * Action: timeouts.edit
- * 页面: 渲染超时设置编辑表单页，配置各类监控项的超时时间。
- * doAction 逻辑: 从全局设置中加载当前的各类超时配置（Zabbix Agent/SNMP/简单检查/外部检查/DB监控/HTTP Agent/SSH/Telnet/脚本/浏览器等），传递到编辑视图。
- */
 class CControllerTimeoutsEdit extends CController {
 
 	protected function init(): void {

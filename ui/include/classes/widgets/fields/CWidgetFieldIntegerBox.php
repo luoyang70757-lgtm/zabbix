@@ -18,11 +18,6 @@ namespace Zabbix\Widgets\Fields;
 
 use Zabbix\Widgets\CWidgetField;
 
-/**
- * 整数输入框字段
- *
- * 仪表盘小部件配置表单中的整数输入字段。支持设置最小值和最大值限制。
- */
 class CWidgetFieldIntegerBox extends CWidgetField {
 
 	public const DEFAULT_VIEW = \CWidgetFieldIntegerBoxView::class;

@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 触发器列表控制器。
- *
- * 菜单: 配置 → 主机（或模板）→ 触发器
- * Action: trigger.list
- * 页面: 渲染触发器列表页，支持按名称、优先级、状态、标签等多种条件筛选和排序。
- * doAction 逻辑: 从 API 获取触发器列表（含关联主机/模板数据），处理筛选条件（含继承、依赖等子过滤器）、排序和分页，传递到视图渲染。
- */
 class CControllerTriggerList extends CController {
 
 	protected function init(): void {

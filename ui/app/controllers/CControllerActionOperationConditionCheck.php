@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 动作操作条件检查控制器。
- *
- * 对应菜单：配置 -> 动作
- * 动作名称：action.operation.condition.check
- * 渲染页面：弹出窗口（Popup），用于添加/编辑操作步骤的条件
- *
- * doAction() 逻辑：
- * 验证操作条件的有效性（当前仅支持事件确认状态条件），返回条件数据供前端渲染。
- */
 class CControllerActionOperationConditionCheck extends CController {
 
 	protected function init(): void {

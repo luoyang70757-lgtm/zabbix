@@ -15,26 +15,21 @@
 
 
 /**
- * CBrandHelper - Zabbix 品牌化（重新贴牌）辅助类
- *
- * 支持 Zabbix 前端 UI 的品牌定制/白标功能。通过读取 local/conf/brand.conf.php
- * 配置文件，允许修改 Logo、帮助链接 URL、页脚内容等。
- * 如果该配置文件不存在或无效，则使用默认的 Zabbix 品牌元素。
+ * A class for Zabbix re-branding.
  */
 class CBrandHelper {
 
 	const BRAND_CONFIG_FILE_PATH = '/../../../local/conf/brand.conf.php';
 
 	/**
-	 * 品牌配置数组。
+	 * Brand configuration array.
 	 *
 	 * @var array
 	 */
 	private static $config = [];
 
 	/**
-	 * 懒加载品牌配置文件。
-	 * 仅首次调用时读取文件，后续直接使用缓存。
+	 * Lazy configuration loading.
 	 */
 	private static function loadConfig() {
 		if (!self::$config) {
@@ -53,10 +48,10 @@ class CBrandHelper {
 	}
 
 	/**
-	 * 从配置中获取指定键的值，配置不存在时返回默认值。
+	 * Get value by key from configuration (load configuration if needed).
 	 *
-	 * @param string $key      配置键
-	 * @param mixed  $default  默认值
+	 * @param string $key      configuration key
+	 * @param mixed  $default  default value
 	 *
 	 * @return mixed
 	 */
@@ -67,7 +62,7 @@ class CBrandHelper {
 	}
 
 	/**
-	 * 检查是否已启用品牌定制。
+	 * Is branding active ?
 	 *
 	 * @return boolean
 	 */
@@ -76,8 +71,7 @@ class CBrandHelper {
 	}
 
 	/**
-	 * 获取帮助文档 URL。
-	 * 如果已品牌化，返回自定义帮助 URL；否则根据 Zabbix 版本号构建官方文档 URL。
+	 * Get help URL.
 	 *
 	 * @return string
 	 */
@@ -88,8 +82,7 @@ class CBrandHelper {
 	}
 
 	/**
-	 * 获取指定类型的 Logo。
-	 * 支持正常、侧边栏展开和侧边栏折叠三种 Logo 类型。
+	 * Get logo of the specified type.
 	 *
 	 * @return string
 	 */
@@ -109,10 +102,9 @@ class CBrandHelper {
 	}
 
 	/**
-	 * 获取页脚内容。
-	 * 默认包含 Zabbix 版本号、版权信息及 Zabbix SIA 链接。
+	 * Get footer content.
 	 *
-	 * @param boolean $with_version  是否包含版本号
+	 * @param boolean $with_version
 	 *
 	 * @return array
 	 */

@@ -15,15 +15,7 @@
 
 
 /**
- * 历史函数功能信息类。
- *
- * 提供 Zabbix 触发器和计算监控项中可用的所有历史函数（last、avg、max、min、trendavg 等）的元数据：
- * - PARAMETERS：每个函数的参数定义（查询、时间周期、数字等）
- * - VALUE_TYPES：每个函数支持的监控项值类型（数值、字符串、日志等）
- * - EXPRESSION_RULES：在表达式中使用的额外约束（如 *_foreach 函数需要数学父函数）
- * - AGGREGATING：仅计算监控项可用的聚合函数子集
- *
- * 根据 options['calculated'] 控制是否包含仅计算监控项可用的函数。
+ * Class containing information on history functions.
  */
 final class CHistFunctionData {
 

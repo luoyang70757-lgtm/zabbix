@@ -13,20 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 图像处理函数库
- *
- * 本文件提供 Zabbix 前端图像的加载、缓存和缩略图生成功能。
- * 主要用于图标（ICON）和背景图片（BACKGROUND）的管理。
- *
- * 提供的函数：
- *   - get_default_image()          —— 生成默认占位图像（50x50 红色方块）
- *   - get_image_by_imageid()       —— 根据 imageid 从数据库获取图像数据（带静态缓存）
- *   - imageThumb()                 —— 生成保持比例的缩略图
- *
- * 加载时机：由需要显示图标/背景图片的页面（如地图配置页、图像管理页）加载。
- */
-
 
 function get_default_image() {
 	$image = imagecreate(50, 50);

@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * SLA 列表控制器。
- *
- * 菜单: 服务 → SLA
- * Action: sla.list
- * 页面: 渲染 SLA 列表页，支持按名称、状态、标签筛选和排序。
- * doAction 逻辑: 从 API 获取 SLA 列表，处理筛选条件、排序和分页，传递到视图渲染。
- */
 class CControllerSlaList extends CController {
 
 	protected function init(): void {

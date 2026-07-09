@@ -18,12 +18,6 @@ namespace Zabbix\Widgets\Fields;
 
 use Zabbix\Widgets\CWidgetField;
 
-/**
- * 模式选择字段抽象基类
- *
- * 仪表盘小部件配置表单中基于模式匹配的选择器基类。支持通配符模式输入，
- * 子类扩展为主机模式和监控项模式选择器。
- */
 abstract class CWidgetFieldPatternSelect extends CWidgetField {
 
 	public const DEFAULT_VALUE = [];

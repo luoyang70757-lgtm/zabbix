@@ -21,25 +21,10 @@ use Zabbix\Core\{
 
 use Zabbix\Widgets\CWidgetField;
 
-/**
- * CDashboardHelper - Zabbix 仪表盘辅助类
- *
- * 管理仪表盘页面的核心逻辑，包括：
- * - 仪表盘页面和微件的准备、验证
- * - 微件字段的构造和重构（扁平化字段与嵌套对象的互转）
- * - 不可访问字段的过滤
- * - 模板仪表盘克隆（替换项和图形 ID）
- * - 仪表盘所属者名称获取和可编辑标志更新
- * - 广播需求收集和配置哈希生成
- */
 class CDashboardHelper {
 
 	/**
-	 * 获取仪表盘所属者名称。
-	 *
-	 * @param string $userid
-	 *
-	 * @return string
+	 * Get dashboard owner name.
 	 */
 	public static function getOwnerName(string $userid): string {
 		$users = API::User()->get([
@@ -51,10 +36,9 @@ class CDashboardHelper {
 	}
 
 	/**
-	 * 更新仪表盘的可编辑标志。
-	 * 通过 Dashboard API 查询当前用户有写权限的仪表盘列表来标记。
+	 * Update editable flag.
 	 *
-	 * @param array $dashboards  仪表盘关联数组（键为 dashboardid）
+	 * @param array $dashboards  An associative array of the dashboards.
 	 */
 	public static function updateEditableFlag(array &$dashboards): void {
 		$dashboards_rw = API::Dashboard()->get([
@@ -71,12 +55,11 @@ class CDashboardHelper {
 	}
 
 	/**
-	 * 准备仪表盘页面和微件数据以供前端展示。
-	 * 对每个微件调用其模块的 getForm 方法获取表单，并进行验证和字段值获取。
+	 * Prepare dashboard pages and widgets for the presentation.
 	 *
-	 * @param array       $pages         仪表盘页面数组
-	 * @param string|null $templateid    模板 ID
-	 * @param bool        $with_rf_rate  是否提供微件的刷新频率
+	 * @param array       $pages         Dashboard pages with widgets as returned by the dashboard API.
+	 * @param string|null $templateid    Template ID, if used.
+	 * @param bool        $with_rf_rate  Supply refresh rates for widgets, for the current user.
 	 *
 	 * @return array
 	 */
@@ -115,7 +98,6 @@ class CDashboardHelper {
 					$prepared_widget['fields'] = $form->getFieldsValues();
 
 					if ($with_rf_rate) {
-						// 获取微件刷新频率：优先用户配置，其次微件字段设置，最后微件默认值
 						$rf_rate = (int) CProfile::get('web.dashboard.widget.rf_rate', -1, $widget_data['widgetid']);
 
 						if ($rf_rate == -1) {
@@ -143,9 +125,9 @@ class CDashboardHelper {
 	}
 
 	/**
-	 * 获取仪表盘数据源需求（通过 FOREIGN_REFERENCE_KEY 机制收集）。
+	 * Get dashboard data source requirements.
 	 *
-	 * @param array $prepared_pages
+	 * @param array $prepared_pages  Dashboard pages, prepared and validated using preparePages method.
 	 *
 	 * @return array
 	 */
@@ -194,11 +176,13 @@ class CDashboardHelper {
 	}
 
 	/**
-	 * 移除指向不可访问对象的微件字段。
-	 * 对每种字段类型（主机组、主机、监控项、图形等）分别查询 API，
-	 * 如果字段值对应的对象不存在，则从页面中删除该字段。
+	 * Unset widget fields referring to inaccessible objects.
 	 *
-	 * @param array $pages
+	 * @param array $pages  Dashboard pages with widgets, as returned by the dashboard API.
+	 *        array $pages[]['widgets']
+	 *        array $pages[]['widgets'][]['fields']
+	 *        array $pages[]['widgets'][]['fields'][]['type']
+	 *        array $pages[]['widgets'][]['fields'][]['value']
 	 *
 	 * @return array
 	 */
@@ -229,8 +213,6 @@ class CDashboardHelper {
 		}
 
 		$inaccessible_indexes = [];
-		// 分别对每种字段类型查询 API 找出不可访问的对象索引
-		// ... (省略各类型检查逻辑，原理相同：查询 API 后过滤不存在的 ID)
 
 		if ($ids[ZBX_WIDGET_FIELD_TYPE_GROUP]) {
 			$db_groups = API::HostGroup()->get([
@@ -401,7 +383,6 @@ class CDashboardHelper {
 			}
 		}
 
-		// 删除不可访问的字段
 		foreach ($inaccessible_indexes as $index) {
 			unset($pages[$index['p']]['widgets'][$index['w']]['fields'][$index['f']]);
 		}
@@ -410,8 +391,7 @@ class CDashboardHelper {
 	}
 
 	/**
-	 * 从仪表盘 API 返回的平铺字段数据构造微件字段数组。
-	 * 处理同名多值字段（转数组）。
+	 * Construct widget fields from widget field data returned by the dashboards API.
 	 *
 	 * @param array $fields
 	 *
@@ -434,8 +414,19 @@ class CDashboardHelper {
 	}
 
 	/**
-	 * 将点号分隔的扁平字段名重构为嵌套对象结构。
-	 * 例如: 'a.0' => 'val1', 'a.1' => 'val2'  =>  'a' => ['val1', 'val2']
+	 * Construct widget fields from destructured objects back into objects.
+	 *
+	 * Example:
+	 *     In: [
+	 *         'a.0'       => 'value_1',
+	 *         'a.1'       => 'value_2',
+	 *         'b.0.c.0.d' => 'value_3'
+	 *     ]
+	 *
+	 *     Out: [
+	 *         'a' => ['value_1', 'value_2'],
+	 *         'b' => [0 => ['c' => [0 => ['d' => 'value_3']]]]
+	 *     ]
 	 *
 	 * @param array $fields
 	 *
@@ -486,12 +477,21 @@ class CDashboardHelper {
 	}
 
 	/**
-	 * 验证仪表盘页面输入参数。
+	 * Validate input parameters of dashboard pages.
 	 *
-	 * @param array        $dashboard_pages
-	 * @param string|null  $templateid
+	 * @var array  $dashboard_pages
+	 * @var array  $dashboard_pages[]['widgets']
+	 * @var string $dashboard_pages[]['widgets'][]['widgetid']       (optional)
+	 * @var array  $dashboard_pages[]['widgets'][]['pos']
+	 * @var int    $dashboard_pages[]['widgets'][]['pos']['x']
+	 * @var int    $dashboard_pages[]['widgets'][]['pos']['y']
+	 * @var int    $dashboard_pages[]['widgets'][]['pos']['width']
+	 * @var int    $dashboard_pages[]['widgets'][]['pos']['height']
+	 * @var string $dashboard_pages[]['widgets'][]['type']
+	 * @var string $dashboard_pages[]['widgets'][]['name']
+	 * @var string $dashboard_pages[]['widgets'][]['fields']         (optional) JSON object
 	 *
-	 * @return array  包含 dashboard_pages 和 errors 的结果数组
+	 * @return array  Widgets and/or errors.
 	 */
 	public static function validateDashboardPages(array $dashboard_pages, ?string $templateid = null): array {
 		$errors = [];
@@ -595,11 +595,11 @@ class CDashboardHelper {
 	}
 
 	/**
-	 * 准备克隆模板仪表盘的数据。
-	 * 将监控项和图形的 ID 替换为目标模板中对应的新 ID。
+	 * Prepare data for cloning template dashboards.
+	 * Replace item and graph ids to new ids.
 	 *
-	 * @param array  $dashboards
-	 * @param string $templateid  新模板 ID
+	 * @param array  $dashboards  Dashboards array.
+	 * @param string $templateid  New template id.
 	 *
 	 * @return array
 	 */
@@ -632,7 +632,6 @@ class CDashboardHelper {
 						}
 					}
 
-					// 通过键名匹配源和目标的监控项 ID
 					if ($items) {
 						$db_items = DBselect(
 							'SELECT src.itemid AS srcid,dest.itemid as destid'.
@@ -646,7 +645,6 @@ class CDashboardHelper {
 						}
 					}
 
-					// 通过名称匹配源和目标的图形 ID
 					if ($graphs) {
 						$db_graphs = DBselect(
 							'SELECT src.graphid AS srcid,dest.graphid as destid'.
@@ -686,11 +684,6 @@ class CDashboardHelper {
 		return $dashboards;
 	}
 
-	/**
-	 * 获取用户上次使用的微件类型。
-	 * 优先返回用户配置中的 last_widget_type，
-	 * 如果不存在或已弃用，则返回按名称排序的第一个非弃用微件类型。
-	 */
 	public static function getWidgetLastType(): ?string {
 		$known_widgets = APP::ModuleManager()->getWidgets();
 
@@ -727,14 +720,6 @@ class CDashboardHelper {
 		return $widget_last_type;
 	}
 
-	/**
-	 * 计算仪表盘配置的哈希值（用于前端缓存校验）。
-	 *
-	 * @param array $dashboard
-	 * @param array $widget_defaults
-	 *
-	 * @return string
-	 */
 	public static function getConfigurationHash(array $dashboard, array $widget_defaults): string {
 		ksort($widget_defaults);
 

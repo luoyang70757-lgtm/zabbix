@@ -14,19 +14,8 @@
 **/
 
 
-/**
- * CMaintenanceHelper - Zabbix 维护周期辅助类
- *
- * 提供维护周期类型和调度时间的展示功能，包括：
- * - 维护周期类型名称（一次性/每天/每周/每月）
- * - "第几个"的序数词翻译
- * - 维护周期调度表的人类可读格式生成（含多语言格式化）
- */
 class CMaintenanceHelper {
 
-	/**
-	 * 获取维护周期类型名称数组。
-	 */
 	public static function getTimePeriodTypeNames(): array {
 		static $timeperiod_type_names;
 
@@ -42,9 +31,6 @@ class CMaintenanceHelper {
 		return $timeperiod_type_names;
 	}
 
-	/**
-	 * 获取序数词名称（first, second, third, fourth, last）。
-	 */
 	public static function getTimePeriodEveryNames(): array {
 		static $timeperiod_every_names;
 
@@ -61,10 +47,6 @@ class CMaintenanceHelper {
 		return $timeperiod_every_names;
 	}
 
-	/**
-	 * 根据维护周期数据生成人类可读的调度描述字符串。
-	 * 使用位掩码表示星期几和月份。
-	 */
 	public static function getTimePeriodSchedule(array $timeperiod): string {
 		$hours = sprintf('%02d', floor($timeperiod['start_time'] / SEC_PER_HOUR));
 		$minutes = sprintf('%02d', floor(($timeperiod['start_time'] % SEC_PER_HOUR) / SEC_PER_MIN));

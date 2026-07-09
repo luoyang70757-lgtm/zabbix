@@ -14,21 +14,6 @@
 **/
 
 
-/**
- * 网络地图数据接口（Map Data API - map.php）
- *
- * 页面用途：以 JSON 格式返回指定地图的完整数据结构。
- *           返回内容包括地图画布参数、背景、元素、链接、形状、标签位置和时间戳。
- *           当 sysmapid=-1 时返回空地图模板。
- *           返回类型为 JSON（PAGE_TYPE_JSON）。
- * URL 路径：/map.php?sysmapid=<id>&severity_min=<n>&unique_id=<id>
- * 请求参数：
- *   - sysmapid:     地图 ID
- *   - severity_min: 最小严重级别过滤
- *   - unique_id:    唯一标识（用于刷新缓存）
- * 请求流程：1.获取地图数据（CMapHelper::get） -> 2.提取必要字段 -> 3.输出 JSON
- */
-
 require_once dirname(__FILE__).'/include/config.inc.php';
 require_once dirname(__FILE__).'/include/maps.inc.php';
 

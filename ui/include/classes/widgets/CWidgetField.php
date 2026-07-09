@@ -19,14 +19,6 @@ namespace Zabbix\Widgets;
 use CApiInputValidator,
 	DB;
 
-/**
- * 仪表盘小部件字段抽象基类
- *
- * Zabbix 仪表盘小部件配置表单中所有字段类型的基类。
- * 定义了字段的名称(name)、标签(label)、默认值(default)、保存类型(save_type)等通用属性，
- * 以及验证(validate)、保存(toApi)、加载(fromApi)等核心方法。
- * 子类实现具体的字段类型：文本框、下拉选择、复选框、多选列表、颜色选择器等。
- */
 abstract class CWidgetField {
 
 	public const DEFAULT_VIEW = null;

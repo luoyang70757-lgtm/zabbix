@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 监控项原型更新控制器。
- *
- * 菜单: 配置 → 主机（或模板）→ 发现规则 → 监控项原型
- * Action: item.prototype.update
- * 页面: 返回 JSON 响应，处理监控项原型更新表单提交。
- * doAction 逻辑: 将表单数据转换为 API 格式，与数据库现有数据合并后调用 API 更新，返回 JSON 结果。
- */
 class CControllerItemPrototypeUpdate extends CControllerItemPrototype {
 
 	protected function init(): void {

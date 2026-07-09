@@ -18,11 +18,6 @@ namespace Widgets\HostNavigator;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 主机导航小部件
- *
- * 在仪表盘中以树形/列表形式展示主机组和主机的层级结构，方便快速导航。
- */
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {

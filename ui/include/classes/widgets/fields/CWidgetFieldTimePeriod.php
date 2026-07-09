@@ -26,11 +26,6 @@ use CAbsoluteTimeParser,
 
 use Zabbix\Widgets\CWidgetField;
 
-/**
- * 时间周期字段
- *
- * 仪表盘小部件配置表单中的时间周期选择/输入字段。支持绝对时间、相对时间和时间范围。
- */
 class CWidgetFieldTimePeriod extends CWidgetField {
 
 	public const DEFAULT_VIEW = \CWidgetFieldTimePeriodView::class;

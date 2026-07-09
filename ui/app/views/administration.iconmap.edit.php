@@ -19,15 +19,8 @@
  * @var array $data
  */
 
-/**
- * 图标映射编辑页面
- *
- * 页面结构：单个标签页 —— 名称输入 / 映射列表（可拖拽排序）：资产字段 + 表达式 + 图标 + 预览 / 默认图标
- * 控制器：CControllerIconMapEdit - 新增或编辑图标映射，提交到 iconmap.create 或 iconmap.update
- */
 $this->includeJsFile('administration.iconmap.edit.js.php');
 
-// 页面标题
 $html_page = (new CHtmlPage())
 	->setTitle(_('Icon mapping'))
 	->setTitleSubmenu(getAdministrationGeneralSubmenu())
@@ -35,7 +28,6 @@ $html_page = (new CHtmlPage())
 
 $form_list = new CFormList();
 
-// 名称输入
 $name = (new CTextBox('iconmap[name]', $data['iconmap']['name']))
 	->setWidth(ZBX_TEXTAREA_STANDARD_WIDTH)
 	->setAttribute('maxlength', 64)
@@ -46,7 +38,6 @@ $form_list->addRow((new CLabel(_('Name'), 'iconmap[name]'))->setAsteriskMark(), 
 
 $csrf_token = CCsrfTokenHelper::get('iconmap');
 
-// 表单：create 或 update
 $form = (new CForm())
 	->addItem((new CVar(CSRF_TOKEN_NAME, $csrf_token))->removeId())
 	->setId('iconmap')
@@ -61,7 +52,6 @@ if ($data['iconmapid'] != 0) {
 	$form->addVar('iconmapid', $data['iconmapid']);
 }
 
-// 映射列表表格：可拖拽排序，每行有资产字段/表达式/图标/预览/移除按钮
 $table = (new CTable())
 	->setAttribute('style', 'width: 100%;')
 	->setId('iconMapTable')
@@ -105,7 +95,6 @@ foreach ($data['iconmap']['mappings'] as $mapping) {
 	$i++;
 }
 
-// 添加映射按钮 + 默认图标行
 $table
 	->addRow((new CRow([
 		(new CCol(
@@ -136,7 +125,6 @@ $form_list->addRow(
 		->setId('iconmap_list')
 );
 
-// 标签页布局 + 页脚按钮（编辑模式含克隆/删除，新建模式仅添加/取消）
 $tab = new CTabView();
 $tab->addTab('iconmap_edit', _('Icon map'), $form_list);
 

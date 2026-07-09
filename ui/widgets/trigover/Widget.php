@@ -18,11 +18,6 @@ namespace Widgets\TrigOver;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 触发器概览小部件
- *
- * 在仪表盘以矩阵表格形式展示主机组的触发器状态概览。
- */
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {

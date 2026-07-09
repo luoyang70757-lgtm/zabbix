@@ -15,37 +15,30 @@
 
 
 /**
- * CEncryptHelper - Zabbix 加密/签名辅助类
- *
- * 提供数据签名和验证功能，主要用于 CSRF 令牌生成和验证。
- * 使用 SHA256 哈希算法和 HMAC 进行消息签名。
- * 密钥存储在数据库 config 表的 session_key 字段中，
- * 首次使用时自动生成 16 字节的随机密钥（32 字符十六进制）。
- * 签名验证使用 hash_equals 进行时序攻击安全的字符串比较。
+ * Helper class for sign / encrypt data.
  */
 class CEncryptHelper {
 
 	/**
-	 * 签名算法（SHA256）。
+	 * Signature algorithm.
 	 */
 	public const SIGN_ALGO = 'sha256';
 
 	/**
-	 * 会话密钥（存储于数据库 config.session_key）。
+	 * Session secret key.
 	 *
 	 * @var string
 	 */
 	private static $key;
 
 	/**
-	 * 获取或生成会话密钥。
-	 * 如果密钥尚未初始化，从数据库读取或生成新的随机密钥。
+	 * Return session key.
 	 *
 	 * @return string|null
 	 */
 	private static function getKey(): ?string {
 		if (!self::$key) {
-			// 与 CEncryptedCookieSession 类中的逻辑保持一致
+			// This if contain copy in CEncryptedCookieSession class.
 			if (CSettingsHelper::getPrivate(CSettingsHelper::SESSION_KEY) === '') {
 				self::$key = self::generateKey();
 
@@ -63,11 +56,10 @@ class CEncryptHelper {
 	}
 
 	/**
-	 * 时序攻击安全的字符串比较。
-	 * 使用 PHP 内置的 hash_equals 防止时序攻击。
+	 * Timing attack safe string comparison.
 	 *
-	 * @param string $known_string  已知字符串（期望值）
-	 * @param string $user_string   用户提供的字符串
+	 * @param string $known_string
+	 * @param string $user_string
 	 *
 	 * @return boolean
 	 */
@@ -76,9 +68,9 @@ class CEncryptHelper {
 	}
 
 	/**
-	 * 使用会话密钥对数据进行 HMAC 签名。
+	 * Encrypt string with session key.
 	 *
-	 * @param string $data  待签名的数据
+	 * @param string $data
 	 *
 	 * @return string
 	 */
@@ -89,7 +81,7 @@ class CEncryptHelper {
 	}
 
 	/**
-	 * 生成 16 字节随机密钥（32 字符十六进制字符串）。
+	 * Generate random 16 bytes key.
 	 *
 	 * @return string
 	 */
@@ -98,7 +90,7 @@ class CEncryptHelper {
 	}
 
 	/**
-	 * 更新数据库中的会话密钥。
+	 * Update secret session key.
 	 *
 	 * @param string $key
 	 *

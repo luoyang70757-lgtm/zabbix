@@ -18,11 +18,6 @@ namespace Zabbix\Widgets\Fields;
 
 use Zabbix\Widgets\CWidgetField;
 
-/**
- * 复选框字段
- *
- * 仪表盘小部件配置表单中的复选框字段。值为 0（未选中）或 1（选中）。
- */
 class CWidgetFieldCheckBox extends CWidgetField {
 
 	public const DEFAULT_VIEW = \CWidgetFieldCheckBoxView::class;

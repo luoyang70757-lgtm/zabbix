@@ -16,11 +16,6 @@
 
 namespace Zabbix\Widgets\Fields;
 
-/**
- * 主机多选字段
- *
- * 仪表盘小部件配置表单中的主机选择器。
- */
 class CWidgetFieldMultiSelectHost extends CWidgetFieldMultiSelect {
 
 	public const DEFAULT_VIEW = \CWidgetFieldMultiSelectHostView::class;

@@ -1,4 +1,4 @@
-FROM zabbix/zabbix-web-nginx-pgsql:7.0.27-centos2
+FROM zabbix/zabbix-web-nginx-pgsql:7.0.28-centos
 
 USER root
 

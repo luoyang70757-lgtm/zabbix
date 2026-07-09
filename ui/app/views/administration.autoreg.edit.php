@@ -18,21 +18,13 @@
  * @var CView $this
  */
 
-/**
- * 自动注册设置页面
- *
- * 页面结构：单个标签页 —— 加密级别（无加密/PSK）+ PSK 密钥管理
- * 控制器：CControllerAutoregEdit - 读取 config_autoreg_tls 表中的自动注册加密配置
- */
 $this->includeJsFile('administration.autoreg.edit.js.php');
 
-// 页面标题和副菜单
 $html_page = (new CHtmlPage())
 	->setTitle(_('Autoregistration'))
 	->setTitleSubmenu(getAdministrationGeneralSubmenu())
 	->setDocUrl(CDocHelper::getUrl(CDocHelper::ADMINISTRATION_AUTOREG_EDIT));
 
-// 表单：POST 到 autoreg.edit
 $autoreg_form = (new CForm())
 	->addItem((new CVar(CSRF_TOKEN_NAME, CCsrfTokenHelper::get('autoreg')))->removeId())
 	->setId('autoreg-form')
@@ -44,7 +36,6 @@ $autoreg_form = (new CForm())
 	->setAttribute('aria-labelledby', CHtmlPage::PAGE_TITLE_ID)
 	->addVar('tls_accept', $data['tls_accept']);
 
-// 自动注册表单：加密方式选择
 $autoreg_tab = (new CFormList())
 	->addRow(_('Encryption level'),
 		(new CList())
@@ -56,7 +47,6 @@ $autoreg_tab = (new CFormList())
 			->addItem((new CCheckBox('tls_in_psk'))->setLabel(_('PSK')))
 	);
 
-// PSK 密钥：可新建或修改
 if ($data['change_psk']) {
 	$autoreg_tab
 		->addRow(
@@ -92,7 +82,6 @@ else {
 		);
 }
 
-// 单标签页布局 + 更新按钮
 $autoreg_view = (new CTabView())
 	->addTab('autoreg', _('Autoregistration'), $autoreg_tab)
 	->setFooter(makeFormFooter((new CSubmitButton(_('Update'), 'action', 'autoreg.update'))->setId('update')));

@@ -14,25 +14,6 @@
 **/
 
 
-/**
- * 事件详情页面（Event Details - tr_events.php）
- *
- * 页面用途：显示指定触发器的特定故障事件的详细信息。
- *           页面包含以下区块：
- *           (1) 触发器详情 - 主机名、严重级别、表达式、描述等
- *           (2) 事件详情 - 发生时间、持续时间、确认信息、标签等
- *           (3) 动作列表 - 相关告警动作和用户通知记录
- *           (4) 事件列表 - 该触发器最近 20 个事件
- *           支持对事件的确认、评论、变更严重级别和关闭等操作。
- * URL 路径：/tr_events.php?triggerid=<id>&eventid=<id>
- * 请求参数（主要）：
- *   - triggerid: 触发器 ID（必填）
- *   - eventid:   事件 ID（必填）
- * 请求流程：
- *   1. 获取触发器数据及权限 -> 2. 获取事件数据 -> 3. 解析触发器和操作数据宏 ->
- *   4. 获取动作和用户信息 -> 5. 检查用户操作权限 -> 6. 渲染详情视图
- */
-
 require_once dirname(__FILE__).'/include/config.inc.php';
 require_once dirname(__FILE__).'/include/actions.inc.php';
 require_once dirname(__FILE__).'/include/events.inc.php';

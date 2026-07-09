@@ -13,26 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 仪表盘系统状态与问题弹窗函数库
- *
- * 本文件提供仪表盘"系统状态"（System Status）小部件的核心数据处理和渲染函数。
- * 该小部件是 Zabbix 仪表盘最重要的组件之一，以网格形式展示各主机组按严重级别的
- * 问题数量，点击数量可弹出详细问题列表。
- *
- * 提供的函数：
- *   - getSystemStatusData()      —— 查询并组装系统状态小部件所需的所有数据
- *                                   （主机组列表、问题列表、触发器数据、权限等）
- *   - getSystemStatusTotals()    —— 汇总所有主机组的统计数据
- *   - makeSeverityTable()        —— 生成按主机组和严重级别排列的问题统计表格
- *   - makeSeverityTotals()       —— 生成严重级别汇总视图
- *   - getSeverityTableCell()     —— 生成单个严重级别单元格（含数量和弹窗链接）
- *   - makeProblemsPopup()        —— 生成问题列表弹窗（hintbox），显示问题详情
- *
- * 加载时机：由仪表盘页面和问题列表小部件加载。
- *          依赖 graphs.inc.php、maps.inc.php、users.inc.php。
- */
-
 
 require_once dirname(__FILE__).'/graphs.inc.php';
 require_once dirname(__FILE__).'/maps.inc.php';

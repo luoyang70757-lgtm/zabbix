@@ -14,20 +14,10 @@
 **/
 
 
-/**
- * 发现规则检查项验证控制器。
- *
- * 对应菜单：配置 -> 发现规则
- * 动作名称：discovery.check.check
- * 渲染页面：弹出窗口（Popup），用于添加/编辑发现检查项
- *
- * doAction() 逻辑：
- * 验证发现检查项配置的合法性，返回检查数据供前端渲染。
- */
 class CControllerDiscoveryCheckCheck extends CController {
 
 	/**
-	 * 默认发现检查类型。
+	 * Default discovery check type.
 	 */
 	const DEFAULT_TYPE = SVC_FTP;
 

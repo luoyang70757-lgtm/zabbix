@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 连接器启用控制器。
- *
- * 对应菜单：管理 -> 连接器
- * 动作名称：connector.enable
- * 渲染页面：无页面（返回 JSON 响应，用于前端列表批量启用）
- *
- * doAction() 逻辑：
- * 将指定连接器的状态设为启用（ZBX_CONNECTOR_STATUS_ENABLED），通过 API::Connector()->update() 批量更新。
- */
 class CControllerConnectorEnable extends CController {
 
 	protected function init(): void {

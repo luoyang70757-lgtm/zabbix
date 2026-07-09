@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 图标映射更新控制器。
- *
- * 菜单: 管理 → 通用 → 图标映射
- * Action: iconmap.update
- * 页面: 处理更新图标映射的表单提交，成功后重定向到列表页，失败则回编辑页。
- * doAction 逻辑: 调用 API 更新图标映射数据，根据结果重定向并显示相应的提示消息。
- */
 class CControllerIconMapUpdate extends CController {
 
 	protected function checkInput() {
@@ -51,22 +43,18 @@ class CControllerIconMapUpdate extends CController {
 	}
 
 	protected function doAction() {
-		// 组装更新数据
 		$iconmap = $this->getInput('iconmap') + ['mappings' => []];
 		$iconmap['iconmapid'] = $this->getInput('iconmapid');
 
-		// 调用 API 更新图标映射
 		$result = (bool) API::IconMap()->update($iconmap);
 
 		if ($result) {
-			// 更新成功：重定向到列表页
 			$response = new CControllerResponseRedirect(
 				(new CUrl('zabbix.php'))->setArgument('action', 'iconmap.list')
 			);
 			CMessageHelper::setSuccessTitle(_('Icon map updated'));
 		}
 		else {
-			// 更新失败：重定向回编辑页，保留用户输入
 			$response = new CControllerResponseRedirect(
 				(new CUrl('zabbix.php'))
 					->setArgument('action', 'iconmap.edit')

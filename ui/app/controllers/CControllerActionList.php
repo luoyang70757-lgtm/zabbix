@@ -14,19 +14,6 @@
 **/
 
 
-/**
- * 动作列表控制器。
- *
- * 对应菜单：配置 -> 动作（支持触发器动作、发现动作、自动注册动作、内部动作、服务动作五种事件源）
- * 动作名称：action.list
- * 渲染页面：动作列表页（全页面），包含过滤、排序、分页功能
- *
- * doAction() 逻辑：
- * 1. 根据事件源和过滤条件，通过 API 获取动作列表
- * 2. 加载每个动作的过滤条件、操作步骤及恢复/更新操作的详细信息
- * 3. 检查并标记动作是否存在缺失条件、缺失操作或引用了已删除对象的情况
- * 4. 生成条件描述字符串和操作描述字符串供视图渲染
- */
 class CControllerActionList extends CController {
 
 	protected function init(): void {
@@ -79,7 +66,6 @@ class CControllerActionList extends CController {
 	}
 
 	protected function doAction(): void {
-		// 获取事件源和排序参数
 		$eventsource = $this->getInput('eventsource', EVENT_SOURCE_TRIGGERS);
 		$sort_field = $this->getInput('sort', CProfile::get('web.action.list.sort', 'name'));
 		$sort_order = $this->getInput('sortorder', CProfile::get('web.action.list.sortorder', ZBX_SORT_UP));
@@ -87,7 +73,6 @@ class CControllerActionList extends CController {
 		CProfile::update('web.action.list.sort', $sort_field, PROFILE_TYPE_STR);
 		CProfile::update('web.action.list.sortorder', $sort_order, PROFILE_TYPE_STR);
 
-		// 处理过滤条件的设置与重置
 		if ($this->hasInput('filter_set')) {
 			CProfile::update('web.action.list.filter_name', $this->getInput('filter_name', ''), PROFILE_TYPE_STR);
 			CProfile::update('web.action.list.filter_status', $this->getInput('filter_status', -1), PROFILE_TYPE_INT);
@@ -111,7 +96,6 @@ class CControllerActionList extends CController {
 			'active_tab' => CProfile::get('web.action.list.filter.active', 1)
 		];
 
-		// 通过 API 查询动作列表（带搜索和排序）
 		$limit = CSettingsHelper::get(CSettingsHelper::SEARCH_LIMIT) + 1;
 		$data['actions'] = API::Action()->get([
 			'output' => ['actionid', 'name', 'eventsource', 'status'],
@@ -128,7 +112,6 @@ class CControllerActionList extends CController {
 		]);
 		CArrayHelper::sort($data['actions'], [['field' => $sort_field, 'order' => $sort_order]]);
 
-		// 分页处理
 		$page_num = $this->getInput('page', 1);
 		CPagerHelper::savePage('action.list', $page_num);
 		$data['paging'] = CPagerHelper::paginate($page_num, $data['actions'], $sort_order, (new CUrl('zabbix.php'))
@@ -136,7 +119,6 @@ class CControllerActionList extends CController {
 			->setArgument('eventsource', $eventsource)
 		);
 
-		// 加载每个动作的过滤条件、操作步骤及恢复/更新操作的详细信息
 		$db_actions = API::Action()->get([
 			'output' => [],
 			'selectFilter' => ['evaltype', 'formula', 'conditions'],
@@ -150,7 +132,6 @@ class CControllerActionList extends CController {
 			'preservekeys' => true
 		]);
 
-		// 检查并标记每个动作的状态：是否存在缺失条件、缺失操作、引用已删除对象
 		foreach ($data['actions'] as &$action) {
 			$db_action = $db_actions[$action['actionid']];
 
@@ -169,10 +150,8 @@ class CControllerActionList extends CController {
 		}
 		unset($action);
 
-		// 生成条件描述字符串
 		$data['actionConditionStringValues'] = actionConditionValueToString($data['actions']);
 
-		// 收集所有操作，生成操作描述
 		$operations = [];
 		foreach ($data['actions'] as $action) {
 			foreach ($action['operations'] as $operation) {

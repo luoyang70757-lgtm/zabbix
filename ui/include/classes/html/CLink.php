@@ -14,48 +14,12 @@
 **/
 
 
-/**
- * HTML <a> 超链接组件。
- *
- * 对应 HTML 的 <a> 标签。提供 URL 导航、CSRF 令牌保护、确认对话框等功能。
- * 当 url 为 null 时自动设置 role="button"（表现为按钮行为）。
- *
- * 核心特性：
- * - CSRF 保护：addCsrfToken() 将 Token 附加到 URL 中，自动转换为 POST 跳转。
- * - 确认对话框：addConfirmation() 在跳转前弹出 JavaScript Confirm 确认框。
- * - _blank 安全：setTarget('_blank') 自动添加 rel="noopener noreferrer"。
- *
- * 使用示例：
- *   (new CLink('查看详情', 'zabbix.php?action=host.view'))
- *       ->addCsrfToken($csrf_token)
- *       ->addConfirmation('确定要执行此操作吗？');
- */
 class CLink extends CTag {
 
-	/**
-	 * CSRF 令牌字符串。不为空时会在 toString() 中自动附加到 URL 并进行 POST 跳转。
-	 * @var string
-	 */
 	private $csrf_token = '';
-
-	/**
-	 * 确认对话框消息。不为空时在点击链接前弹出 JavaScript Confirm。
-	 * @var string
-	 */
 	private	$confirm_message = '';
-
-	/**
-	 * 目标 URL。
-	 * @var string|null
-	 */
 	private $url;
 
-	/**
-	 * 创建链接。
-	 *
-	 * @param mixed       $item  链接内容（文字或其他 CTag）。
-	 * @param string|null $url   目标 URL。null 时渲染为 role="button"。
-	 */
 	public function __construct($item = null, $url = null) {
 		parent::__construct('a', true);
 
@@ -66,9 +30,11 @@ class CLink extends CTag {
 	}
 
 	/**
-	 * 添加 CSRF 令牌。toString() 时会自动将 Token 附加到 URL 并通过 POST 方式跳转。
+	 * Adds CSRF token into the URL.
+	 * POST method will be used for CSRF_TOKEN_NAME argument.
 	 *
-	 * @param string $csrf_token  已生成的 CSRF 令牌字符串。
+	 * @param string $csrf_token  already generated CSRF token string.
+	 *
 	 * @return $this
 	 */
 	public function addCsrfToken(string $csrf_token) {
@@ -77,11 +43,8 @@ class CLink extends CTag {
 		return $this;
 	}
 
-	/**
-	 * 添加确认消息。点击链接时会先弹出 JavaScript confirm 对话框。
-	 *
-	 * @param string $value  确认消息文本。
-	 * @return $this
+	/*
+	 * Add a confirmation message
 	 */
 	public function addConfirmation($value) {
 		$this->confirm_message = $value;
@@ -106,12 +69,6 @@ class CLink extends CTag {
 		return $this;
 	}
 
-	/**
-	 * 渲染链接。处理 CSRF 令牌（POST 跳转）和确认对话框逻辑。
-	 * 如果 url 为 null，渲染为 role="button" 的按钮式链接。
-	 *
-	 * @return string
-	 */
 	public function toString($destroy = true) {
 		$url = $this->url;
 

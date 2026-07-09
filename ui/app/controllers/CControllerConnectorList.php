@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 连接器列表控制器。
- *
- * 对应菜单：管理 -> 连接器
- * 动作名称：connector.list
- * 渲染页面：连接器列表页（全页面），支持按名称过滤、排序和分页
- *
- * doAction() 逻辑：
- * 读取过滤条件，通过 API 获取连接器列表，进行分页处理后渲染视图。
- */
 class CControllerConnectorList extends CController {
 
 	protected function init(): void {

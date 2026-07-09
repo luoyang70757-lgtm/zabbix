@@ -16,11 +16,6 @@
 
 namespace Zabbix\Widgets\Fields;
 
-/**
- * 服务多选字段
- *
- * 仪表盘小部件配置表单中的服务选择器。
- */
 class CWidgetFieldMultiSelectService extends CWidgetFieldMultiSelect {
 
 	public const DEFAULT_VIEW = \CWidgetFieldMultiSelectServiceView::class;

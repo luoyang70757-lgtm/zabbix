@@ -14,13 +14,6 @@
 **/
 
 
-/**
- * SVG 图表类
- *
- * 负责渲染 Zabbix 仪表盘中的 SVG 图表。支持多种图表类型（折线图、点图、柱状图、堆叠图）、
- * 双 Y 轴、时间轴、百分比线、简单触发器线、问题高亮区域、工作时间阴影等。
- * 图表数据通过 addMetrics() 方法添加，最终由 draw() 方法完成渲染。
- */
 class CSvgGraph extends CSvg {
 
 	public const SVG_GRAPH_X_AXIS_HEIGHT = 20;
@@ -215,13 +208,6 @@ class CSvgGraph extends CSvg {
 		return $this->canvas_height;
 	}
 
-	/**
-	 * 添加图表指标数据
-	 *
-	 * @param array $metrics  指标数组，每个指标包含 data_set、name、itemid、units、host、points、options 等字段
-	 *
-	 * @return CSvgGraph
-	 */
 	public function addMetrics(array $metrics): CSvgGraph {
 		$metrics_for_each_axes = [
 			GRAPH_YAXIS_SIDE_LEFT => 0,

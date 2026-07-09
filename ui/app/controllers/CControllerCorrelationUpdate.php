@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 事件关联更新控制器。
- *
- * 对应菜单：配置 -> 事件关联
- * 动作名称：correlation.update
- * 渲染页面：无页面（返回 JSON 响应，用于关联编辑表单提交）
- *
- * doAction() 逻辑：
- * 构建更新数据（名称、条件、操作），调用 API::Correlation()->update() 更新关联规则。
- */
 class CControllerCorrelationUpdate extends CController {
 
 	protected function init(): void {

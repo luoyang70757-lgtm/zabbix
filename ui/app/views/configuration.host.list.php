@@ -19,13 +19,6 @@
  * @var array $data
  */
 
-/**
- * 主机列表页面
- *
- * 页面结构：新建/导入按钮 + 多维度过滤器（主机群组/IP/DNS/端口/标签等）+ 主机列表表格（名称/IP/DNS/接口/模板/状态等）+ 批量操作
- * 控制器：CControllerHostList - 提供所有主机数据、复杂过滤器和分页
- */
-
 $this->addJsFile('class.tagfilteritem.js');
 $this->addJsFile('items.js');
 $this->addJsFile('multilineinput.js');

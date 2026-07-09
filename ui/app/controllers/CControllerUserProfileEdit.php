@@ -15,12 +15,7 @@
 
 
 /**
- * 用户个人资料编辑控制器。
- *
- * 菜单: 用户头像 → 个人资料
- * Action: userprofile.edit
- * 页面: 渲染当前登录用户的个人资料编辑表单页。
- * doAction 逻辑: 加载当前用户数据（含语言、主题、自动登录、消息设置、媒介等），支持修改密码，传递到编辑视图。
+ * Class containing operations with user profile edit form.
  */
 class CControllerUserProfileEdit extends CControllerUserEditGeneral {
 

@@ -14,19 +14,6 @@
 **/
 
 
-/**
- * 认证设置编辑控制器。
- *
- * 对应菜单：管理 -> 认证
- * 动作名称：authentication.edit
- * 渲染页面：认证配置表单页（全页面）
- *
- * doAction() 逻辑：
- * 1. 检查 LDAP 和 OpenSSL PHP 扩展是否可用
- * 2. 读取当前认证配置（认证类型、LDAP/SAML/HTTP认证参数、密码策略、MFA设置）
- * 3. 如为表单刷新，使用用户提交的数据覆盖
- * 4. 准备 LDAP 服务器列表和 SAML 配置的详细信息供视图渲染
- */
 class CControllerAuthenticationEdit extends CController {
 
 	protected function init() {
@@ -34,7 +21,7 @@ class CControllerAuthenticationEdit extends CController {
 	}
 
 	/**
-	 * 验证用户输入。
+	 * Validate user input.
 	 *
 	 * @return bool
 	 */

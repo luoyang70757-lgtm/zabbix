@@ -14,19 +14,6 @@
 **/
 
 
-/**
- * 认证设置更新控制器。
- *
- * 对应菜单：管理 -> 认证
- * 动作名称：authentication.update
- * 渲染页面：无页面（重定向回编辑页）
- *
- * doAction() 逻辑：
- * 1. 在事务中依次处理 SAML 配置、LDAP 服务器（增/删/改）、MFA 方法（增/删/改）
- * 2. 更新通用认证设置（认证类型、密码策略等）
- * 3. 清理已删除的 LDAP 服务器和 MFA 方法
- * 4. 如更改认证类型，使内部认证用户的会话失效
- */
 class CControllerAuthenticationUpdate extends CController {
 
 	/**

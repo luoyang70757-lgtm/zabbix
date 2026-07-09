@@ -18,11 +18,6 @@ namespace Widgets\Url;
 
 use Zabbix\Core\CWidget;
 
-/**
- * URL 小部件
- *
- * 在仪表盘中嵌入显示外部 URL 页面内容。
- */
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {

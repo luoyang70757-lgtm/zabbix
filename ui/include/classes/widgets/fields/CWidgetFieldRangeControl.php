@@ -18,11 +18,6 @@ namespace Zabbix\Widgets\Fields;
 
 use Zabbix\Widgets\CWidgetField;
 
-/**
- * 范围滑块控件字段
- *
- * 仪表盘小部件配置表单中的范围滑块字段。支持设置最小值、最大值和步长。
- */
 class CWidgetFieldRangeControl extends CWidgetField {
 
 	public const DEFAULT_VIEW = \CWidgetFieldRangeControlView::class;

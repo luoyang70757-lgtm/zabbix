@@ -15,14 +15,7 @@
 
 
 /**
- * 事件关联条件编辑控制器。
- *
- * 对应菜单：配置 -> 事件关联
- * 动作名称：correlation.condition.edit
- * 渲染页面：弹出窗口（Popup），用于添加/编辑关联条件
- *
- * doAction() 逻辑：
- * 加载条件类型列表和已有条件数据，传递给视图渲染条件编辑表单。
+ * Controller class containing operations for adding conditions.
  */
 class CControllerCorrelationConditionEdit extends CController {
 

@@ -15,11 +15,7 @@
 
 
 /**
- * 配置导入类
- *
- * 负责将 Zabbix 配置数据（主机、模板、拓扑图等）从导出文件导入到系统中。
- * 支持 XML、JSON、YAML 格式。使用 CImportDataAdapter 格式化数据，
- * CImportReferencer 处理引用关系，CImportedObjectContainer 追踪导入的对象。
+ * Class for importing configuration data.
  */
 class CConfigurationImport {
 

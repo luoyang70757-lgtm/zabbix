@@ -14,35 +14,24 @@
 **/
 
 
-/**
- * CItemGeneralHelper - Zabbix 监控项通用辅助类（基类）
- *
- * 为 CItemHelper、CItemPrototypeHelper、CLldRuleHelper 提供公共方法：
- * - 监控项默认值定义
- * - 标签继承（从模板和主机的标签合并）
- * - API 数据与表单数据的双向转换
- * - 预处理步骤排序
- * - 目标主机接口/值映射/主监控项的映射逻辑
- */
 class CItemGeneralHelper {
 
 	/**
-	 * 获取监控项字段的默认值。
-	 * 包含所有监控项类型通用的字段默认值，例如 delay、history、trends、type 等。
+	 * Get item fields default values.
 	 */
 	public static function getDefaults(): array {
-		// 浏览器类型监控项的默认脚本
+		// Default script value for browser type items.
 		$browser_script = <<<'JAVASCRIPT'
-	var browser = new Browser(Browser.chromeOptions());
+var browser = new Browser(Browser.chromeOptions());
 
-	try {
-		browser.navigate("https://example.com");
-		browser.collectPerfEntries();
-	}
-	finally {
-		return JSON.stringify(browser.getResult());
-	}
-	JAVASCRIPT;
+try {
+	browser.navigate("https://example.com");
+	browser.collectPerfEntries();
+}
+finally {
+	return JSON.stringify(browser.getResult());
+}
+JAVASCRIPT;
 
 		return [
 			'allow_traps' => DB::getDefault('items', 'allow_traps'),
@@ -113,13 +102,20 @@ class CItemGeneralHelper {
 			'verify_peer' => DB::getDefault('items', 'verify_peer')
 		];
 	}
-
 	/**
-	 * 为监控项标签添加从模板和主机继承的标签。
-	 * 标签类型分为：ZBX_PROPERTY_INHERITED（继承）、ZBX_PROPERTY_OWN（自有）、ZBX_PROPERTY_BOTH（继承+自有）。
+	 * Add inherited from host and template tags to item tags.
+	 *
+	 * @param int   $item_tags['itemid']
+	 * @param int   $item_tags['hostid']
+	 * @param int   $item_tags['templateid']
+	 * @param array $item_tags['discoveryRule']
+	 * @param int   $item_tags['discoveryRule']['templateid']
+	 * @param int   $item_tags['discoveryRule']['itemid']
+	 * @param array $item_tags
+	 *
+	 * @return array of tags with inherited and additional property 'type' set for each tag.
 	 */
 	public static function addInheritedTags(array $item, array $item_tags): array {
-		// ... (实现逻辑与原始代码相同：收集父模板标签、主机标签、然后与自身标签合并)
 		$tags = [];
 
 		if (array_key_exists('discoveryRule', $item)) {
@@ -141,7 +137,7 @@ class CItemGeneralHelper {
 
 		$inherited_tags = [];
 
-		// 收集父模板的标签
+		// Make list of template tags.
 		foreach ($parent_templates as $templateid => $template) {
 			if (!array_key_exists($templateid, $db_templates)) {
 				continue;
@@ -163,7 +159,6 @@ class CItemGeneralHelper {
 			}
 		}
 
-		// 叠加主机标签
 		$db_hosts = API::Host()->get([
 			'output' => ['hostid', 'name'],
 			'selectTags' => ['tag', 'value'],
@@ -171,13 +166,14 @@ class CItemGeneralHelper {
 			'templated_hosts' => true
 		]);
 
+		// Overwrite and attach host level tags.
 		if ($db_hosts) {
 			foreach ($db_hosts[0]['tags'] as $tag) {
 				$inherited_tags[$tag['tag']][$tag['value']] = $tag + ['type' => ZBX_PROPERTY_INHERITED];
 			}
 		}
 
-		// 叠加监控项自身标签
+		// Overwrite and attach item's own tags.
 		foreach ($item_tags as $tag) {
 			if (array_key_exists($tag['tag'], $inherited_tags)
 					&& array_key_exists($tag['value'], $inherited_tags[$tag['tag']])) {
@@ -200,8 +196,9 @@ class CItemGeneralHelper {
 	}
 
 	/**
-	 * 将 API 返回的监控项数据转换为编辑/创建表单可用的格式。
-	 * 包括：预处理步骤参数分割、历史/趋势存储模式处理、HTTP监控项的特化字段映射等。
+	 * Convert API data to be ready to use for edit or create form.
+	 *
+	 * @param array $item  Array of API fields data.
 	 */
 	public static function convertApiInputForForm(array $item): array {
 		$i = 0;
@@ -295,7 +292,10 @@ class CItemGeneralHelper {
 	}
 
 	/**
-	 * 根据解析器结果设置监控项的 delay 和 delay_flex（灵活间隔）属性。
+	 * Set item delay and delay_flex properties.
+	 *
+	 * @param CUpdateIntervalParser $parser
+	 * @param array                 $item
 	 */
 	public static function addDelayWithFlexibleIntervals(CUpdateIntervalParser $parser, array $item): array {
 		$item['delay_flex'] = [];
@@ -331,8 +331,9 @@ class CItemGeneralHelper {
 	}
 
 	/**
-	 * 将表单提交的数据转换为 API 可接受的格式。
-	 * 包括：存储模式处理、HTTP监控项特化字段映射、预处理步骤规范化等。
+	 * Convert form submitted data to be ready to send to API for update or create operation.
+	 *
+	 * @param array $input  Array of form input fields.
 	 */
 	public static function convertFormInputForApi(array $input): array {
 		$field_map = ['key' => 'key_'];
@@ -401,13 +402,18 @@ class CItemGeneralHelper {
 	}
 
 	/**
-	 * 规范化并清理表单数据（去除空标签、空间隔等）。
+	 * Normalize and clean form data.
+	 *
+	 * @param array $input  Form data.
+	 *
+	 * @return array normalized form data.
 	 */
 	public static function normalizeFormData(array $input): array {
 		$tags = [];
 
 		foreach ($input['tags'] as $tag) {
 			if (array_key_exists('type', $tag) && !($tag['type'] & ZBX_PROPERTY_OWN)) {
+				// Skip inherited tags.
 				continue;
 			}
 
@@ -476,7 +482,11 @@ class CItemGeneralHelper {
 	}
 
 	/**
-	 * 对预处理步骤排序：先特定错误匹配，再"匹配任何错误"，最后其他步骤。
+	 * Sort steps and prioritize ZBX_PREPROC_VALIDATE_NOT_SUPPORTED checks, with "match any error" being the last of them.
+	 *
+	 * @param array $steps
+	 *
+	 * @return array
 	 */
 	public static function sortPreprocessingSteps(array $steps): array {
 		CArrayHelper::sort($steps, ['sortorder']);
@@ -502,8 +512,10 @@ class CItemGeneralHelper {
 	}
 
 	/**
-	 * 获取目标值映射 ID（在复制监控项时使用）。
-	 * 通过值映射名称匹配源和目标的 valuemapid。
+	 * @param array  $src_items
+	 * @param array  $dst_hosts
+	 *
+	 * @return array
 	 */
 	protected static function getDestinationValueMaps(array $src_items, array $dst_hosts): array {
 		$item_indexes = [];
@@ -554,8 +566,12 @@ class CItemGeneralHelper {
 	}
 
 	/**
-	 * 获取目标主机接口映射（在复制监控项时使用）。
-	 * 通过接口属性匹配源和目标的 interfaceid。
+	 * @param array  $src_items
+	 * @param array  $dst_hosts
+	 *
+	 * @return array
+	 *
+	 * @throws Exception
 	 */
 	protected static function getDestinationHostInterfaces(array $src_items, array $dst_hosts): array {
 		$dst_hostids = array_keys($dst_hosts);
@@ -686,8 +702,12 @@ class CItemGeneralHelper {
 	}
 
 	/**
-	 * 获取目标主监控项映射（在复制依赖型监控项时使用）。
-	 * 通过 key_ 匹配源和目标的 master_itemid。
+	 * @param array  $src_items
+	 * @param array  $dst_hosts
+	 *
+	 * @return array
+	 *
+	 * @throws Exception
 	 */
 	protected static function getDestinationMasterItems(array $src_items, array $dst_hosts): array {
 		$dst_hostids = array_keys($dst_hosts);

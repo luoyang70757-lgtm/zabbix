@@ -14,14 +14,7 @@
 **/
 
 
-/**
- * 维护周期编辑控制器。
- *
- * 菜单: 配置 → 维护
- * Action: maintenance.edit
- * 页面: 渲染维护周期编辑表单页。支持新建和编辑模式。
- * doAction 逻辑: 加载维护周期数据（含时间窗口、标签、关联主机/主机组），格式化时间窗口的显示信息，传递到编辑视图。
- */
+class CControllerMaintenanceEdit extends CController {
 
 	/**
 	 * @var array

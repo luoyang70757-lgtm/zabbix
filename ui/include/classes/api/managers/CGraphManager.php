@@ -15,9 +15,7 @@
 
 
 /**
- * 图表管理类。
- *
- * 执行图表的底层操作，如创建、更新图表，管理图表与监控项的关联关系等。
+ * Class to perform low level graph related actions.
  */
 class CGraphManager {
 

@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 事件关联条件检查控制器。
- *
- * 对应菜单：配置 -> 事件关联
- * 动作名称：correlation.condition.check
- * 渲染页面：弹出窗口（Popup），用于添加/编辑关联条件
- *
- * doAction() 逻辑：
- * 验证关联条件的有效性后返回条件数据供前端渲染。
- */
 class CControllerCorrelationConditionCheck extends CController {
 
 	protected function init(): void {

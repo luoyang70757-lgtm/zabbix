@@ -13,30 +13,9 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 主机组/模板组权限检查和分组管理函数库
- *
- * 本文件提供主机组（Host Group）和模板组（Template Group）相关的权限验证、
- * 子组查询、以及问题主机提示框生成函数。主机组在 Zabbix 中使用层级命名（如 "Linux servers/Database"），
- * 本库中的函数支持按父组名查找子组。
- *
- * 提供的函数：
- *   - isReadableHostGroups()         —— 检查用户对主机组的读权限
- *   - isReadableTemplateGroups()     —— 检查用户对模板组的读权限
- *   - isWritableHostGroups()         —— 检查用户对主机组的写权限
- *   - getSubGroups()                 —— 获取选定主机组/模板组的所有子组
- *   - getTemplateSubGroups()         —— 获取选定模板组的所有子组
- *   - makeProblemHostsHintBox()      —— 生成问题主机小部件的提示框（hintbox）
- *   - enrichParentGroups()           —— 根据层级名称补充父主机组信息
- *   - enrichParentTemplateGroups()   —— 根据层级名称补充父模板组信息
- *
- * 加载时机：由主机组相关页面和仪表盘小部件按需加载。
- */
-
 
 /**
- * 检查用户是否对指定主机组拥有读权限。
- * 方法：用 groupids 调用 API 查询，若返回数量与传入数量一致则有权限。
+ * Check if user has read permissions for host groups.
  *
  * @param array $groupids
  *

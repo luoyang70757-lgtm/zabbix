@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 仪表盘页面属性编辑控制器。
- *
- * 对应菜单：监控 -> 仪表盘（弹出窗口）
- * 动作名称：dashboard.page.properties.edit
- * 渲染页面：弹出窗口（Popup），用于编辑仪表盘页面属性
- *
- * doAction() 逻辑：
- * 加载仪表盘页面属性数据传递给视图渲染编辑表单。
- */
 class CControllerDashboardPagePropertiesEdit extends CController {
 
 	protected function init() {

@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 主机监控视图控制器。
- *
- * 对应菜单：监控 -> 主机
- * 动作名称：monitoring.hosts.view
- * 渲染页面：主机监控页面（全页面），显示主机状态总览和数据表格
- *
- * doAction() 逻辑：
- * 继承自 CControllerHost，按主机组过滤获取主机列表及其监控数据（可用性、问题数、标签等），进行分页渲染。
- */
 class CControllerHostView extends CControllerHost {
 
 	protected function init(): void {

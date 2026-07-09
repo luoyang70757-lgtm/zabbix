@@ -14,21 +14,8 @@
 **/
 
 
-/**
- * PSK（Pre-Shared Key）校验辅助类。
- *
- * 提供在主机、代理和自动注册等场景下校验 TLS PSK 身份与密钥映射一致性的方法。
- * 确保同一个 tls_psk_identity 不会被关联到不同的 tls_psk 值。
- */
 class CApiPskHelper {
 
-	/**
-	 * 在给定的 PSK 键值对中检查是否存在同一身份对应多个不同密钥的情况。
-	 *
-	 * @param array $psk_pairs PSK 键值对数组，每项包含 tls_psk_identity 和 tls_psk
-	 *
-	 * @throws APIException 如果发现冲突
-	 */
 	public static function checkPskOfIdentitiesAmongGivenPairs(array $psk_pairs): void {
 		$tls_psk_by_identity = [];
 

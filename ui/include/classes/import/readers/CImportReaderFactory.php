@@ -14,11 +14,6 @@
 **/
 
 
-/**
- * 导入读取器工厂类
- *
- * 根据导入文件格式（XML、JSON、YAML）创建对应的 CImportReader 子类实例。
- */
 class CImportReaderFactory {
 
 	public const YAML = 'yaml';

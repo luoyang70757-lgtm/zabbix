@@ -14,22 +14,19 @@
 **/
 
 
-/**
- * CMenuPopupHelper - Zabbix 弹出菜单辅助类
- *
- * 为前端 Ajax 弹出菜单（context menu）准备数据，支持以下类型的弹出菜单：
- * - 仪表盘菜单（共享、编辑等操作）
- * - 历史记录菜单
- * - 主机菜单（含跳转控制）
- * - 地图元素菜单
- * - 触发器菜单（含确认、更新问题、排名变更等选项）
- * - 触发器宏菜单
- * - 监控项/监控项原型/发现规则配置菜单
- */
 class CMenuPopupHelper {
 
 	/**
-	 * 准备仪表盘弹出菜单数据。
+	 * Prepare data for dashboard popup menu.
+	 *
+	 * @param string|null $dashboardid
+	 * @param bool        $editable
+	 * @param bool        $has_related_reports
+	 * @param bool        $can_edit_dashboards
+	 * @param bool        $can_view_reports
+	 * @param bool        $can_create_reports
+	 *
+	 * @return array
 	 */
 	public static function getDashboard(?string $dashboardid, bool $editable, bool $has_related_reports,
 			bool $can_edit_dashboards, bool $can_view_reports, bool $can_create_reports): array {
@@ -48,7 +45,11 @@ class CMenuPopupHelper {
 	}
 
 	/**
-	 * 准备监控项历史记录弹出菜单数据。
+	 * Prepare data for item history menu popup.
+	 *
+	 * @param string $itemid
+	 *
+	 * @return array
 	 */
 	public static function getHistory($itemid) {
 		return [
@@ -60,7 +61,12 @@ class CMenuPopupHelper {
 	}
 
 	/**
-	 * 准备主机弹出菜单数据（含可选的"跳转到"功能）。
+	 * Prepare data for Ajax host menu popup.
+	 *
+	 * @param string $hostid
+	 * @param bool   $has_goto     Show "Go to" block in popup.
+	 *
+	 * @return array
 	 */
 	public static function getHost($hostid, $has_goto = true) {
 		$data = [
@@ -78,7 +84,16 @@ class CMenuPopupHelper {
 	}
 
 	/**
-	 * 准备地图元素弹出菜单数据。
+	 * Prepare data for Ajax map element menu popup.
+	 *
+	 * @param string $sysmapid                     Map ID.
+	 * @param array  $selement                     Map element data (ID, type, URLs, etc...).
+	 * @param string $selement['selementid_orig']  Map element ID.
+	 * @param string $selement['unique_id']        Map element unique ID.
+	 * @param int    $severity_min                 Minimum severity.
+	 * @param string $hostid                       Host ID.
+	 *
+	 * @return array
 	 */
 	public static function getMapElement($sysmapid, $selement, $severity_min, $hostid) {
 		$data = [
@@ -104,7 +119,18 @@ class CMenuPopupHelper {
 	}
 
 	/**
-	 * 准备触发器弹出菜单数据（含可选的更新问题、排名变更选项）。
+	 * Prepare data for Ajax trigger menu popup.
+	 *
+	 * @param array  $data
+	 *        string $data['triggerid']                 Trigger ID.
+	 *        string $data['backurl']                   URL from where the menu popup was called.
+	 *        string $data['eventid']                   (optional) Mandatory for "Update problem", "Mark as cause"
+	 *                                                  and "Mark selected as symptoms" context menus.
+	 *        bool   $data['show_update_problem']       (optional) Whether to show "Update problem".
+	 *        bool   $data['show_rank_change_cause']    (optional) Whether to show "Mark as cause".
+	 *        bool   $data['show_rank_change_symptom']  (optional) Whether to show "Mark selected as symptoms".
+	 *
+	 * @return array
 	 */
 	public static function getTrigger(array $data): array {
 		$menu = [
@@ -129,7 +155,9 @@ class CMenuPopupHelper {
 	}
 
 	/**
-	 * 准备触发器宏弹出菜单数据。
+	 * Prepare data for trigger macro menu popup.
+	 *
+	 * @return array
 	 */
 	public static function getTriggerMacro() {
 		return [
@@ -138,7 +166,14 @@ class CMenuPopupHelper {
 	}
 
 	/**
-	 * 准备监控项最新数据弹出菜单数据。
+	 * Prepare data for item latest data popup menu.
+	 *
+	 * @param array  $data
+	 * @param string $data['itemid']
+	 * @param string $data['backurl']
+	 * @param string $data['context']
+	 *
+	 * @return array
 	 */
 	public static function getItem(array $data): array {
 		return [
@@ -152,7 +187,14 @@ class CMenuPopupHelper {
 	}
 
 	/**
-	 * 准备监控项原型配置弹出菜单数据。
+	 * Prepare data for item prototype configuration popup menu.
+	 *
+	 * @param array  $data
+	 * @param string $data['itemid']
+	 * @param string $data['backurl']
+	 * @param string $data['context']
+	 *
+	 * @return array
 	 */
 	public static function getItemPrototype(array $data): array {
 		return [
@@ -166,7 +208,11 @@ class CMenuPopupHelper {
 	}
 
 	/**
-	 * 准备发现规则配置弹出菜单数据。
+	 * Prepare data for discovery rule configuration popup menu.
+	 *
+	 * @param string $druleid
+	 *
+	 * @return array
 	 */
 	public static function getDRule(string $druleid): array {
 		return [

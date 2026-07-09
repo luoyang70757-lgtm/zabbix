@@ -16,11 +16,6 @@
 
 namespace Zabbix\Widgets\Fields;
 
-/**
- * 监控项模式选择字段
- *
- * 仪表盘小部件配置表单中基于通配符模式的监控项选择器。
- */
 class CWidgetFieldPatternSelectItem extends CWidgetFieldPatternSelect {
 
 	public const DEFAULT_VIEW = \CWidgetFieldPatternSelectItemView::class;

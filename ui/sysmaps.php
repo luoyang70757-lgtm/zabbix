@@ -14,26 +14,6 @@
 **/
 
 
-/**
- * 网络地图列表配置页面（Map List Configuration - sysmaps.php）
- *
- * 页面用途：管理 Zabbix 网络地图的列表视图。支持地图的创建、编辑、
- *           克隆、删除和批量删除操作。也支持地图的导出操作（map.export）。
- *           编辑表单包含地图属性配置：名称、尺寸、背景图、图标映射、
- *           标签配置、高亮/标记元素、URL 链接、所有者/共享权限等。
- *           权限控制：仅具有地图编辑权限的用户才能执行增删改操作。
- * URL 路径：/sysmaps.php
- * 请求参数（主要）：
- *   - form:           表单模式（create/update/clone）
- *   - sysmapid:       地图 ID（编辑/删除时）
- *   - name:           地图名称
- *   - width/height:   地图尺寸
- *   - backgroundid:   背景图 ID
- *   - iconmapid:      图标映射 ID
- *   - userid/private:  所有者与共享设置
- * 请求流程：1.权限检查 -> 2.操作处理（增删改批量） -> 3.筛选器 -> 4.列表/表单视图
- */
-
 require_once dirname(__FILE__).'/include/config.inc.php';
 require_once dirname(__FILE__).'/include/maps.inc.php';
 require_once dirname(__FILE__).'/include/forms.inc.php';

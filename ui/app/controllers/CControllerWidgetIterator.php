@@ -15,10 +15,7 @@
 
 
 /**
- * 小部件迭代器基类控制器（抽象类）。
- *
- * 继承自 CControllerDashboardWidgetView，提供支持迭代的小部件公共逻辑。
- * 用于支持如 Top hosts、Item list 等需要数据迭代的小部件类型。
+ * Class containing methods for operations with widget iterators.
  */
 abstract class CControllerWidgetIterator extends CControllerDashboardWidgetView {
 

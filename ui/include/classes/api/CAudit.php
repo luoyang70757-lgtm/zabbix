@@ -15,18 +15,7 @@
 
 
 /**
- * 审计日志记录类（新版）。
- *
- * 替代旧的 CAuditOld 类，提供更加细粒度的审计日志功能。
- *
- * 核心功能：
- * - log()：记录审计日志，支持登录/退出/添加/更新/删除等操作
- * - handleObjectDiff()：计算对象变更差异（新旧值对比）
- * - convertKeysToPaths()：将嵌套对象转换为带路径的一维数组
- * - 敏感信息掩盖（MASKED_PATHS）：自动掩盖密码、PSK、令牌等敏感字段
- * - 默认值过滤：不记录等于数据库默认值的字段变更
- *
- * 审计记录写入 auditlog 表，支持嵌套对象的完整变更追踪。
+ * Class to log audit records.
  */
 class CAudit {
 

@@ -13,28 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 主机原型配置页面（Host Prototype Configuration - host_prototypes.php）
- *
- * 页面用途：管理自动发现规则下的主机原型（Host Prototype）配置。
- *           主机原型定义了 LLD 自动发现到的实体的主机模板，包括主机名模板、
- *           可见名称、群组链接、群组原型、模板链接、标签、宏变量和自定义接口等。
- *           context 参数区分 "host"（主机）和 "template"（模板）模式。
- * URL 路径：/host_prototypes.php?parent_discoveryid=<id>&context=host
- * 请求参数（主要）：
- *   - parent_discoveryid: 父自动发现规则 ID（必填）
- *   - hostid:             主机原型 ID（编辑时）
- *   - context:            上下文（host|template，必填）
- *   - host:               主机名模板
- *   - name:               可见名称
- *   - status:             状态（监控/不监控）
- *   - discover:           发现动作（创建/不创建）
- *   - templates:          链接的模板
- *   - group_links:        群组链接
- *   - group_prototypes:   群组原型
- * 请求流程：
- *   1. 权限检查 -> 2. 操作处理（增删改克隆批量） -> 3. 列表/表单视图渲染
- */
 
 require_once dirname(__FILE__).'/include/config.inc.php';
 require_once dirname(__FILE__).'/include/hosts.inc.php';

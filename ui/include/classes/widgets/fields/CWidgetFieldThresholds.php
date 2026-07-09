@@ -21,11 +21,6 @@ use CNumberParser,
 
 use Zabbix\Widgets\CWidgetField;
 
-/**
- * 阈值配置字段
- *
- * 仪表盘小部件配置表单中的阈值配置字段。用于定义仪表盘/仪表小部件的颜色阈值规则。
- */
 class CWidgetFieldThresholds extends CWidgetField {
 
 	public const DEFAULT_VIEW = \CWidgetFieldThresholdsView::class;

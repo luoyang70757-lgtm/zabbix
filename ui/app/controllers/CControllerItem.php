@@ -14,12 +14,6 @@
 **/
 
 
-/**
- * 监控项基类控制器（抽象类）。
- *
- * 为监控项相关的多个控制器提供公共权限检查方法。
- * 根据 context 参数（host/template）检查对应的UI权限。
- */
 abstract class CControllerItem extends CController {
 
 	protected function checkPermissions(): bool {

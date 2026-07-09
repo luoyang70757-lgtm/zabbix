@@ -14,14 +14,7 @@
 **/
 
 
-/**
- * 系统信息报表控制器。
- *
- * 菜单: 报表 → 系统信息
- * Action: report.status
- * 页面: 渲染系统信息页面，展示 Zabbix 服务器和前端状态摘要。
- * doAction 逻辑: 通过 CSystemInfoHelper 获取系统信息数据（含数据库、前端、服务器状态），传递到视图渲染。
- */
+class CControllerReportStatus extends CController {
 
 	protected function init() {
 		$this->disableCsrfValidation();

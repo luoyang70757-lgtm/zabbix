@@ -14,14 +14,7 @@
 **/
 
 
-/**
- * 监控项原型编辑控制器。
- *
- * 菜单: 配置 → 主机（或模板）→ 发现规则 → 监控项原型
- * Action: item.prototype.edit
- * 页面: 渲染监控项原型编辑表单页。支持新建、编辑和克隆模式。
- * doAction 逻辑: 加载主机/模板数据和发现规则信息，根据模式获取监控项原型表单数据，传递到编辑视图。
- */
+require 'include/forms.inc.php';
 
 class CControllerItemPrototypeEdit extends CControllerItemPrototype {
 

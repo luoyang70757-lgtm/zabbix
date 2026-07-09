@@ -15,9 +15,7 @@
 
 
 /**
- * 图表原型管理类。
- *
- * 执行图表原型的底层操作，包括创建、更新图表原型及其关联的监控项原型。
+ * Class to perform low level graph prototype related actions.
  */
 class CGraphPrototypeManager {
 

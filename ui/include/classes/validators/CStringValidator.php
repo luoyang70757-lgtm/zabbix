@@ -14,11 +14,6 @@
 **/
 
 
-/**
- * 字符串验证器
- *
- * 验证字符串类型的值。支持设置允许为空、最小/最大长度、正则匹配等规则。
- */
 class CStringValidator extends CValidator {
 
 	/**

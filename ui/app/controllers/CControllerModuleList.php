@@ -15,14 +15,7 @@
 
 
 /**
- * 模块列表控制器。
- *
- * 对应菜单：管理 -> 模块
- * 动作名称：module.list
- * 渲染页面：模块列表页（全页面），显示已安装模块及其状态
- *
- * doAction() 逻辑：
- * 通过模块管理器获取所有已注册模块列表，传递给视图渲染。
+ * Module list action.
  */
 class CControllerModuleList extends CController {
 

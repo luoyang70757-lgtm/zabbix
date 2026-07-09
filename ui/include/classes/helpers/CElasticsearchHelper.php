@@ -15,34 +15,25 @@
 
 
 /**
- * CElasticsearchHelper - Zabbix Elasticsearch 查询辅助类
- *
- * 封装对 Elasticsearch 的 HTTP 请求操作，支持：
- * - 基本查询请求（GET/POST 等）
- * - Scroll API 支持大数据量分页检索（超过 MAX_RESULT_WINDOW = 10000 条时自动启用）
- * - 结果解析：纯文本结果、仅文档、仅聚合
- * - 查询过滤器（addFilter）、搜索条件（addSearch）、排序（addSort）构建
+ * A helper class for working with Elasticsearch.
  */
 class CElasticsearchHelper {
 
-	/** @var int Elasticsearch 单次查询最大返回窗口 */
 	const MAX_RESULT_WINDOW = 10000;
-	/** @var string Scroll API 上下文保持时长 */
 	const KEEP_CONTEXT_PERIOD = '10s';
 
-	/** @var string 当前 Scroll API 的 scroll_id */
 	private static $scroll_id;
-	/** @var array 已使用的 scroll_id 列表 */
 	private static $scrolls;
 
 	/**
-	 * 向 Elasticsearch 发送 HTTP 请求。
+	 * Perform request to Elasticsearch.
+	 * Return empty string for failed request.
 	 *
-	 * @param string $method    HTTP 方法（GET、POST 等）
-	 * @param string $endpoint  请求 URL
-	 * @param mixed  $request   请求体数据
+	 * @param string $method      HTTP method to be used to perform request
+	 * @param string $endpoint    requested url
+	 * @param mixed  $request     data to be sent
 	 *
-	 * @return string  响应结果
+	 * @return string    result
 	 */
 	private static function request($method, $endpoint, $request = null) {
 		$time_start = microtime(true);
@@ -50,7 +41,7 @@ class CElasticsearchHelper {
 			'http' => [
 				'header'  => "Content-Type: application/json; charset=UTF-8",
 				'method'  => $method,
-				'ignore_errors' => true // 允许获取 Elasticsearch 错误消息
+				'ignore_errors' => true // To get error messages from Elasticsearch.
 			]
 		];
 
@@ -59,26 +50,20 @@ class CElasticsearchHelper {
 			$options['http']['content'] = $request;
 		}
 
-		try {
-			$result = file_get_contents($endpoint, false, stream_context_create($options));
-		}
-		catch (Exception $e) {
-			error($e->getMessage());
-		}
+		$result = file_get_contents($endpoint, false, stream_context_create($options));
 
-		// 记录 Elasticsearch 查询的性能数据
 		CProfiler::getInstance()->profileElasticsearch(microtime(true) - $time_start, $method, $endpoint, $request);
 
-		return $result;
+		return $result === false ? '' : $result;
 	}
 
 	/**
-	 * 从初始搜索端点构建 Scroll API 端点 URL。
-	 * 从原 URL 中移除最后两段（如 /_search 之前的部分），替换为 /_search/scroll。
+	 * Get Elasticsearch endpoint for scroll API requests.
+	 * Endpoint should be in following format: <Elasticsearch url>/<indices>/<values>/<action><query string>.
 	 *
-	 * @param string $endpoint
+	 * @param string $endpoint    endpoint of the initial request
 	 *
-	 * @return array
+	 * @return array    parsed result
 	 */
 	private static function getScrollApiEndpoint($endpoint) {
 		$url = $endpoint;
@@ -88,8 +73,9 @@ class CElasticsearchHelper {
 				$url = substr($url, 0, $pos);
 			}
 			else {
-				error(_s('Elasticsearch error: %1$s.',
-						_('cannot perform Scroll API request, data could be truncated'))
+				// Endpoint is in different format, no way to get scroll API url.
+				error(_s('Elasticsearch error: %1$s.', _('cannot perform Scroll API request, data could be truncated')),
+					true
 				);
 
 				return null;
@@ -100,19 +86,18 @@ class CElasticsearchHelper {
 	}
 
 	/**
-	 * 执行 Elasticsearch 查询并解析结果。
-	 * 当请求数量超过 MAX_RESULT_WINDOW 时，自动使用 Scroll API 分页获取全部数据。
+	 * Perform request(s) to Elasticsearch and parse the results.
 	 *
-	 * @param string $method    HTTP 方法
-	 * @param string $endpoint  请求 URL
-	 * @param mixed  $request   请求体
+	 * @param string $method      HTTP method to be used to perform request
+	 * @param string $endpoint    requested url
+	 * @param mixed  $request     data to be sent
 	 *
-	 * @return array  解析后的结果
+	 * @return array    parsed result
 	 */
 	public static function query($method, $endpoint, $request = null) {
 		$parse_as = ELASTICSEARCH_RESPONSE_PLAIN;
 
-		// 搜索类请求根据参数决定返回格式
+		// For non-search requests no additional parsing is done.
 		if (substr($endpoint, -strlen('/_search')) === '/_search') {
 			$parse_as = ELASTICSEARCH_RESPONSE_DOCUMENTS;
 
@@ -122,8 +107,8 @@ class CElasticsearchHelper {
 			}
 		}
 
-		// 超过最大窗口时使用 Scroll API
 		if (is_array($request) && (!array_key_exists('size', $request) || $request['size'] > self::MAX_RESULT_WINDOW)) {
+			// Scroll API should be used to retrieve all data.
 			$results = [];
 			$limit = array_key_exists('size', $request) ? $request['size'] : null;
 			$request['size'] = self::MAX_RESULT_WINDOW;
@@ -139,14 +124,14 @@ class CElasticsearchHelper {
 			$results = array_merge($results, $slice);
 
 			if (self::$scroll_id === null) {
-				$slice = null;
+				$slice = null; // Reset slice if there is no scroll_id.
 			}
 
 			$endpoint = $scroll_endpoint;
 
-			// 循环获取所有 scroll 分页数据
 			while ($slice) {
 				if (count($slice) < self::MAX_RESULT_WINDOW) {
+					// No need to continue as there are no more data.
 					break;
 				}
 
@@ -161,11 +146,12 @@ class CElasticsearchHelper {
 				if ($limit !== null && count($results) >= $limit) {
 					$results = array_slice($results, 0, $limit);
 
+					// No need to perform additional queries as limit is reached.
 					break;
 				}
 			}
 
-			// 清理所有 scroll
+			// Scrolls should be deleted when they are not required anymore.
 			if (count(self::$scrolls) > 0) {
 				self::request('DELETE', $endpoint, ['scroll_id' => array_keys(self::$scrolls)]);
 			}
@@ -177,17 +163,17 @@ class CElasticsearchHelper {
 	}
 
 	/**
-	 * 解析 Elasticsearch 响应结果。
+	 * Parse result based on request data.
 	 *
-	 * @param string $data       JSON 字符串响应
-	 * @param int    $parse_as   解析类型（纯文本、仅文档、仅聚合）
+	 * @param string $data        result as a string
+	 * @param int    $parse_as    result type
 	 *
-	 * @return array
+	 * @return array    parsed result
 	 */
 	private static function parseResult($data, $parse_as) {
 		$result = json_decode($data, TRUE);
 		if (!is_array($result)) {
-			error(_s('Elasticsearch error: %1$s.', _('failed to parse JSON')));
+			error(_s('Elasticsearch error: %1$s.', _('failed to parse JSON')), true);
 
 			return [];
 		}
@@ -197,24 +183,25 @@ class CElasticsearchHelper {
 					? $result['error']['reason']
 					: _('Unknown error');
 
-			error(_s('Elasticsearch error: %1$s.', $error));
+			error(_s('Elasticsearch error: %1$s.', $error), true);
 
 			return [];
 		}
 
-		// 记录 scroll_id 供后续 scroll 请求使用
 		if (array_key_exists('_scroll_id', $result)) {
 			self::$scroll_id = $result['_scroll_id'];
 			self::$scrolls[self::$scroll_id] = true;
 		}
 
 		switch ($parse_as) {
+			// Return aggregations only.
 			case ELASTICSEARCH_RESPONSE_AGGREGATION:
 				if (array_key_exists('aggregations', $result) && is_array($result['aggregations'])) {
 					return $result['aggregations'];
 				}
 				break;
 
+			// Return documents only.
 			case ELASTICSEARCH_RESPONSE_DOCUMENTS:
 				if (array_key_exists('hits', $result) && array_key_exists('hits', $result['hits'])) {
 					$values = [];
@@ -231,6 +218,7 @@ class CElasticsearchHelper {
 				}
 				break;
 
+			// Return result "as is".
 			case ELASTICSEARCH_RESPONSE_PLAIN:
 				return $result;
 		}
@@ -239,17 +227,17 @@ class CElasticsearchHelper {
 	}
 
 	/**
-	 * 向 Elasticsearch 查询添加过滤条件。
-	 * 跳过文本类型字段和空值。
+	 * Add filters to Elasticsearch query.
 	 *
-	 * @param array $schema   DB 模式
-	 * @param array $query    Elasticsearch 查询
-	 * @param array $options  过滤选项
+	 * @param array $schema   DB schema
+	 * @param array $query    Elasticsearch query.
+	 * @param array $options  Filtering options.
 	 *
-	 * @return array
+	 * @return array    Elasticsearch query with added filtering
 	 */
 	public static function addFilter($schema, $query, $options) {
 		foreach ($options['filter'] as $field => $value) {
+			// Skip missing fields, textual fields (different mapping is needed for exact matching) and empty values.
 			if ($value === null || !array_key_exists($field, $schema['fields'])
 					|| $schema['fields'][$field]['type']
 						& (DB::FIELD_TYPE_CHAR | DB::FIELD_TYPE_TEXT | DB::FIELD_TYPE_NCLOB)) {
@@ -275,14 +263,13 @@ class CElasticsearchHelper {
 	}
 
 	/**
-	 * 向 Elasticsearch 查询添加搜索条件。
-	 * 支持通配符匹配和排除搜索。
+	 * Add search criteria to Elasticsearch query.
 	 *
-	 * @param array $schema
-	 * @param array $query
-	 * @param array $options
+	 * @param array $schema     DB schema
+	 * @param array $query      Elasticsearch query
+	 * @param array $options    search options
 	 *
-	 * @return array
+	 * @return array    Elasticsearch query with added search criteria
 	 */
 	public static function addSearch($schema, $query, $options) {
 		$start = $options['startSearch'] ? '' : '*';
@@ -297,6 +284,7 @@ class CElasticsearchHelper {
 		}
 
 		foreach ($options['search'] as $field => $value) {
+			// Skip missing fields, non textual fields and empty values.
 			if ($value === null || !array_key_exists($field, $schema['fields'])
 					|| ($schema['fields'][$field]['type']
 						& (DB::FIELD_TYPE_TEXT | DB::FIELD_TYPE_NCLOB | DB::FIELD_TYPE_CHAR)) == 0) {
@@ -335,15 +323,16 @@ class CElasticsearchHelper {
 	}
 
 	/**
-	 * 向 Elasticsearch 查询添加排序条件。
+	 * Add sorting criteria to Elasticsearch query.
 	 *
-	 * @param array $query
-	 * @param array $options
+	 * @param array $query    Elasticsearch query.
+	 * @param array $options  Sorting options.
 	 *
-	 * @return array
+	 * @return array    Elasticsearch query with added sorting options
 	 */
 	public static function addSort($query, $options) {
 		foreach ($options['sortfield'] as $i => $sortfield) {
+			// Add sort field to order.
 			if (is_array($options['sortorder'])) {
 				$sortorder = array_key_exists($i, $options['sortorder']) ? $options['sortorder'][$i] : ZBX_SORT_UP;
 			}

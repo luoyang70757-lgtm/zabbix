@@ -14,101 +14,80 @@
 **/
 
 
-/**
- * Zabbix API 服务基类。
- *
- * 所有具体 API 服务（CHost、CItem、CTrigger 等）均继承此类。
- * 提供了数据库 CRUD 操作的核心基础设施：
- *
- * 核心属性：
- * - $tableName / $tableAlias / $pk: 数据库表名、别名和主键
- * - $sortColumns: 允许排序的字段列表
- * - ACCESS_RULES / OUTPUT_FIELDS: 子类定义访问规则和输出字段约束
- * - $userData: 当前认证用户的数据
- *
- * 核心功能：
- * - SQL 查询构造：createSelectQuery / createSelectQueryParts / createSelectQueryFromParts
- * - 过滤/排序/输出选项处理：applyQueryFilterOptions / applyQuerySortOptions / applyQueryOutputOptions
- * - 关联对象加载：addRelatedObjects（需子类实现）
- * - 审计日志：addAuditLog / addAuditBulk（旧版）
- * - 参数校验：checkObjectIds / checkUnsupportedFields / checkNoParameters 等
- */
 class CApiService {
 
 	/**
-	 * 当前认证用户的数据。
+	 * Authorized user data.
 	 *
 	 * @var array
 	 */
 	public static $userData;
 
-	/** @var array 方法的访问规则定义 */
 	public const ACCESS_RULES = [];
-	/** @var array 允许输出的字段 */
 	public const OUTPUT_FIELDS = [];
 
 	/**
-	 * 数据库表名。
+	 * The name of the table.
 	 *
 	 * @var string
 	 */
 	protected $tableName;
 
 	/**
-	 * 数据库表别名（默认为 't'）。
+	 * The alias of the table.
 	 *
 	 * @var string
 	 */
 	protected $tableAlias = 't';
 
 	/**
-	 * 主键字段名。
+	 * The name of the field used as a private key.
 	 *
 	 * @var string
 	 */
 	protected $pk;
 
 	/**
-	 * 允许排序的字段列表。
+	 * An array of field that can be used for sorting.
 	 *
 	 * @var array
 	 */
 	protected $sortColumns = [];
 
 	/**
-	 * 所有 API 都支持的全局 get() 选项。
+	 * An array of allowed get() options that are supported by all APIs.
 	 *
 	 * @var array
 	 */
 	protected $globalGetOptions = [];
 
 	/**
-	 * 当前 API 允许的所有 get() 选项。
+	 * An array containing all of the allowed get() options for the current API.
 	 *
 	 * @var array
 	 */
 	protected $getOptions = [];
 
 	/**
-	 * 错误消息数组。
+	 * An array containing all of the error strings.
 	 *
 	 * @var array
 	 */
 	protected $errorMessages = [];
 
 	public function __construct() {
-		// 设置表的主键
+		// set the PK of the table
 		$this->pk = $this->pk($this->tableName());
 
 		$this->globalGetOptions = [
-			// 过滤相关选项
+			// filter
 			'filter'				=> null,
 			'search'				=> null,
 			'searchByAny'			=> null,
 			'startSearch'			=> false,
 			'excludeSearch'			=> false,
 			'searchWildcardsEnabled'=> null,
-			// 输出相关选项
+			// output
 			'output'				=> API_OUTPUT_EXTEND,
 			'countOutput'			=> false,
 			'groupCount'			=> false,
@@ -119,7 +98,7 @@ class CApiService {
 	}
 
 	/**
-	 * 返回对象所在数据库表的名称。
+	 * Returns the name of the database table that contains the objects.
 	 *
 	 * @return string
 	 */
@@ -128,7 +107,7 @@ class CApiService {
 	}
 
 	/**
-	 * 返回数据库表的别名。
+	 * Returns the alias of the database table that contains the objects.
 	 *
 	 * @return string
 	 */
@@ -137,10 +116,11 @@ class CApiService {
 	}
 
 	/**
-	 * 返回包含别名的表标识符（如 "hosts h"）。
+	 * Returns the table name with the table alias. If the $tableName and $tableAlias
+	 * parameters are not given, the name and the alias of the current table will be used.
 	 *
-	 * @param string $tableName  表名（不传则使用当前表名）
-	 * @param string $tableAlias 别名（不传则使用当前表别名）
+	 * @param string $tableName
+	 * @param string $tableAlias
 	 *
 	 * @return string
 	 */
@@ -152,10 +132,11 @@ class CApiService {
 	}
 
 	/**
-	 * 为字段名添加表别名前缀（如 'h.hostid'）。
+	 * Prepends the table alias to the given field name. If no $tableAlias is given,
+	 * the alias of the current table will be used.
 	 *
-	 * @param string $fieldName  字段名
-	 * @param string $tableAlias 表别名（不传则使用当前表别名）
+	 * @param string $fieldName
+	 * @param string $tableAlias
 	 *
 	 * @return string
 	 */
@@ -166,9 +147,10 @@ class CApiService {
 	}
 
 	/**
-	 * 返回主键字段名。可传入 $tableName 获取指定表的主键。
+	 * Returns the name of the field that's used as a private key. If the $tableName is not given,
+	 * the PK field of the given table will be returned.
 	 *
-	 * @param string $tableName 表名
+	 * @param string $tableName;
 	 *
 	 * @return string
 	 */
@@ -183,7 +165,8 @@ class CApiService {
 	}
 
 	/**
-	 * 返回引用主键的选项名（如主键为 hostid，则返回 'hostids'）。
+	 * Returns the name of the option that refers to the PK column. If the $tableName parameter
+	 * is not given, the Pk option of the current table will be returned.
 	 *
 	 * @param string $tableName
 	 *
@@ -194,9 +177,10 @@ class CApiService {
 	}
 
 	/**
-	 * 获取数据库表的 schema 信息。
+	 * Returns an array that describes the schema of the database table. If no $tableName
+	 * is given, the schema of the current table will be returned.
 	 *
-	 * @param $tableName 表名（不传则使用当前表）
+	 * @param $tableName;
 	 *
 	 * @return array
 	 */
@@ -207,10 +191,11 @@ class CApiService {
 	}
 
 	/**
-	 * 检查表是否包含指定字段。
+	 * Returns true if the table has the given field. If no $tableName is given,
+	 * the current table will be used.
 	 *
-	 * @param string $fieldName 字段名
-	 * @param string $tableName 表名（不传则使用当前表）
+	 * @param string $fieldName
+	 * @param string $tableName
 	 *
 	 * @return boolean
 	 */
@@ -221,7 +206,7 @@ class CApiService {
 	}
 
 	/**
-	 * 返回翻译后的错误消息。
+	 * Returns a translated error message.
 	 *
 	 * @param $id
 	 *
@@ -232,10 +217,10 @@ class CApiService {
 	}
 
 	/**
-	 * 向 output 选项中添加指定字段（如果尚未包含）。
+	 * Adds the given fields to the "output" option if it's not already present.
 	 *
-	 * @param string $output 当前的输出选项
-	 * @param array  $fields 要添加的字段列表
+	 * @param string $output
+	 * @param array $fields        either a single field name, or an array of fields
 	 *
 	 * @return mixed
 	 */
@@ -253,10 +238,10 @@ class CApiService {
 	}
 
 	/**
-	 * 检查指定字段是否在 output 参数中被请求。
+	 * Returns true if the given field is requested in the output parameter.
 	 *
-	 * @param $field  字段名
-	 * @param $output 输出选项（API_OUTPUT_EXTEND / API_OUTPUT_COUNT / null / 字段数组）
+	 * @param $field
+	 * @param $output
 	 *
 	 * @return bool
 	 */
@@ -278,11 +263,11 @@ class CApiService {
 	}
 
 	/**
-	 * 删除对象中未被 output 请求的额外字段。
+	 * Unset those fields of the objects, which are not requested for the $output.
 	 *
-	 * @param array        $objects 对象数组
-	 * @param array        $fields  可能存在的所有字段
-	 * @param string|array $output  请求的输出选项
+	 * @param array        $objects
+	 * @param array        $fields
+	 * @param string|array $output   requested output
 	 *
 	 * @return array
 	 */
@@ -309,15 +294,15 @@ class CApiService {
 	}
 
 	/**
-	 * 为给定对象创建关系映射。
+	 * Creates a relation map for the given objects.
 	 *
-	 * 如果提供了 $table 参数，则从数据库表加载关系；
-	 * 否则直接从基础对象的属性构建映射。
+	 * If the $table parameter is set, the relations will be loaded from a database table, otherwise the map will be
+	 * built from two base object properties.
 	 *
-	 * @param array  $objects       基础对象哈希表
-	 * @param string $baseField     基础对象 ID 字段
-	 * @param string $foreignField  关联对象 ID 字段
-	 * @param string $table         关系表名（不传则从对象属性构建）
+	 * @param array  $objects			a hash of base objects
+	 * @param string $baseField			the base object ID field
+	 * @param string $foreignField		the related objects ID field
+	 * @param string $table				table to load the relation from
 	 *
 	 * @return CRelationMap
 	 */
@@ -346,12 +331,13 @@ class CApiService {
 	}
 
 	/**
-	 * 根据给定的 API 选项为指定表构建 SQL SELECT 查询，执行并返回结果。
+	 * Constructs an SQL SELECT query for a specific table from the given API options, executes it and returns
+	 * the result.
 	 *
-	 * 支持 'preservekeys' 选项：为 true 时以主键作为结果数组的键。
+	 * TODO: add global 'countOutput' support
 	 *
-	 * @param string $tableName 表名
-	 * @param array  $options   查询选项
+	 * @param string $tableName
+	 * @param array  $options
 	 *
 	 * @return array
 	 */
@@ -376,10 +362,10 @@ class CApiService {
 	}
 
 	/**
-	 * 根据选项数组创建 SQL SELECT 查询。
+	 * Creates an SQL SELECT query from the given options.
 	 *
-	 * @param string $tableName 表名
-	 * @param array  $options   查询选项
+	 * @param string $tableName
+	 * @param array  $options
 	 *
 	 * @return string
 	 */
@@ -390,16 +376,13 @@ class CApiService {
 	}
 
 	/**
-	 * 根据选项构建 SQL 查询部件数组。
+	 * Builds an SQL parts array from the given options.
 	 *
-	 * 依次调用 applyQueryFilterOptions（过滤）、applyQueryOutputOptions（输出）、
-	 * applyQuerySortOptions（排序）来构建 SELECT/FROM/WHERE/GROUP/ORDER 部件。
+	 * @param string $tableName
+	 * @param string $tableAlias
+	 * @param array  $options
 	 *
-	 * @param string $tableName  表名
-	 * @param string $tableAlias 表别名
-	 * @param array  $options    查询选项
-	 *
-	 * @return array SQL 部件数组
+	 * @return array		The resulting SQL parts array
 	 */
 	protected function createSelectQueryParts($tableName, $tableAlias, array $options) {
 		// extend default options
@@ -457,13 +440,11 @@ class CApiService {
 	}
 
 	/**
-	 * 将 SQL 部件数组组装为完整的 SELECT 查询语句。
+	 * Creates a SELECT SQL query from the given SQL parts array.
 	 *
-	 * 处理 SELECT、FROM、LEFT JOIN、WHERE、GROUP BY、ORDER BY 各子句的拼接。
+	 * @param array $sqlParts	An SQL parts array
 	 *
-	 * @param array $sqlParts SQL 部件数组
-	 *
-	 * @return string 完整的 SQL 查询语句
+	 * @return string			The resulting SQL query
 	 */
 	protected static function createSelectQueryFromParts(array $sqlParts) {
 		$sql_left_join = '';
@@ -499,19 +480,16 @@ class CApiService {
 	}
 
 	/**
-	 * 修改 SQL 部件以实现所有输出相关选项。
+	 * Modifies the SQL parts to implement all the output related options.
 	 *
-	 * 处理 countOutput（计数）、groupBy（分组）、自定义 output（指定字段）、
-	 * API_OUTPUT_EXTEND（所有字段）等选项。
-	 *
-	 * @param string $table_name  表名
-	 * @param string $table_alias 表别名
-	 * @param array  $options     查询选项
-	 * @param array  $sql_parts   SQL 部件数组
+	 * @param string $table_name
+	 * @param string $table_alias
+	 * @param array  $options
+	 * @param array  $sql_parts
 	 *
 	 * @throws Exception
 	 *
-	 * @return array 处理后的 SQL 部件数组
+	 * @return array  The resulting SQL parts array.
 	 */
 	protected function applyQueryOutputOptions(string $table_name, string $table_alias, array $options,
 			array $sql_parts) {
@@ -655,16 +633,14 @@ class CApiService {
 	}
 
 	/**
-	 * 修改 SQL 部件以实现所有过滤相关选项。
+	 * Modifies the SQL parts to implement all of the filter related options.
 	 *
-	 * 处理主键过滤（pks）、filter 过滤、search 搜索等条件。
+	 * @param string $tableName
+	 * @param string $tableAlias
+	 * @param array $options
+	 * @param array $sqlParts
 	 *
-	 * @param string $tableName  表名
-	 * @param string $tableAlias 表别名
-	 * @param array  $options    查询选项
-	 * @param array  $sqlParts   SQL 部件数组
-	 *
-	 * @return array SQL 部件数组
+	 * @return array		The resulting SQL parts array
 	 */
 	protected function applyQueryFilterOptions($tableName, $tableAlias, array $options, array $sqlParts) {
 		$pkOption = $this->pkOption($tableName);
@@ -690,17 +666,15 @@ class CApiService {
 	}
 
 	/**
-	 * 修改 SQL 部件以实现排序相关选项。
+	 * Modifies the SQL parts to implement all the sorting related options.
+	 * Sorting is currently only supported for CApiService::get() methods.
 	 *
-	 * 仅支持 CApiService::get() 方法中使用。检查 sortfield 是否在允许的排序列中，
-	 * 支持多字段排序和升序/降序。
+	 * @param string $table_name
+	 * @param string $table_alias
+	 * @param array  $options
+	 * @param array  $sql_parts
 	 *
-	 * @param string $table_name  表名
-	 * @param string $table_alias 表别名
-	 * @param array  $options     查询选项
-	 * @param array  $sql_parts   SQL 部件数组
-	 *
-	 * @throws APIException 当排序字段不在允许列表中时抛出
+	 * @throws APIException
 	 *
 	 * @return array
 	 */
@@ -823,18 +797,15 @@ class CApiService {
 	}
 
 	/**
-	 * 将 "select*" 选项请求的关联对象添加到结果集中。
+	 * Adds the related objects requested by "select*" options to the resulting object set.
 	 *
-	 * 该方法需要在每个具体 API 服务中重写以实现特定的关联对象加载逻辑。
-	 * 例如，CHost 的 addRelatedObjects 会加载主机对应的接口、标签、宏等关联数据。
+	 * @param array $options
+	 * @param array $result   An object hash with PKs as keys.
 	 *
-	 * @param array $options 请求选项（包含 selectHosts、selectTriggers 等）
-	 * @param array $result  以主键为键的结果对象哈希表
-	 *
-	 * @return array
+	 * @return array mixed
 	 */
 	protected function addRelatedObjects(array $options, array $result) {
-		// 每个 API 类需单独实现
+		// must be implemented in each API separately
 
 		return $result;
 	}
@@ -947,13 +918,13 @@ class CApiService {
 	}
 
 	/**
-	 * 校验每个对象都包含有效的 ID。
+	 * Checks that each object has a valid ID.
 	 *
-	 * @param array  $objects         对象数组
-	 * @param string $idField         包含 ID 的字段名
-	 * @param string $messageRequired 缺少 ID 时的错误消息
-	 * @param string $messageEmpty    ID 为空时的错误消息
-	 * @param string $messageInvalid  ID 无效时的错误消息
+	 * @param array $objects
+	 * @param $idField			name of the field that contains the id
+	 * @param $messageRequired	error message if no ID is given
+	 * @param $messageEmpty		error message if the ID is empty
+	 * @param $messageInvalid	error message if the ID is invalid
 	 */
 	protected function checkObjectIds(array $objects, $idField, $messageRequired, $messageEmpty, $messageInvalid) {
 		$idValidator = new CIdValidator([
@@ -1015,33 +986,31 @@ class CApiService {
 	}
 
 	/**
-	 * 抛出 API 异常。
+	 * Throws an API exception.
 	 *
-	 * @param int    $code  错误码（ZBX_API_ERROR_* 常量）
-	 * @param string $error 错误消息
+	 * @param int    $code
+	 * @param string $error
 	 */
 	protected static function exception($code = ZBX_API_ERROR_INTERNAL, $error = '') {
 		throw new APIException($code, $error);
 	}
 
 	/**
-	 * 触发废弃通知。当使用了已废弃的参数或方法时调用。
+	 * Triggers a deprecated notice. Should be called when a deprecated parameter or method is used.
+	 * The notice will not be displayed in the result returned by an API method.
 	 *
-	 * @param string $error 错误描述文本
+	 * @param string $error		error text
 	 */
 	protected function deprecated($error) {
 		trigger_error($error, E_USER_DEPRECATED);
 	}
 
 	/**
-	 * 将过滤条件应用到 SQL 查询部件中。
+	 * Apply filter conditions to sql built query.
 	 *
-	 * 根据字段类型（INT、ID、UINT、FLOAT、字符串）自动选择合适的
-	 * 数据库条件函数（dbConditionInt、dbConditionId、dbConditionString 等）。
-	 *
-	 * @param string $table    表名和别名（如 "hosts h"）
-	 * @param array  $options  查询选项
-	 * @param array  $sqlParts SQL 部件数组（引用传递，直接修改）
+	 * @param string $table
+	 * @param array  $options
+	 * @param array  $sqlParts
 	 *
 	 * @return bool
 	 */
@@ -1240,13 +1209,12 @@ class CApiService {
 	}
 
 	/**
-	 * 从数据库获取数据（支持后处理过滤）。
+	 * Fetch data from DB.
+	 * If post SQL filtering is necessary, several queries will be executed. SQL limit is calculated so that minimum
+	 * amount of queries would be executed and minimum amount of unnecessary data retrieved.
 	 *
-	 * 如果需要进行 SQL 后处理过滤（如权限过滤），则会执行多次查询，
-	 * SQL limit 会在每次查询中动态调整，以最少查询次数获取足够数据。
-	 *
-	 * @param string $query   SQL 查询语句
-	 * @param array  $options API 调用参数
+	 * @param string $query		SQL query
+	 * @param array  $options	API call parameters
 	 *
 	 * @return array
 	 */
@@ -1301,14 +1269,11 @@ class CApiService {
 	}
 
 	/**
-	 * 检查是否需要进行 SQL 后处理过滤。
+	 * Checks if post SQL filtering necessary.
 	 *
-	 * 当某些过滤条件无法在 SQL 中实现时（如权限过滤），返回 true。
-	 * 需在子类中重写以实现特定逻辑。
+	 * @param array $options	API call parameters
 	 *
-	 * @param array $options API 调用参数
-	 *
-	 * @return bool
+	 * @return bool				true if filtering necessary false otherwise
 	 */
 	protected function requiresPostSqlFiltering(array $options) {
 		// must be implemented in each API separately
@@ -1345,12 +1310,12 @@ class CApiService {
 	}
 
 	/**
-	 * 添加审计日志记录。
+	 * Add audit log records.
 	 *
-	 * @param int   $action      CAudit::ACTION_*（ADD/UPDATE/DELETE/LOGIN 等）
-	 * @param int   $resource    CAudit::RESOURCE_*（USER/HOST/ITEM/TRIGGER 等）
-	 * @param array $objects     操作后的对象数据（可选）
-	 * @param array $objects_old 操作前的对象数据（可选，仅更新时需要）
+	 * @param int   $action       CAudit::ACTION_*
+	 * @param int   $resource     CAudit::RESOURCE_*
+	 * @param array $objects      (optional)
+	 * @param array $objects_old  (optional)
 	 */
 	protected static function addAuditLog(int $action, int $resource, array $objects = [],
 			array $objects_old = []): void {
@@ -1376,11 +1341,11 @@ class CApiService {
 	}
 
 	/**
-	 * 检查当前用户是否有指定访问规则的权限。
+	 * Check access to specific access rule.
 	 *
-	 * @param string $rule_name 规则名称
+	 * @param string $rule_name  Rule name.
 	 *
-	 * @return bool 有权限返回 true，否则返回 false
+	 * @return bool  Returns true if user has access to specified rule, and false otherwise.
 	 *
 	 * @throws Exception
 	 */
@@ -1389,7 +1354,7 @@ class CApiService {
 	}
 
 	/**
-	 * 返回用户会话 ID 或 API 令牌。
+	 * Return user session ID or user API token.
 	 *
 	 * @return string
 	 */

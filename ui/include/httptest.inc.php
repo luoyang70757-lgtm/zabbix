@@ -13,27 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * Web 场景（HTTP Test）函数库
- *
- * 本文件提供 Zabbix Web 监控（HTTP 测试/场景）的配置和展示函数。
- * Web 场景用于模拟用户访问网站的行为，监控网站的可用性和响应时间。
- *
- * 提供的函数：
- *   - httptest_authentications()    —— HTTP 认证类型常量转可读字符串
- *   - httptest_status2str()         —— Web 场景状态常量转可读字符串
- *   - httptest_status2style()       —— Web 场景状态转 CSS 样式
- *   - deleteHistoryByHttpTestIds()  —— 按 Web 场景 ID 删除历史和趋势数据
- *   - get_httptest_form()           —— 获取 Web 场景编辑表单
- *   - get_httpstep_form()           —— 获取 Web 场景步骤编辑表单
- *   - httptest_retrieve_mode2str()  —— 获取模式号转字符串
- *   - httptest_request_method2str() —— 请求方法类型转字符串
- *   - httptest_post_type2str()      —— POST 类型转字符串
- *   - httptest_field_type2str()     —— 字段类型转字符串
- *
- * 加载时机：由 Web 场景配置页面加载。依赖 defines.inc.php 和 items.inc.php。
- */
-
 
 require_once dirname(__FILE__).'/defines.inc.php';
 require_once dirname(__FILE__).'/items.inc.php';

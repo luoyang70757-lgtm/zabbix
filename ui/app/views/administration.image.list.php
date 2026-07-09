@@ -18,15 +18,8 @@
  * @var CView $this
  */
 
-/**
- * 图片列表页面（图标 / 背景图共用）
- *
- * 页面结构：类型选择下拉（图标/背景）+ 创建按钮 + 网格布局展示图片缩略图（每行5个）+ 懒加载
- * 控制器：CControllerImageList - 按 imagetype 提供图片列表数据
- */
 $this->includeJsFile('administration.image.list.js.php');
 
-// 页面URL和标题
 $page_url = (new CUrl('zabbix.php'))->setArgument('action', 'image.list');
 $html_page = (new CHtmlPage())
 	->setTitle(_('Images'))
@@ -36,7 +29,6 @@ $html_page = (new CHtmlPage())
 		(new CForm())
 			->setAction($page_url->getUrl())
 			->addItem((new CList())
-				// 类型选择：图标 / 背景
 				->addItem([
 					new CLabel(_('Type'), 'label-imagetype'),
 					(new CDiv())->addClass(ZBX_STYLE_FORM_INPUT_MARGIN),
@@ -58,7 +50,6 @@ $html_page = (new CHtmlPage())
 							->getUrl()
 						)
 				])
-				// 创建按钮：根据类型显示不同文本
 				->addItem(
 					(new CSimpleButton(
 						$data['imagetype'] == IMAGE_TYPE_ICON ? _('Create icon') : _('Create background')
@@ -73,7 +64,6 @@ $html_page = (new CHtmlPage())
 			->setAttribute('aria-label', _('Content controls'))
 	);
 
-// 图片网格展示
 if (!$data['images']) {
 	$html_page->addItem(new CTableInfo());
 }
@@ -130,7 +120,6 @@ else {
 
 $html_page->show();
 
-// JS 懒加载初始化
 (new CScriptTag('
 	view.init('.json_encode([
 		'load_images' => count($data['images'])

@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * CDocHelper - Zabbix 帮助文档链接辅助类
- *
- * 定义所有 Zabbix UI 页面到官方文档手册路径的映射常量。
- * 每个常量对应 Zabbix 文档中的一个锚点路径（相对于版本号/语言手册）。
- * getUrl() 方法根据 Zabbix 版本号构建完整的文档 URL，
- * 如果系统已重新品牌化则返回空字符串（隐藏帮助链接）。
- */
 class CDocHelper {
 
 	const ADMINISTRATION_ACTIONLOG_LIST =						'web_interface/frontend_sections/reports/action_log';
@@ -170,14 +162,6 @@ class CDocHelper {
 	const USERS_USERROLE_EDIT =									'web_interface/frontend_sections/users/user_roles#default-user-roles';
 	const USERS_USERROLE_LIST =									'web_interface/frontend_sections/users/user_roles';
 
-	/**
-	 * 根据文档路径构建完整的帮助 URL。
-	 * 如果系统已品牌化则返回空字符串，否则根据 ZABBIX_VERSION 构建官方文档链接。
-	 *
-	 * @param string $path  文档相对路径（如 web_interface/frontend_sections/...）
-	 *
-	 * @return string
-	 */
 	public static function getUrl($path): string {
 		if (CBrandHelper::isRebranded()) {
 			return '';

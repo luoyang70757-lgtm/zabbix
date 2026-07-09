@@ -19,12 +19,6 @@
  * @var array $data
  */
 
-/**
- * API令牌列表页面（管理视图）
- *
- * 页面结构：过滤器（名称/用户/过期天数/创建者/状态）+ 令牌列表表格（名称/用户/过期/创建时间/创建者/最后访问/状态）+ 批量操作（启用/禁用/删除）
- * 控制器：CControllerTokenList - 提供所有 API 令牌数据
- */
 if ($data['uncheck']) {
 	uncheckTableRows('token');
 }
@@ -32,7 +26,6 @@ if ($data['uncheck']) {
 $this->includeJsFile('administration.token.list.js.php');
 $this->addJsFile('class.calendar.js');
 
-// 过滤器：按名称、用户、过期天数、创建者、状态筛选
 $filter = (new CFilter())
 	->setResetUrl((new CUrl('zabbix.php'))->setArgument('action', 'token.list'))
 	->addVar('action', 'token.list')
@@ -118,7 +111,6 @@ $token_form = (new CForm())
 	->addVar('action_src', 'token.list')
 	->setName('token_form');
 
-// 令牌列表表格
 $token_table = (new CTableInfo())
 	->setHeader([
 		(new CColHeader(
@@ -198,7 +190,6 @@ foreach ($data['tokens'] as $token) {
 	]);
 }
 
-// 批量操作：启用/禁用/删除
 $token_form->addItem([
 	$token_table,
 	new CActionButtonList('action', 'tokenids', [
@@ -228,7 +219,6 @@ $html_page
 	->addItem($token_form)
 	->show();
 
-// JS 初始化
 (new CScriptTag('view.init();'))
 	->setOnDocumentReady()
 	->show();

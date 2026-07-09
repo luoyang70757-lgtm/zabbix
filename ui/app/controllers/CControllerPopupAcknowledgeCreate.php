@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 确认创建弹出窗口控制器。
- *
- * 对应菜单：监控 -> 问题（右键确认操作）
- * 动作名称：popup.acknowledge.create
- * 渲染页面：弹出窗口（Popup），用于创建问题确认
- *
- * doAction() 逻辑：
- * 验证问题确认参数（消息、关闭问题、严重级别变更等），调用 API 创建确认记录，返回操作结果。
- */
 class CControllerPopupAcknowledgeCreate extends CController {
 
 	/**

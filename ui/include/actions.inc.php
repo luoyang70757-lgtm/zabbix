@@ -13,57 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 动作（Actions）处理函数库
- *
- * 本文件是 Zabbix 动作系统的核心函数库，提供动作条件、操作步骤的翻译、
- * 格式化和展示功能。动作用于定义当监控事件发生时系统自动执行的响应，
- * 包括发送消息、执行远程命令、添加/移除主机等。
- *
- * 主要函数分组：
- *   1. 常量到字符串转换：
- *      - condition_operator2str()     —— 条件操作符转字符串
- *      - condition_type2str()         —— 条件类型转字符串
- *      - operation_type2str()         —— 操作类型转字符串
- *      - eventType()                  —— 事件类型转字符串
- *      - discovery_object2str()       —— 发现对象转字符串
- *
- *   2. 动作条件/操作数据格式化与展示：
- *      - actionConditionValueToString()       —— 将动作条件的 ID 值解析为可读名称
- *      - getConditionDescription()            —— 生成动作条件的 HTML 描述
- *      - getActionOperationData()             —— 收集操作中引用的媒介、用户、主机组等数据
- *      - getActionOperationDescriptions()     —— 生成操作步骤的 HTML 描述文本
- *
- *   3. 动作条件与操作的配置：
- *      - get_conditions_by_eventsource()      —— 获取指定事件源支持的条件类型列表
- *      - get_operators_by_conditiontype()     —— 获取指定条件类型支持的操作符列表
- *      - getAllowedOperations()               —— 获取指定事件源允许的操作类型
- *      - count_operations_delay()             —— 计算各升级步骤的延迟时间
- *      - sortOperations()                     —— 对操作步骤进行排序
- *
- *   4. 事件动作图标与弹窗：
- *      - getEventsActionsIconsData()          —— 获取事件动作图标所需数据
- *      - getEventsSuppressions() / getEventsMessages() / getEventsSeverityChanges() / getEventsAlertsOverview()
- *      - makeEventActionsIcons()              —— 创建事件操作列的所有图标
- *      - makeEventSuppressionsProblemIcon()   —— 抑制图标
- *      - makeEventMessagesIcon()              —— 消息图标
- *      - makeEventSeverityChangesIcon()       —— 严重级别变更图标
- *      - makeEventActionsIcon()               —— 动作统计图标
- *
- *   5. 事件详情页动作表格：
- *      - getEventDetailsActions()             —— 获取事件详情页动作数据
- *      - getSingleEventActions()              —— 单个事件的所有动作（自动+手动）
- *      - makeEventActionsTable()              —— 事件动作表格（概览）
- *      - makeEventDetailsActionsTable()       —— 事件详情页动作表格
- *      - makeEventHistoryTable()              —— 事件更新历史表格
- *      - makeActionTableUser() / makeEventDetailsTableUser() —— 生成动作表格中的用户列
- *      - makeActionTableIcon()                —— 生成动作类型图标
- *      - makeActionTableStatus()              —— 生成动作状态标签
- *      - makeActionTableInfo()                —— 生成动作信息图标
- *
- * 加载时机：由事件详情页、问题列表页、仪表盘等需要展示动作信息的页面加载。
- */
-
 
 function condition_operator2str($operator = null) {
 	$operators = [

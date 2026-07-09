@@ -14,17 +14,6 @@
 **/
 
 
-/**
- * 仪表盘小部件编辑控制器。
- *
- * 对应菜单：监控 -> 仪表盘（弹出窗口）
- * 动作名称：dashboard.widget.edit
- * 渲染页面：弹出窗口（Popup），用于编辑仪表盘小部件配置
- *
- * doAction() 逻辑：
- * 根据小部件类型加载对应的配置表单（CWidgetForm），传入已有配置数据供用户编辑。
- */
-
 use Zabbix\Core\{
 	CModule,
 	CWidget

@@ -13,25 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 历史数据/最新数据页面（History and Latest Data - history.php）
- *
- * 页面用途：显示监控项的历史值和最新值。支持多种显示模式：
- *           HISTORY_GRAPH - 图表视图，HISTORY_VALUES - 值列表视图，
- *           HISTORY_LATEST - 最新数据视图，HISTORY_BATCH_GRAPH - 批量图表视图。
- *           支持纯文本输出（plaintext）和内置的时间段筛选。
- * URL 路径：/history.php?action=<mode>&itemids[]=<id>
- * 请求参数（主要）：
- *   - action:       显示模式（HISTORY_GRAPH/HISTORY_VALUES/HISTORY_LATEST/HISTORY_BATCH_GRAPH）
- *   - itemids[]:    监控项 ID 数组
- *   - from/to:      时间范围
- *   - plaintext:    纯文本模式
- *   - graphtype:    图表类型（HISTORY_BATCH_GRAPH 模式下）
- *   - filter:       文本过滤条件
- *   - mark_color:   标记颜色
- * 请求流程：
- *   1. 字段验证 -> 2. 获取监控项及权限 -> 3. 过滤数值类型 -> 4. 渲染对应视图
- */
 
 require_once dirname(__FILE__).'/include/config.inc.php';
 require_once dirname(__FILE__).'/include/items.inc.php';

@@ -19,13 +19,6 @@
  * @var array $data
  */
 
-/**
- * 连接器编辑弹窗
- *
- * 页面结构：表单 —— 名称/协议/数据类型/URL/标签过滤/信息类型/HTTP认证/高级配置（最大记录/并发/重试/超时/代理/SSL）/描述/启用
- * 返回 JSON 格式 {header, body, buttons, script_inline} 渲染弹窗
- * 控制器：CControllerConnectorEdit - 新建或编辑连接器
- */
 $form = (new CForm('post'))
 	->addItem((new CVar(CSRF_TOKEN_NAME, CCsrfTokenHelper::get('connector')))->removeId())
 	->setId('connector-form')
@@ -203,7 +196,6 @@ $form_grid = (new CFormGrid())
 				->setWidth(ZBX_TEXTAREA_STANDARD_WIDTH)
 		))->addClass('js-field-token')
 	])
-	// 高级配置
 	->addItem(
 		(new CFormFieldsetCollapsible(_('Advanced configuration')))
 			->setId('advanced-configuration')
@@ -335,7 +327,6 @@ $form
 		'))->setOnDocumentReady()
 	);
 
-// 弹窗按钮：新建模式/编辑模式（更新/克隆/删除）
 if ($data['connectorid'] !== null) {
 	$title = _('Connector');
 	$buttons = [
@@ -393,7 +384,6 @@ else {
 	];
 }
 
-// 输出为 JSON 弹窗数据
 $output = [
 	'header' => $title,
 	'doc_url' => CDocHelper::getUrl(CDocHelper::POPUP_CONNECTOR_EDIT),

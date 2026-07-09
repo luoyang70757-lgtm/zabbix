@@ -15,9 +15,7 @@
 
 
 /**
- * Web 场景列表屏幕元素类
- *
- * 在幻灯片/聚合屏幕中显示 Web 监控场景（HTTP 测试）的列表表格。
+ * A class to display Http tests table as a screen element.
  */
 class CScreenHttpTest extends CScreenBase {
 

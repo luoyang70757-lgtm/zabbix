@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 图片删除控制器。
- *
- * 菜单: 管理 → 通用 → 图片
- * Action: image.delete
- * 页面: 处理删除图片请求，成功后重定向到列表页，失败则回编辑页。
- * doAction 逻辑: 调用 API 删除指定图片，根据结果重定向并显示相应的提示消息。
- */
 class CControllerImageDelete extends CController {
 
 	protected function checkInput() {
@@ -44,7 +36,6 @@ class CControllerImageDelete extends CController {
 			return false;
 		}
 
-		// 验证图片是否存在
 		$images = API::Image()->get(['imageids' => $this->getInput('imageid')]);
 		if (!$images) {
 			return false;
@@ -56,11 +47,9 @@ class CControllerImageDelete extends CController {
 	}
 
 	protected function doAction() {
-		// 调用 API 删除图片
 		$result = API::Image()->delete([$this->image['imageid']]);
 
 		if ($result) {
-			// 删除成功：重定向到列表页
 			$response = new CControllerResponseRedirect(
 				(new CUrl('zabbix.php'))
 					->setArgument('action', 'image.list')
@@ -69,7 +58,6 @@ class CControllerImageDelete extends CController {
 			CMessageHelper::setSuccessTitle(_('Image deleted'));
 		}
 		else {
-			// 删除失败：重定向回编辑页
 			$response = new CControllerResponseRedirect(
 				(new CUrl('zabbix.php'))
 					->setArgument('action', 'image.edit')

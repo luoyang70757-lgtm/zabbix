@@ -14,14 +14,7 @@
 **/
 
 
-/**
- * 其他配置参数编辑控制器。
- *
- * 菜单: 管理 → 通用 → 其他
- * Action: miscconfig.edit
- * 页面: 渲染前端杂项配置编辑表单页。
- * doAction 逻辑: 加载各类系统配置参数（URL、发现组、库存模式、告警用户组、SNMP日志、登录限制、URI校验、X-Frame、Vault等），传递到编辑视图。
- */
+class CControllerMiscConfigEdit extends CController {
 
 	protected function init(): void {
 		$this->disableCsrfValidation();

@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 用户配置更新控制器。
- *
- * 对应菜单：全局（AJAX 用户偏好保存）
- * 动作名称：profile.update
- * 渲染页面：无页面（返回 JSON 响应，用于保存用户界面偏好设置）
- *
- * doAction() 逻辑：
- * 保存用户的界面偏好设置（如过滤器折叠状态、列表排序等）到用户配置存储中。
- */
 class CControllerProfileUpdate extends CController {
 
 	protected function checkInput() {

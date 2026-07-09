@@ -13,32 +13,13 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 表单数据处理函数库
- *
- * 本文件提供 Zabbix 前端编辑表单的数据准备和验证函数。主要用于为各类编辑页面
- * （监控项、触发器、自动发现规则等）从请求参数中提取并格式化表单数据。
- *
- * 提供的函数：
- *   - getItemFormData()               —— 获取自动发现规则（LLD rule）编辑表单数据
- *   - getItemFormFields()             —— 获取监控项/发现规则表单的字段配置
- *   - processItemFormData()           —— 处理并验证提交的表单数据
- *   - getTriggerFormData()            —— 获取触发器编辑表单数据
- *   - getTriggerFormFields()          —— 获取触发器表单字段配置
- *   - processTriggerFormData()        —— 处理并验证触发器表单数据
- *   - getGraphPrototypeForm()         —— 获取图形原型编辑表单
- *   - getHostPrototypeForm()          —— 获取主机原型编辑表单
- *
- * 加载时机：由各类编辑页面（如 items.php、triggers.php、host_prototypes.php 等）加载。
- */
-
 
 /**
- * 获取自动发现规则（LLD rule）编辑页面的表单数据。
+ * Get data for LLD rule edit page.
  *
- * @param array $item  LLD 规则已有数据（编辑模式时传入）
+ * @param array $item  LLD rule to take the data from.
  *
- * @return array 完整的表单数据数组
+ * @return array
  */
 function getItemFormData(array $item = []) {
 	// Default script value for browser type items.

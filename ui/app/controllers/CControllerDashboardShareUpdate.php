@@ -15,14 +15,7 @@
 
 
 /**
- * 仪表盘共享更新控制器。
- *
- * 对应菜单：监控 -> 仪表盘
- * 动作名称：dashboard.share.update
- * 渲染页面：无页面（返回 JSON 响应，用于更新仪表盘共享设置）
- *
- * doAction() 逻辑：
- * 更新仪表盘的共享配置（用户和用户组的读写权限），调用 API::Dashboard()->update() 保存。
+ * Controller to update dashboard
  */
 class CControllerDashboardShareUpdate extends CController {
 

@@ -14,18 +14,9 @@
 **/
 
 
-/**
- * CCorrelationHelper - Zabbix 事件关联辅助类
- *
- * 管理事件关联（Event Correlation）功能，包括：
- * - 关联条件类型的定义（旧事件标签、新事件标签、主机组、标签对、标签值）
- * - 关联操作类型（关闭旧事件、关闭新事件）
- * - 操作符与条件类型的映射
- * - 生成关联条件的 HTML 描述
- */
 class CCorrelationHelper {
 	/**
-	 * 将关联条件操作符转换为可读字符串。
+	 * Convert a correlation condition operator to string.
 	 *
 	 * @param int $operator
 	 *
@@ -43,9 +34,9 @@ class CCorrelationHelper {
 	}
 
 	/**
-	 * 获取所有关联条件类型及其翻译名称。
+	 * Returns correlation condition types or one type depending on input.
 	 *
-	 * @return array
+	 * @return array  Returns condition type and it's string translation as array key => value pair.
 	 */
 	public static function getConditionTypes(): array {
 		return [
@@ -59,9 +50,9 @@ class CCorrelationHelper {
 	}
 
 	/**
-	 * 获取所有关联操作类型及其翻译名称。
+	 * Returns correlation operation types or one type depending on input.
 	 *
-	 * @return array
+	 * @return array  Returns operation type and it's string translation as array key => value pair.
 	 */
 	public static function getOperationTypes(): array {
 		return [
@@ -71,11 +62,11 @@ class CCorrelationHelper {
 	}
 
 	/**
-	 * 根据关联条件类型返回支持的操作符列表。
+	 * Return an array of operators supported by the given correlation condition.
 	 *
-	 * @param int $type  关联条件类型
+	 * @param int $type  Correlation condition type.
 	 *
-	 * @return array
+	 * @return array     Returns array of supported operators.
 	 */
 	public static function getOperatorsByConditionType(int $type): array {
 		switch ($type) {
@@ -96,10 +87,10 @@ class CCorrelationHelper {
 	}
 
 	/**
-	 * 生成关联条件的 HTML 描述（用于前端展示）。
+	 * Returns the HTML representation of a correlation condition.
 	 *
-	 * @param array $condition    关联条件数据数组
-	 * @param array $group_names  主机组名称映射（组ID => 组名称）
+	 * @param array $condition    Array of correlation condition data.
+	 * @param array $group_names  Host group names keyed by host group ID.
 	 *
 	 * @return array
 	 */

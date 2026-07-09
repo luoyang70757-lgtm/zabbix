@@ -14,17 +14,6 @@
 **/
 
 
-/**
- * 宏解析器通用基类
- *
- * CMacrosResolver 的父类，包含宏解析的通用功能。提供：
- * - 宏位置提取（getMacroPositions）
- * - 宏数据提取（extractMacros）
- * - 各类宏值获取（主机宏、接口宏、监控项宏、库存宏、表达式宏等）
- * - 触发器表达式解析
- * - 物品键值宏解析
- * 支持用户宏、LLD 宏、表达式宏、数值引用等多种宏类型。
- */
 class CMacrosResolverGeneral {
 
 	/**

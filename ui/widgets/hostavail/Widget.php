@@ -18,11 +18,6 @@ namespace Widgets\HostAvail;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 主机可用性小部件
- *
- * 在仪表盘中显示主机的可用性状态（可用/不可用/未知）。
- */
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {

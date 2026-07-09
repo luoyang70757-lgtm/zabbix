@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 系统警告控制器。
- *
- * 菜单: 全局（页面底部）/ AJAX 请求
- * Action: system.warning
- * 页面: 渲染系统警告消息模态框内容。
- * doAction 逻辑: 恢复定时消息队列，获取当前所有系统消息（警告、错误等），传递给视图渲染。
- */
 class CControllerSystemWarning extends CController {
 
 	protected function init() {

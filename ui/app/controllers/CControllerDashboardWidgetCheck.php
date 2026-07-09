@@ -14,17 +14,6 @@
 **/
 
 
-/**
- * 仪表盘小部件检查控制器。
- *
- * 对应菜单：监控 -> 仪表盘（弹出窗口验证）
- * 动作名称：dashboard.widget.check
- * 渲染页面：无页面（返回 JSON 用于验证小部件配置）
- *
- * doAction() 逻辑：
- * 实例化指定类型的小部件，调用其 validate() 方法验证用户提交的配置数据。
- */
-
 use Zabbix\Core\{
 	CModule,
 	CWidget

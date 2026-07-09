@@ -14,36 +14,17 @@
 **/
 
 
-/**
- * CUploadFile - Zabbix 文件上传辅助类
- *
- * 封装 PHP 文件上传功能，提供对 $_FILES 数组中单个上传文件的面向对象操作。
- * 在构造函数中接受 $_FILES 中单个文件条目，并验证 file_uploads 是否启用。
- *
- * 主要功能：
- * - 读取上传文件内容（getContent）
- * - 获取文件扩展名（getExtension）
- * - 检查文件是否上传成功（isValid）
- * - 验证图片文件大小（validateImageSize，限制 ZBX_MAX_IMAGE_SIZE）
- * - 获取文件上传错误信息（getErrorMessage）
- * - 获取 PHP 配置中的最大上传文件大小（getMaxUploadSize）
- */
 class CUploadFile {
 
-	/** @var string 上传文件的原始文件名 */
 	protected $name;
-	/** @var string 上传文件的 MIME 类型 */
 	protected $type;
-	/** @var string 上传文件的临时路径 */
 	protected $tmp_name;
-	/** @var int 上传错误码（对应 PHP UPLOAD_ERR_* 常量） */
 	protected $error;
-	/** @var int 上传文件大小（字节） */
 	protected $size;
 
 	/**
-	 * 获取 php.ini 中 upload_max_filesize 的值（字节）。
-	 * 如果未配置则返回 PHP 默认值 2M。
+	 * Get upload_max_filesize value in bytes defined in php.ini.
+	 * If value is not defined in php.ini, returns default 2M.
 	 *
 	 * @return int
 	 */
@@ -51,19 +32,18 @@ class CUploadFile {
 		$maxSize = trim(ini_get('upload_max_filesize'));
 
 		if ($maxSize === '') {
-			$maxSize = '2M'; // PHP 默认值
+			$maxSize = '2M'; // PHP default value
 		}
 
 		return str2mem($maxSize);
 	}
 
 	/**
-	 * 构造函数：接受 $_FILES 全局变量中的单个文件条目。
-	 * 如果 php.ini 中 file_uploads 被禁用，则抛出异常。
+	 * Accepts file array from $_FILES global variable.
 	 *
-	 * @throws Exception 当 file_uploads 被禁用时
+	 * @throws Exception if file_uploads are disabled
 	 *
-	 * @param $file $_FILES['field_name'] 数组
+	 * @param $file
 	 */
 	public function __construct($file) {
 		if (!ini_get('file_uploads')) {
@@ -78,9 +58,9 @@ class CUploadFile {
 	}
 
 	/**
-	 * 获取上传文件的内容（读取临时文件）。
+	 * Get content of uploaded file.
 	 *
-	 * @throws Exception 当文件上传有错误时
+	 * @throws Exception
 	 * @return string
 	 */
 	public function getContent() {
@@ -92,9 +72,9 @@ class CUploadFile {
 	}
 
 	/**
-	 * 获取上传文件的扩展名。
+	 * Get extension of uploaded file.
 	 *
-	 * @throws Exception 当文件上传有错误时
+	 * @throws Exception
 	 * @return string
 	 */
 	public function getExtension() {
@@ -106,7 +86,7 @@ class CUploadFile {
 	}
 
 	/**
-	 * 获取上传文件的大小（字节）。
+	 * Get size in bytes of uploaded file.
 	 *
 	 * @return int
 	 */
@@ -115,7 +95,7 @@ class CUploadFile {
 	}
 
 	/**
-	 * 获取文件上传错误码。
+	 * Get error.
 	 *
 	 * @return int
 	 */
@@ -124,7 +104,7 @@ class CUploadFile {
 	}
 
 	/**
-	 * 检查文件是否上传成功（无错误）。
+	 * Returns true if file was uploaded without errors.
 	 *
 	 * @return bool
 	 */
@@ -133,10 +113,9 @@ class CUploadFile {
 	}
 
 	/**
-	 * 验证图片文件大小是否超过 ZBX_MAX_IMAGE_SIZE 限制。
-	 * 同时检查 PHP 层面的 UPLOAD_ERR_INI_SIZE 错误（超过 php.ini 限制）。
+	 * Validate image size.
 	 *
-	 * @throws Exception 当图片大小超过限制时
+	 * @throws Exception if image size is 1MB or greater.
 	 */
 	public function validateImageSize() {
 		if ($this->error === UPLOAD_ERR_INI_SIZE || $this->size > ZBX_MAX_IMAGE_SIZE) {
@@ -148,8 +127,7 @@ class CUploadFile {
 	}
 
 	/**
-	 * 检查文件是否被上传过（可能有错误，但不是"没有文件上传"状态）。
-	 * 与 isValid() 的区别：isValid() 要求无错误，wasUploaded() 只要不是 UPLOAD_ERR_NO_FILE 即可。
+	 * Return true if file was uploaded, maybe with errors.
 	 *
 	 * @return bool
 	 */
@@ -158,12 +136,7 @@ class CUploadFile {
 	}
 
 	/**
-	 * 根据错误码获取对应的错误消息。
-	 * 支持的错误类型：
-	 * - UPLOAD_ERR_OK：无错误
-	 * - UPLOAD_ERR_INI_SIZE：文件超过 php.ini 限制
-	 * - UPLOAD_ERR_NO_FILE：没有文件被上传
-	 * - 其他：未知错误
+	 * Get error message.
 	 *
 	 * @return string
 	 */

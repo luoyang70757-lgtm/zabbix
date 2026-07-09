@@ -15,14 +15,7 @@
 
 
 /**
- * 用户自动配置（Provisioning）类。
- *
- * 用于 SAML/LDAP 单点登录场景下的用户自动供给，处理以下数据映射：
- * - 用户属性映射：将 IdP 返回的属性映射到 Zabbix 用户字段（姓名、姓氏等）
- * - 媒体映射：根据 IdP 属性自动创建用户报警媒介
- * - 用户组和角色映射：根据 IdP 返回的用户组名称匹配 Zabbix 中的用户组和角色
- *
- * 支持大小写敏感/不敏感的 IdP 属性匹配。
+ * Class used for user fields, media and groups provisioning.
  */
 class CProvisioning {
 

@@ -15,11 +15,8 @@
 
 
 /**
- * 导入引用解析器
- *
- * 处理 Zabbix 元素唯一字段与数据库 ID 之间的关联关系。
- * 在导入过程中收集所有需要通过数据库查询解析 ID 的元素引用（如主机组、模板、接口等），
- * 批量查询数据库以减少查询次数，提升导入性能。
+ * Class that handles associations for zabbix elements unique fields and their database ids.
+ * The purpose is to gather all elements that need ids from database and resolve them with one query.
  */
 class CImportReferencer {
 

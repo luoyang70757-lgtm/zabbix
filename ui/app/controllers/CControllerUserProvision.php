@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 用户供应控制器。
- *
- * 菜单: 管理 → 用户
- * Action: user.provision
- * 页面: 处理手动触发用户供应（从 LDAP/SAML 等外部源同步用户信息）。
- * doAction 逻辑: 调用 API 触发用户供应 / 去供应操作，成功后重定向回用户列表。
- */
 class CControllerUserProvision extends CController {
 
 	protected function checkInput(): bool {

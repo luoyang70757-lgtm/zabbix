@@ -18,17 +18,10 @@
  * @var CView $this
  */
 
-/**
- * 正则表达式列表页面
- *
- * 页面结构：新建按钮 + 表格（复选框/名称/表达式预览）+ 批量删除
- * 控制器：CControllerRegexList - 提供所有 regex 数据及表达式列表
- */
 if ($data['uncheck']) {
 	uncheckTableRows('regex');
 }
 
-// 页面标题
 $html_page = (new CHtmlPage())
 	->setTitle(_('Regular expressions'))
 	->setTitleSubmenu(getAdministrationGeneralSubmenu())
@@ -42,10 +35,8 @@ $html_page = (new CHtmlPage())
 		))->setAttribute('aria-label', _('Content controls'))
 	);
 
-// 表单：正则表达式列表 + 批量删除
 $form = (new CForm())->setName('regularExpressionsForm');
 
-// 正则表达式列表表格
 $table = (new CTableInfo())
 	->setHeader([
 		(new CColHeader(

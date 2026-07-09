@@ -14,19 +14,6 @@
 **/
 
 
-/**
- * 动作创建控制器。
- *
- * 对应菜单：配置 -> 动作
- * 动作名称：action.create
- * 渲染页面：无页面（返回 JSON 响应，用于动作创建表单提交）
- *
- * doAction() 逻辑：
- * 1. 构建新动作数据（名称、状态、事件源、操作、恢复操作、更新操作）
- * 2. 根据事件源清理不需要的字段
- * 3. 处理过滤条件和公式
- * 4. 调用 API::Action()->create() 创建动作，返回成功/失败结果
- */
 class CControllerActionCreate extends CController {
 
 	protected function init(): void {

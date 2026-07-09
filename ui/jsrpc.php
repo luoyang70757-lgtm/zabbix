@@ -14,24 +14,6 @@
 **/
 
 
-/**
- * 前端 JSON-RPC 接口（Frontend RPC Endpoint - jsrpc.php）
- *
- * 页面用途：为前端 JavaScript 提供 JSON-RPC 2.0 远程调用接口。
- *           支持的 method 包括：search（主机搜索）、zabbix.status（服务器状态检查）、
- *           screen.get（屏幕数据获取）、trigger.get（触发器查询）、
- *           multiselect.get（多项选择器数据源，支持 hostGroup/hosts/items/graphs/templates
- *           /triggers/users/proxies/drules/roles/sysmaps 等对象的搜索）、
- *           patternselect.get（模式选择器）、item_value_type.get、get_scripts_by_hosts/events 等。
- *           支持 JSON 和普通文本两种响应格式。
- * URL 路径：/jsrpc.php
- * 请求参数：
- *   - type:   请求类型（PAGE_TYPE_JSON 或 PAGE_TYPE_TEXT）
- *   - method: RPC 方法名
- *   - params: 方法参数
- * 请求流程：1.解析请求类型和数据 -> 2.路由到对应方法处理 -> 3.执行业务逻辑 -> 4.返回JSON/文本
- */
-
 require_once dirname(__FILE__).'/include/func.inc.php';
 require_once dirname(__FILE__).'/include/defines.inc.php';
 require_once dirname(__FILE__).'/include/classes/user/CWebUser.php';

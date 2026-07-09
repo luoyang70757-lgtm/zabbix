@@ -15,18 +15,10 @@
 
 
 /**
- * CSettingsHelper - Zabbix 全局设置辅助类
- *
- * 访问一次性加载的 Settings API 参数，包括三类：
- * - get(): 公共设置（主题、搜索限制、严重级别颜色/名称等）
- * - getPublic(): 免认证访问的公共设置
- * - getPrivate(): 私有设置（session_key、软件更新检查数据、数据库版本状态、服务器状态等）
- *
- * 同时提供全局脚本启用状态和软件更新检查启用状态的便捷方法。
+ * A class for accessing once loaded parameters of Settings API object.
  */
 class CSettingsHelper {
 
-	// 公共设置常量
 	public const ALERT_USRGRPID = 'alert_usrgrpid';
 	public const BLINK_PERIOD = 'blink_period';
 	public const CONNECT_TIMEOUT = 'connect_timeout';
@@ -78,8 +70,6 @@ class CSettingsHelper {
 	public const VALIDATE_URI_SCHEMES = 'validate_uri_schemes';
 	public const WORK_PERIOD = 'work_period';
 	public const X_FRAME_OPTIONS = 'x_frame_options';
-
-	// 私有设置常量
 	public const SESSION_KEY = 'session_key';
 	public const URL = 'url';
 	public const SCHEDULED_REPORT_TEST_TIMEOUT = 'report_test_timeout';
@@ -111,7 +101,13 @@ class CSettingsHelper {
 	private static $params_private = [];
 
 	/**
-	 * 获取公共设置参数（懒加载）。
+	 * Get the value of the given Settings API object's field.
+	 *
+	 * @param string $field
+	 *
+	 * @throws Exception
+	 *
+	 * @return string
 	 */
 	public static function get(string $field): string {
 		if (!self::$params) {
@@ -144,29 +140,61 @@ class CSettingsHelper {
 		return self::$params[$field];
 	}
 
+	/**
+	 * Get the value of the given Settings API object's field available to parts of the UI without authentication.
+	 *
+	 * @param string $field
+	 *
+	 * @return string
+	 */
 	public static function getPublic(string $field): string {
-		if (!self::$params_public) { self::$params_public = CSettings::getPublic(); }
+		if (!self::$params_public) {
+			self::$params_public = CSettings::getPublic();
+		}
+
 		return self::$params_public[$field];
 	}
 
+	/**
+	 * Get the value of the given private settings field used in UI.
+	 *
+	 * @param string $field
+	 *
+	 * @return string
+	 */
 	public static function getPrivate(string $field): string {
-		if (!self::$params_private) { self::$params_private = CSettings::getPrivate(); }
-		$supported_params = array_intersect_key(self::$params_private, array_flip([self::SESSION_KEY, self::SOFTWARE_UPDATE_CHECKID]));
+		if (!self::$params_private) {
+			self::$params_private = CSettings::getPrivate();
+		}
+
+		$supported_params = array_intersect_key(self::$params_private,
+			array_flip([self::SESSION_KEY, self::SOFTWARE_UPDATE_CHECKID])
+		);
+
 		return $supported_params[$field];
 	}
 
 	public static function getDbVersionStatus(): array {
-		if (!self::$params_private) { self::$params_private = CSettings::getPrivate(); }
+		if (!self::$params_private) {
+			self::$params_private = CSettings::getPrivate();
+		}
+
 		return self::$params_private[self::DBVERSION_STATUS];
 	}
 
 	public static function getServerStatus(): array {
-		if (!self::$params_private) { self::$params_private = CSettings::getPrivate(); }
+		if (!self::$params_private) {
+			self::$params_private = CSettings::getPrivate();
+		}
+
 		return self::$params_private[self::SERVER_STATUS];
 	}
 
 	public static function getSoftwareUpdateCheckData(): array {
-		if (!self::$params_private) { self::$params_private = CSettings::getPrivate(); }
+		if (!self::$params_private) {
+			self::$params_private = CSettings::getPrivate();
+		}
+
 		return self::$params_private[self::SOFTWARE_UPDATE_CHECK_DATA];
 	}
 

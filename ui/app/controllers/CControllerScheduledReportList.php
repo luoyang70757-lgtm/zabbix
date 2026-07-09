@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 定时报表列表控制器。
- *
- * 菜单: 报表 → 定时报表
- * Action: scheduledreport.list
- * 页面: 渲染定时报表列表页，支持按名称、可见范围、状态筛选和排序。
- * doAction 逻辑: 从 API 获取定时报表列表（含订阅者和用户数据），处理筛选、排序和分页，传递到视图渲染。
- */
 class CControllerScheduledReportList extends CController {
 
 	protected function init() {

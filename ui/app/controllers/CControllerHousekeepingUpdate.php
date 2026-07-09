@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 管家设置更新控制器。
- *
- * 对应菜单：管理 -> 管家设置
- * 动作名称：housekeeping.update
- * 渲染页面：无页面（重定向回编辑页）
- *
- * doAction() 逻辑：
- * 更新管家配置（历史/趋势数据保留策略），成功后重定向并显示成功消息。
- */
 class CControllerHousekeepingUpdate extends CController {
 
 	protected function checkInput(): bool {

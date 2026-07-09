@@ -19,23 +19,13 @@
  * @var array $data
  */
 
-/**
- * 其他配置参数页面
- *
- * 页面结构：单个标签页 ——
- *   前端URL / 已发现主机群组 / 默认资产清单模式 / 数据库宕机消息用户组 / SNMP Trap 日志 / 登录尝试限制 /
- *   密钥存储（Vault 提供者）/ 安全设置（URI 验证、X-Frame-Options、iframe 沙箱）
- * 控制器：CControllerMiscConfigEdit - 读取 config 表中杂项配置
- */
 $this->includeJsFile('administration.miscconfig.edit.js.php');
 
-// 页面标题
 $html_page = (new CHtmlPage())
 	->setTitle(_('Other configuration parameters'))
 	->setTitleSubmenu(getAdministrationGeneralSubmenu())
 	->setDocUrl(CDocHelper::getUrl(CDocHelper::ADMINISTRATION_MISCCONFIG_EDIT));
 
-// 杂项配置表单列表
 $from_list = (new CFormList())
 	->addRow(new CLabel(_('Frontend URL'), 'url'),
 		(new CTextBox('url', $data['url'], false, DB::getFieldLength('config', 'url')))
@@ -89,7 +79,6 @@ $from_list = (new CFormList())
 			->setUncheckedValue('0')
 			->setChecked($data['snmptrap_logging'] == 1)
 	)
-	// 授权区域
 	->addRow((new CTag('h4', true, _('Authorization')))->addClass('input-section-header'))
 	->addRow((new CLabel(_('Login attempts'), 'login_attempts'))->setAsteriskMark(),
 		(new CNumericBox('login_attempts', $data['login_attempts'], 2, false, false, false))
@@ -102,7 +91,6 @@ $from_list = (new CFormList())
 			->setWidth(ZBX_TEXTAREA_TINY_WIDTH)
 			->setAriaRequired()
 	)
-	// 密钥存储区域
 	->addRow((new CTag('h4', true, _('Storage of secrets')))->addClass('input-section-header'))
 	->addRow(_('Vault provider'),
 		(new CRadioButtonList('vault_provider', (int) $data['vault_provider']))
@@ -110,7 +98,6 @@ $from_list = (new CFormList())
 			->addValue(_('CyberArk Vault'), ZBX_VAULT_TYPE_CYBERARK)
 			->setModern(true)
 	)
-	// 安全区域
 	->addRow((new CTag('h4', true, _('Security')))->addClass('input-section-header'))
 	->addRow(
 		new CLabel(_('Validate URI schemes'), 'validate_uri_schemes'),
@@ -177,7 +164,6 @@ $from_list = (new CFormList())
 		]
 	);
 
-// 表单：POST 到 miscconfig.update
 $form = (new CForm())
 	->addItem((new CVar(CSRF_TOKEN_NAME, CCsrfTokenHelper::get('miscconfig')))->removeId())
 	->setId('miscconfig-form')
@@ -200,7 +186,6 @@ $html_page
 	->addItem($form)
 	->show();
 
-// JS 初始化：传递所有默认值供重置使用
 (new CScriptTag('
 	view.init('.json_encode([
 		'default_inventory_mode' => DB::getDefault('config', 'default_inventory_mode'),

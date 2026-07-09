@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 动作列表提示框控制器。
- *
- * 对应菜单：全局（AJAX 提示框功能）
- * 动作名称：hintbox.actionlist
- * 渲染页面：无页面（返回 JSON 含动作列表 HTML，用于悬停提示框）
- *
- * doAction() 逻辑：
- * 根据事件 ID 获取关联的动作列表详情，渲染为提示框内容返回给前端。
- */
 class CControllerHintboxActionlist extends CController {
 
 	/**

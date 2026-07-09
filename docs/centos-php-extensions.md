@@ -1,6 +1,6 @@
 # Zabbix CentOS 容器 — PHP 扩展包文件清单
 
-> 基于 `zabbix/zabbix-web-nginx-pgsql:7.0.27-centos` (CentOS Stream 10)
+> 基于 `zabbix/zabbix-web-nginx-pgsql:7.0.28-centos` (CentOS Stream 10)
 > PHP 版本: 8.3.31
 
 ---

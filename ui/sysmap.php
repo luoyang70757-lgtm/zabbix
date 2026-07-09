@@ -14,23 +14,6 @@
 **/
 
 
-/**
- * 网络地图编辑器页面（Map Editor - sysmap.php）
- *
- * 页面用途：Zabbix 网络地图的可视化编辑器。提供地图元素的拖拽编辑、
- *           链接创建、形状绘制等功能。支持两种交互方式：
- *           (1) 正常页面渲染 - 显示完整的地图编辑器界面
- *           (2) AJAX 请求（favobj=sysmap）- 处理地图保存(update)和标签宏展开(expand)
- *           编辑器使用 SVG 渲染，通过 class.svg.map.js 和 class.cmap.js 驱动。
- * URL 路径：/sysmap.php?sysmapid=<id>
- * 请求参数（主要）：
- *   - sysmapid:    地图 ID（必填）
- *   - action:      操作（update=保存地图JSON, expand=展开标签宏）
- *   - favobj/favid: AJAX 收藏对象标识
- * 请求流程：1.权限检查 -> 2.AJAX操作处理（保存/展开） -> 3.获取地图数据 ->
- *          4.解析标签宏 -> 5.获取图标列表 -> 6.渲染编辑器视图
- */
-
 require_once dirname(__FILE__).'/include/config.inc.php';
 require_once dirname(__FILE__).'/include/maps.inc.php';
 require_once dirname(__FILE__).'/include/forms.inc.php';

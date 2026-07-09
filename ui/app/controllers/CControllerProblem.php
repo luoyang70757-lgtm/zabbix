@@ -15,10 +15,7 @@
 
 
 /**
- * 问题基类控制器（抽象类）。
- *
- * 为监控问题页面和异步刷新提供公共方法。
- * 提供过滤条件处理、问题数据查询、严重级别统计等公共逻辑。
+ * Base controller for the "Monitoring->Problems" page and the "Problems" asynchronous requests.
  */
 abstract class CControllerProblem extends CController {
 

@@ -15,9 +15,7 @@
 
 
 /**
- * 触发器管理类。
- *
- * 执行触发器的底层操作，如触发器的创建、更新，以及触发器表达式的处理等。
+ * Class to perform low level trigger related actions.
  */
 class CTriggerManager {
 

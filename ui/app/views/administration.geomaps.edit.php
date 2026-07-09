@@ -19,15 +19,8 @@
  * @var array $data
  */
 
-/**
- * 地理地图设置页面
- *
- * 页面结构：单个标签页 —— 瓦片供应商选择 / 瓦片URL模板 / 归属文本 / 最大缩放级别
- * 控制器：CControllerGeomapsEdit - 读取 config 表中地理地图相关配置 (geomaps_tile_provider, geomaps_tile_url 等)
- */
 $this->includeJsFile('administration.geomaps.edit.js.php');
 
-// 帮助提示：瓦片URL模板占位符说明
 $hintbox_tile_url = makeHelpIcon([
 	_('The URL template is used to load and display the tile layer on geographical maps.'),
 	BR(),
@@ -60,7 +53,6 @@ $warning_attribution = makeWarningIcon(_('Tile provider attribution data display
 
 $hintbox_max_zoom = makeHelpIcon(_('Maximum zoom level of the map.'));
 
-// 地图设置表单网格
 $form_grid = (new CFormGrid())
 	->addItem([
 		(new CLabel(_('Tile provider'), 'label-provider'))->setAsteriskMark(),
@@ -105,7 +97,6 @@ $form_grid = (new CFormGrid())
 		)
 	]);
 
-// 表单：POST 到 geomaps.update
 $form = (new CForm())
 	->addItem((new CVar(CSRF_TOKEN_NAME, CCsrfTokenHelper::get('geomaps')))->removeId())
 	->setId('geomaps-form')
@@ -124,7 +115,6 @@ $form = (new CForm())
 			))
 	);
 
-// 渲染页面
 (new CHtmlPage())
 	->setTitle(_('Geographical maps'))
 	->setTitleSubmenu(getAdministrationGeneralSubmenu())
@@ -132,7 +122,6 @@ $form = (new CForm())
 	->addItem($form)
 	->show();
 
-// JS 初始化：传递瓦片供应商列表
 (new CScriptTag(
 	'view.init('.json_encode([
 		'tile_providers' => $data['tile_providers']

@@ -17,15 +17,7 @@
 use Zabbix\Core\CModule;
 
 /**
- * 仪表盘小部件批量验证控制器。
- *
- * 对应菜单：监控 -> 仪表盘（保存前验证）
- * 动作名称：dashboard.widgets.validate
- * 渲染页面：无页面（返回 JSON 用于批量验证小部件配置）
- *
- * doAction() 逻辑：
- * 遍历所有小部件配置，逐一实例化并验证，收集所有错误后统一返回。
- */
+ * Controller for performing widgets' configuration validation.
  */
 class CControllerDashboardWidgetsValidate extends CController {
 

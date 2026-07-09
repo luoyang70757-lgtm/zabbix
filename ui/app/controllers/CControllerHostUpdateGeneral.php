@@ -15,10 +15,7 @@
 
 
 /**
- * 主机更新/创建基类控制器（抽象类）。
- *
- * 为 host.create、host.update、host.disable、host.enable 提供公共方法。
- * 提供主机组处理、接口处理、标签处理、模板处理、用户宏处理、值映射处理等共享逻辑。
+ * Class containing operations for updating/creating a host.
  */
 abstract class CControllerHostUpdateGeneral extends CController {
 

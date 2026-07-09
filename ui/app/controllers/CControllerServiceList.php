@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 服务列表控制器。
- *
- * 菜单: 服务 → 服务
- * Action: service.list
- * 页面: 渲染服务列表页，支持按名称、状态、标签筛选和浏览服务树。
- * doAction 逻辑: 调用父类通用逻辑，根据路径参数定位当前服务节点，加载子服务列表和筛选数据，传递到视图渲染。
- */
 class CControllerServiceList extends CControllerServiceListGeneral {
 
 	protected function init(): void {

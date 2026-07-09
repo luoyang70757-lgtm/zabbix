@@ -14,20 +14,9 @@
 **/
 
 
-/**
- * CGraphPrototypeHelper - Zabbix 图形原型复制辅助类
- *
- * 继承自 CGraphGeneralHelper，专门处理图形原型（Graph Prototype）的复制功能。
- * 图形原型属于 LLD 发现的产物，与普通图形的区别在于：
- * - 使用 API::GraphPrototype 而非 API::Graph
- * - 监控项匹配优先使用 API::ItemPrototype，回退到 API::Item（普通监控项）
- * - 输出字段中包含 'discover' 属性
- */
 class CGraphPrototypeHelper extends CGraphGeneralHelper {
 
 	/**
-	 * 复制图形原型到目标主机/模板。
-	 *
 	 * @param array $src_options
 	 * @param array $dst_options
 	 *
@@ -74,8 +63,6 @@ class CGraphPrototypeHelper extends CGraphGeneralHelper {
 	}
 
 	/**
-	 * 获取源图形原型数据。
-	 *
 	 * @param array  $src_options
 	 *
 	 * @return array
@@ -92,9 +79,6 @@ class CGraphPrototypeHelper extends CGraphGeneralHelper {
 	}
 
 	/**
-	 * 获取目标监控项映射。
-	 * 重写父类方法：先尝试监控项原型匹配，再回退到普通监控项匹配（父类逻辑）。
-	 *
 	 * @param array       $src_graphs
 	 * @param array       $dst_options
 	 * @param array|null  $src_options
@@ -122,7 +106,6 @@ class CGraphPrototypeHelper extends CGraphGeneralHelper {
 			}
 		}
 
-		// 先尝试获取监控项原型
 		$src_items = API::ItemPrototype()->get([
 			'output' => ['itemid', 'hostid', 'key_'],
 			'webitems' => true,
@@ -149,7 +132,6 @@ class CGraphPrototypeHelper extends CGraphGeneralHelper {
 			}
 		}
 
-		// 补充父类中普通监控项的映射（回退）
 		$dst_itemids += parent::getDestinationItems($src_graphs, $dst_options, ['hostids' => $src_items[0]['hostid']]);
 
 		return $dst_itemids;

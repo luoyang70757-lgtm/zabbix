@@ -47,15 +47,6 @@
 #	define EVDNS_BASE_INITIALIZE_NAMESERVERS	1
 #endif
 
-/* net-snmp 5.9+ compatibility: removed callbacks stubs */
-#ifndef NETSNMP_CALLBACK_OP_SEC_ERROR
-#	define NETSNMP_CALLBACK_OP_SEC_ERROR	15
-#endif
-#ifndef NETSNMP_CALLBACK_OP_RESEND
-#	define NETSNMP_CALLBACK_OP_RESEND		11
-#endif
-#define shutdown_usm()	do {} while (0)
-
 /*
  * SNMP Dynamic Index Cache
  * ========================

@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 事件关联删除控制器。
- *
- * 对应菜单：配置 -> 事件关联
- * 动作名称：correlation.delete
- * 渲染页面：无页面（返回 JSON 响应，用于前端列表批量删除）
- *
- * doAction() 逻辑：
- * 调用 API::Correlation()->delete() 批量删除事件关联规则。
- */
 class CControllerCorrelationDelete extends CController {
 
 	protected function init(): void {

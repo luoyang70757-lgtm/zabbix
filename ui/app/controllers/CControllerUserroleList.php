@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 用户角色列表控制器。
- *
- * 菜单: 管理 → 用户角色
- * Action: userrole.list
- * 页面: 渲染用户角色列表页，支持按名称筛选和排序。
- * doAction 逻辑: 从 API 获取可编辑的用户角色列表，处理筛选条件、排序和分页，传递到视图渲染。
- */
 class CControllerUserroleList extends CController {
 
 	protected function init() {

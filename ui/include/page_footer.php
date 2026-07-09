@@ -13,21 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 页面页脚渲染文件
- *
- * 本文件在每个 Zabbix 页面请求结束时引入，负责：
- *   1. 记录用户最后访问页面（用于登录后跳转）
- *   2. 检查并关闭未结束的数据库事务
- *   3. 输出页面处理过程中产生的消息（错误/警告/成功）
- *   4. 渲染 HTML 页脚（含调试信息、JS 初始化代码）
- *   5. 写入 session 并终止脚本执行
- *
- * 注意：本文件会调用 exit() 终止脚本，因此必须在页面所有输出逻辑之后引入。
- *
- * 加载时机：每个 PHP 页面脚本的最后一行，如 require_once dirname(__FILE__).'/include/page_footer.php';
- */
-
 
 require_once dirname(__FILE__).'/config.inc.php';
 

@@ -31,61 +31,18 @@ use Zabbix\Widgets\Fields\{
 };
 
 /**
- * Zabbix 仪表盘小组件基类
- *
- * 继承自 CModule，为仪表盘小组件提供专门的表单构建、默认值配置和刷新频率等扩展功能。
- * 如果用户小组件没有提供自定义的 Widget.php，系统会使用此基类实例化。
- *
- * 小组件特有功能：
- * - 自动注册 widget.{id}.view 和 widget.{id}.edit 两个标准动作
- * - 构建配置表单（CWidgetForm），包含刷新频率、数据输入/输出等标准字段
- * - 支持通过 manifest.json 的 widget.in/widget.out 定义数据流
- * - 提供默认尺寸、默认名称、默认刷新频率等配置
- *
- * 数据流模型（in/out）：
- * - in：小组件可以接收的数据类型（如 host.groups、item.values 等）
- * - out：小组件可以输出的数据类型（供其他小组件引用）
- *
- * 表单构建流程（getForm）：
- * 1. 如果用户提供了自定义表单类，使用自定义类
- * 2. 否则使用系统默认 CWidgetForm，根据 in 参数自动生成字段
- * 3. 添加标准的刷新频率选择字段
- * 4. 如果定义了 out 参数，添加数据引用字段（供其他小组件引用此组件的数据）
- *
- * @see CModule 模块基类
+ * Base class for user widgets. If Widget.php is not provided by user widget, this class will be instantiated instead.
  */
 class CWidget extends CModule {
 
-	/** 默认的表单类名 */
 	public const DEFAULT_FORM_CLASS		= 'WidgetForm';
-	/** 默认的前端 JS 类名 */
 	public const DEFAULT_JS_CLASS		= 'CWidget';
-	/** 默认小组件尺寸（宽36列，高5行） */
 	public const DEFAULT_SIZE			= ['width' => 36, 'height' => 5];
-	/** 默认刷新频率（60秒） */
 	public const DEFAULT_REFRESH_RATE	= 60;
 
-	/**
-	 * 构建小组件的配置表单。
-	 *
-	 * 流程：
-	 * 1. 确定表单类（优先使用小组件自定义类，否则使用默认 CWidgetForm）
-	 * 2. 添加标准刷新频率选择字段
-	 * 3. 添加输入数据字段（使用自定义表单时调用 addFields()，否则按 in 参数自动生成）
-	 * 4. 为每个字段设置数据类型标记（in type、accepts dashboard/widget 等）
-	 * 5. 如果有输出数据，添加引用字段
-	 * 6. 设置字段值
-	 *
-	 * @param array       $values      已保存的字段值
-	 * @param string|null $templateid  仪表盘模板 ID
-	 *
-	 * @return CWidgetForm
-	 */
 	final public function getForm(array $values, ?string $templateid): CWidgetForm {
-		// 组装自定义表单类的完整命名空间
 		$form_class = implode('\\', [$this->getNamespace(), 'Includes', $this->manifest['widget']['form_class']]);
 
-		// 如果自定义表单类不存在，回退到系统默认表单
 		if (!class_exists($form_class)) {
 			$form_class = CWidgetForm::class;
 		}
@@ -94,7 +51,6 @@ class CWidget extends CModule {
 
 		$refresh_rates = self::getRefreshRates();
 
-		// 添加刷新频率选择字段（-1 表示使用默认值）
 		$form->addField(
 			(new CWidgetFieldSelect('rf_rate', _('Refresh interval'),
 				[
@@ -105,7 +61,6 @@ class CWidget extends CModule {
 
 		$in_params = $this->getIn();
 
-		// 使用默认表单时自动生成字段，自定义表单调用 addFields() 自行添加
 		if ($form_class === CWidgetForm::class) {
 			foreach ($in_params as $name => $param) {
 				$form->addField($this->makeField($name, $param));
@@ -117,7 +72,6 @@ class CWidget extends CModule {
 
 		$data_types = CWidgetsData::getDataTypes();
 
-		// 为每个字段设置数据流类型标记
 		/** @var CWidgetField $field */
 		foreach ($form->getFields() as $field) {
 			if (array_key_exists($field->getName(), $in_params)) {
@@ -125,21 +79,18 @@ class CWidget extends CModule {
 
 				$field->setInType($data_type);
 
-				// 如果数据类型支持从仪表盘接收数据，标记 acceptDashboard
 				if (array_key_exists($data_type, $data_types) && $data_types[$data_type]['accepts_dashboard']) {
 					$field->acceptDashboard();
 				}
 
 				$field->acceptWidget();
 
-				// 阻止默认值的字段处理
 				if (array_key_exists('prevent_default', $in_params[$field->getName()])) {
 					$field->preventDefault();
 				}
 			}
 		}
 
-		// 如果有输出数据，添加引用字段（其他小组件可以引用此组件的数据）
 		if ($this->getOut()) {
 			$form->addField(
 				new CWidgetFieldReference()

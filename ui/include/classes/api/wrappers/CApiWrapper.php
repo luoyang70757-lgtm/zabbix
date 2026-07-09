@@ -15,47 +15,40 @@
 
 
 /**
- * API 包装器基类。
- *
- * 作为调用 API 服务的客户端包装器，通过 PHP 魔术方法 __call 拦截 API 方法调用。
- * 使用示例：$wrapper->get(['output' => 'extend']) 实际执行的是 callMethod('get', $params)。
- *
- * 子类 CFrontendApiWrapper 添加了 Profiling 和错误格式化等前端特定处理。
+ * This class should be used as a client for calling API services.
  */
 class CApiWrapper {
 
 	/**
-	 * 当前使用的 API 服务名称（如 'host', 'item' 等）。
+	 * Currently used API.
 	 *
 	 * @var string
 	 */
 	public $api;
 
 	/**
-	 * 认证信息，包含认证类型和认证令牌。
+	 * Authentication token and authentication type.
 	 *
 	 * @var array
 	 */
 	public $auth;
 
 	/**
-	 * 底层的 API 客户端（如 CLocalApiClient）。
+	 * Current API client.
 	 *
 	 * @var CApiClient
 	 */
 	protected $client;
 
 	/**
-	 * 构造函数。
-	 *
-	 * @param CApiClient $client 要使用的 API 客户端
+	 * @param CApiClient $client	the API client to use
 	 */
 	public function __construct(CApiClient $client) {
 		$this->setClient($client);
 	}
 
 	/**
-	 * 设置 API 客户端。
+	 * Sets the API client.
 	 *
 	 * @param CApiClient $client
 	 */
@@ -64,7 +57,7 @@ class CApiWrapper {
 	}
 
 	/**
-	 * 获取 API 客户端。
+	 * Returns the API client.
 	 *
 	 * @return CApiClient
 	 */
@@ -73,11 +66,10 @@ class CApiWrapper {
 	}
 
 	/**
-	 * PHP 魔术方法 - 拦截对 API 方法的调用。
-	 * 例如 $wrapper->get(['output' => 'extend']) 会转换为 callMethod('get', $params)。
+	 * A magic method for calling the public methods of the API client.
 	 *
-	 * @param string $method  API 方法名（如 get、create、update、delete）
-	 * @param array  $params  API 方法参数
+	 * @param string 	$method		API method name
+	 * @param array 	$params		API method parameters
 	 *
 	 * @return CApiClientResponse
 	 */
@@ -86,10 +78,10 @@ class CApiWrapper {
 	}
 
 	/**
-	 * 预处理并调用客户端方法。可在子类中重写以添加额外处理。
+	 * Pre-process and call the client method.
 	 *
-	 * @param string $method  API 方法名
-	 * @param array  $params  API 方法参数
+	 * @param string 	$method		API method name
+	 * @param array 	$params		API method parameters
 	 *
 	 * @return CApiClientResponse
 	 */
@@ -98,10 +90,10 @@ class CApiWrapper {
 	}
 
 	/**
-	 * 调用底层客户端的 API 方法并返回结果。
+	 * Call the client method and return the result.
 	 *
-	 * @param string $method  API 方法名
-	 * @param array  $params  API 方法参数
+	 * @param string 	$method		API method name
+	 * @param array 	$params		API method parameters
 	 *
 	 * @return CApiClientResponse
 	 */

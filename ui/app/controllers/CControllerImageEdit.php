@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 图片编辑控制器。
- *
- * 菜单: 管理 → 通用 → 图片
- * Action: image.edit
- * 页面: 渲染图片编辑表单页。如果传入 imageid 则加载已有图片数据进行编辑，否则显示空表单供新建指定类型的图片。
- * doAction 逻辑: 将图片数据（已有或默认空数据）与用户输入合并后传递到编辑视图。
- */
 class CControllerImageEdit extends CController {
 
 	/**
@@ -58,7 +50,6 @@ class CControllerImageEdit extends CController {
 			return false;
 		}
 
-		// 新建模式：初始化默认数据
 		if (!$this->hasInput('imageid')) {
 			$this->image = [
 				'imageid'   => 0,
@@ -69,7 +60,6 @@ class CControllerImageEdit extends CController {
 			return true;
 		}
 
-		// 编辑模式：加载已有图片数据
 		$images = API::Image()->get(['imageids' => $this->getInput('imageid')]);
 		if (!$images) {
 			return false;
@@ -81,7 +71,6 @@ class CControllerImageEdit extends CController {
 	}
 
 	protected function doAction() {
-		// 合并用户输入与图片数据，传递到视图渲染
 		$response = new CControllerResponseData($this->getInputAll() + $this->image);
 		$response->setTitle(_('Configuration of images'));
 		$this->setResponse($response);

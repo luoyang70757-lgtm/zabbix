@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * GUI 设置更新控制器。
- *
- * 对应菜单：管理 -> GUI
- * 动作名称：gui.update
- * 渲染页面：无页面（重定向回编辑页）
- *
- * doAction() 逻辑：
- * 更新 GUI 配置（主题、默认时区、搜索限制等），成功后重定向并显示成功消息。
- */
 class CControllerGuiUpdate extends CController {
 
 	protected function checkInput() {

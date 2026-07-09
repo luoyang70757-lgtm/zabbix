@@ -14,14 +14,7 @@
 **/
 
 
-/**
- * 监控项标签列表控制器。
- *
- * 菜单: 配置 → 主机（或模板）→ 监控项
- * Action: item.tags.list
- * 页面: 渲染监控项标签编辑区域，支持显示继承标签。
- * doAction 逻辑: 根据传入的标签数据和 itemid，加载监控项信息，若需要显示继承标签则合并父模板标签，传递到视图渲染。
- */
+require 'include/forms.inc.php';
 
 class CControllerItemTagsList extends CController {
 

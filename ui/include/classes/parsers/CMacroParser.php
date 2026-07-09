@@ -14,12 +14,6 @@
 **/
 
 
-/**
- * 宏解析器
- *
- * 解析 {MACRO} 格式的 Zabbix 宏。支持无引用、数值引用和字母数字引用三种模式。
- * 例如：{HOST.HOST}、{HOST.HOST1}、{EVENT.TAGS.Service}。
- */
 class CMacroParser extends CParser {
 
 	const REFERENCE_NONE = 0;

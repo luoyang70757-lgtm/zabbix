@@ -15,16 +15,12 @@
 
 
 /**
- * CSessionHelper - Zabbix 会话管理辅助类
- *
- * 封装 PHP 原生 $_SESSION 超全局变量的读写操作，提供统一的会话数据管理接口。
- * 支持会话数据的增删改查，以及会话销毁和会话ID获取。
- * 所有方法均为静态方法，可全局直接调用。
+ * Session helper.
  */
 class CSessionHelper {
 
 	/**
-	 * 销毁当前会话，清除所有会话数据。
+	 * Clear session data.
 	 *
 	 * @return boolean
 	 */
@@ -33,7 +29,7 @@ class CSessionHelper {
 	}
 
 	/**
-	 * 检查指定键是否存在于会话数据中。
+	 * Check has this key in session.
 	 *
 	 * @param string $key
 	 *
@@ -44,7 +40,7 @@ class CSessionHelper {
 	}
 
 	/**
-	 * 获取会话中指定键的值，不存在则返回 null。
+	 * Get session data.
 	 *
 	 * @param string $key
 	 *
@@ -55,7 +51,7 @@ class CSessionHelper {
 	}
 
 	/**
-	 * 向会话中存储一个键值对。
+	 * Add to session.
 	 *
 	 * @param string $key
 	 * @param mixed $value
@@ -65,7 +61,7 @@ class CSessionHelper {
 	}
 
 	/**
-	 * 批量删除会话中的指定键。
+	 * Delete from session.
 	 *
 	 * @param array $keys
 	 */
@@ -76,7 +72,7 @@ class CSessionHelper {
 	}
 
 	/**
-	 * 获取当前会话 ID。
+	 * Get session id.
 	 *
 	 * @return string
 	 */
@@ -85,7 +81,7 @@ class CSessionHelper {
 	}
 
 	/**
-	 * 获取所有会话数据。
+	 * Get all session data.
 	 *
 	 * @return array
 	 */

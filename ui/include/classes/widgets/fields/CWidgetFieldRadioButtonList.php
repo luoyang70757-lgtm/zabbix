@@ -18,11 +18,6 @@ namespace Zabbix\Widgets\Fields;
 
 use Zabbix\Widgets\CWidgetField;
 
-/**
- * 单选按钮列表字段
- *
- * 仪表盘小部件配置表单中的单选按钮组字段。支持字符串和整数类型的选项键值。
- */
 class CWidgetFieldRadioButtonList extends CWidgetField {
 
 	public const DEFAULT_VIEW = \CWidgetFieldRadioButtonListView::class;

@@ -15,11 +15,9 @@
 
 
 /**
- * 全局正则表达式类
- *
- * 用于处理正则表达式和 Zabbix 全局表达式。
- * 以 '@' 开头的字符串被视为 Zabbix 全局表达式，从数据库中加载并缓存在静态变量中。
- * 支持普通正则匹配、字符串包含/不包含匹配等多种表达式类型。
+ * Class for regular expressions and Zabbix global expressions.
+ * Any string that begins with '@' is treated as Zabbix expression.
+ * Data from Zabbix expressions is taken from DB, and cached in static variable.
  *
  * @throws Exception
  */

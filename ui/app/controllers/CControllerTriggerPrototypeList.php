@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 触发器原型列表控制器。
- *
- * 菜单: 配置 → 主机（或模板）→ 发现规则 → 触发器原型
- * Action: trigger.prototype.list
- * 页面: 渲染指定发现规则下的触发器原型列表页。
- * doAction 逻辑: 验证父发现规则的访问权限，加载触发器原型列表，支持排序和分页，传递到视图渲染。
- */
 class CControllerTriggerPrototypeList extends CController {
 
 	/**

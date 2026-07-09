@@ -23,13 +23,13 @@ import (
 
 //nolint:revive // these consts are part of higher level script
 const (
-	ZABBIX_REVDATE          = "2 June 2026"
+	ZABBIX_REVDATE          = "6 July 2026"
 	ZABBIX_VERSION_MAJOR    = 7
 	ZABBIX_VERSION_MINOR    = 0
-	ZABBIX_VERSION_PATCH    = 27
+	ZABBIX_VERSION_PATCH    = 28
 	ZABBIX_VERSION_RC       = ""
 	ZABBIX_VERSION_RC_NUM   = "1400"
-	ZABBIX_VERSION_REVISION = "e4b2990bfed"
+	ZABBIX_VERSION_REVISION = "86f12eab509"
 	copyrightMessage        = "Copyright (C) 2026 Zabbix SIA\n" +
 		"License AGPLv3: GNU Affero General Public License version 3 <https://www.gnu.org/licenses/>.\n" +
 		"This is free software: you are free to change and redistribute it according to\n" +

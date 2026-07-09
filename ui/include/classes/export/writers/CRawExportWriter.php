@@ -15,9 +15,7 @@
 
 
 /**
- * 原始数据导出写入器
- *
- * 直接返回导出数据数组的原始格式，不做任何格式转换。
+ * Class for returning array with export data as is.
  */
 class CRawExportWriter extends CExportWriter {
 

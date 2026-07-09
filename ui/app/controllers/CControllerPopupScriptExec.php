@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 脚本执行弹出窗口控制器。
- *
- * 对应菜单：监控 -> 主机（右键执行脚本）
- * 动作名称：popup.scriptexec
- * 渲染页面：弹出窗口（Popup），用于执行手动脚本并查看结果
- *
- * doAction() 逻辑：
- * 获取脚本配置，执行脚本并捕获输出，将执行结果返回展示。
- */
 class CControllerPopupScriptExec extends CController {
 
 	protected function checkInput() {

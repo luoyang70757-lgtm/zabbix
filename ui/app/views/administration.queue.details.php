@@ -19,18 +19,11 @@
  * @var array $data
  */
 
-/**
- * 队列详情页面
- *
- * 页面结构：表格（计划检查时间 / 延迟 / 主机 / 监控项名称 / 代理）+ 显示统计分页信息 + 支持自动刷新
- * 控制器：CControllerQueueDetails - 提供从 items 表中筛选出的队列数据（延迟监控项详情）
- */
 $html_page = (new CHtmlPage())
 	->setTitle(_('Queue details'))
 	->setTitleSubmenu(getAdministrationQueueSubmenu())
 	->setDocUrl(CDocHelper::getUrl(CDocHelper::QUEUE_DETAILS));
 
-// 队列详情表格
 $table = (new CTableInfo())->setHeader([
 	_('Scheduled check'),
 	_('Delayed by'),
@@ -67,7 +60,6 @@ foreach ($data['queue_data'] as $itemid => $item_queue_data) {
 	]);
 }
 
-// 自动刷新支持
 if (CWebUser::getRefresh()) {
 	(new CScriptTag('PageRefresh.init('.(CWebUser::getRefresh() * 1000).');'))
 		->setOnDocumentReady()
@@ -76,7 +68,6 @@ if (CWebUser::getRefresh()) {
 
 $html_page->addItem($table);
 
-// 显示统计信息
 if ($data['total_count'] != 0) {
 	$html_page->addItem(
 		(new CDiv())

@@ -15,14 +15,7 @@
 
 
 /**
- * 弹出窗口转发控制器。
- *
- * 对应菜单：全局（弹出窗口调度）
- * 动作名称：popup
- * 渲染页面：根据 type 参数转发到对应的弹出窗口页面
- *
- * doAction() 逻辑：
- * 根据 type 参数识别弹出窗口类型，将请求转发到对应的控制器处理。
+ * Class manages popup forwarding when popup is opened with 'popup' action.
  */
 class CControllerPopup extends CController {
 

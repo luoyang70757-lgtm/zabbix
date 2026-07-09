@@ -16,11 +16,6 @@
 
 namespace Zabbix\Widgets\Fields;
 
-/**
- * 图表原型多选字段
- *
- * 仪表盘小部件配置表单中的图表原型选择器，用于选择自动发现规则生成的图表原型。
- */
 class CWidgetFieldMultiSelectGraphPrototype extends CWidgetFieldMultiSelect {
 
 	public const DEFAULT_VIEW = \CWidgetFieldMultiSelectGraphPrototypeView::class;

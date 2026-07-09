@@ -15,15 +15,7 @@
 
 
 /**
- * 主机更新控制器。
- *
- * 对应菜单：配置 -> 主机
- * 动作名称：host.update
- * 渲染页面：无页面（返回 JSON 响应，用于主机编辑表单提交）
- *
- * doAction() 逻辑：
- * 继承自 CControllerHostUpdateGeneral，构建更新数据（名称、分组、接口、标签、模板、宏、值映射等），调用 API::Host()->update() 更新主机。
- */
+ * Controller for host update.
  */
 class CControllerHostUpdate extends CControllerHostUpdateGeneral {
 

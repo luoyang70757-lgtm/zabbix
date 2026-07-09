@@ -18,17 +18,8 @@
  * @var CView $this
  */
 
-/**
- * 正则表达式编辑页面
- *
- * 页面结构：两个标签页 ——
- *   表达式 (名称 + 可增删的正则表达式行：类型/表达式/分隔符/大小写敏感)
- *   测试 (测试字符串输入 + 测试按钮 + 结果表格)
- * 控制器：CControllerRegexEdit - regex.create 或 regex.update
- */
 $this->includeJsFile('administration.regex.edit.js.php');
 
-// 页面标题
 $html_page = (new CHtmlPage())
 	->setTitle(_('Regular expressions'))
 	->setTitleSubmenu(getAdministrationGeneralSubmenu())
@@ -42,7 +33,6 @@ if ($data['regexid'] != 0) {
 
 $csrf_token = CCsrfTokenHelper::get('regex');
 
-// 表单：create 或 update
 $form = (new CForm())
 	->addItem((new CVar('form_refresh', $data['form_refresh'] + 1))->removeId())
 	->addItem((new CVar(CSRF_TOKEN_NAME, $csrf_token))->removeId())
@@ -50,7 +40,6 @@ $form = (new CForm())
 	->setAction($action->getUrl())
 	->setAttribute('aria-labelledby', CHtmlPage::PAGE_TITLE_ID);
 
-// 表达式编辑表格：可增删行，每行有类型/表达式/分隔符/大小写/删除按钮
 $table = (new CTable())
 	->setId('tbl_expr')
 	->setAttribute('style', 'width: 100%;')
@@ -111,7 +100,6 @@ $table->setFooter(
 		->addClass('element-table-add')
 );
 
-// 表达式标签页
 $expr_tab = (new CFormList('exprTab'))
 	->addRow(
 		(new CLabel(_('Name'), 'name'))->setAsteriskMark(),
@@ -127,7 +115,6 @@ $expr_tab = (new CFormList('exprTab'))
 			->setAttribute('style', 'min-width: '.ZBX_TEXTAREA_BIG_WIDTH.'px;')
 	);
 
-// 测试标签页：测试字符串 + 测试按钮 + 结果表格
 $test_tab = (new CFormList())
 	->addRow(_('Test string'),
 		(new CTextArea('test_string', $data['test_string']))
@@ -146,7 +133,6 @@ $test_tab = (new CFormList())
 			->setAttribute('style', 'min-width: '.ZBX_TEXTAREA_BIG_WIDTH.'px;')
 	);
 
-// 双标签页布局
 $reg_exp_view = new CTabView();
 if ($data['form_refresh'] == 0) {
 	$reg_exp_view->setSelected(0);
@@ -155,7 +141,7 @@ if ($data['form_refresh'] == 0) {
 $reg_exp_view->addTab('expr', _('Expressions'), $expr_tab);
 $reg_exp_view->addTab('test', _('Test'), $test_tab);
 
-// 页脚按钮：编辑模式含克隆/删除，新建模式仅添加/取消
+// footer
 if ($data['regexid'] != 0) {
 	$reg_exp_view->setFooter(makeFormFooter(
 		new CSubmit('update', _('Update')),

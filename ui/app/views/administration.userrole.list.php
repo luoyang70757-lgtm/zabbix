@@ -19,12 +19,6 @@
  * @var array $data
  */
 
-/**
- * 用户角色列表页面
- *
- * 页面结构：新建按钮 + 过滤器（名称）+ 表格（名称/用户数/用户列表）+ 批量删除
- * 控制器：CControllerUserRoleList - 提供所有角色及其关联用户数据
- */
 if ($data['uncheck']) {
 	uncheckTableRows('userrole');
 }
@@ -40,7 +34,6 @@ $html_page = (new CHtmlPage())
 				))
 		))->setAttribute('aria-label', _('Content controls'))
 	)
-	// 过滤器：按名称筛选
 	->addItem((new CFilter())
 		->setResetUrl((new CUrl('zabbix.php'))->setArgument('action', 'userrole.list'))
 		->addVar('action', 'userrole.list')
@@ -59,7 +52,6 @@ $form = (new CForm())
 	->setName('userroles_form')
 	->setId('userroles');
 
-// 角色列表表格
 $table = (new CTableInfo())
 	->setHeader([
 		(new CColHeader((new CCheckBox('all_roles'))->onClick(sprintf(

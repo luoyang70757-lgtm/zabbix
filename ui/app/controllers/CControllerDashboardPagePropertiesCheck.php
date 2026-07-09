@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 仪表盘页面属性检查控制器。
- *
- * 对应菜单：监控 -> 仪表盘（弹出窗口验证）
- * 动作名称：dashboard.page.properties.check
- * 渲染页面：无页面（返回 JSON 用于验证仪表盘页面属性）
- *
- * doAction() 逻辑：
- * 验证用户提交的仪表盘页面属性（名称、刷新周期等）的合法性。
- */
 class CControllerDashboardPagePropertiesCheck extends CController {
 
 	protected function init() {

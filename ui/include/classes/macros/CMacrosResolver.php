@@ -14,19 +14,6 @@
 **/
 
 
-/**
- * 宏解析器主类
- *
- * 继承自 CMacrosResolverGeneral，提供场景化的宏解析入口。支持以下解析场景：
- * - HTTP 测试名称、主机接口、小部件 URL
- * - 触发器名称、描述、表达式、操作数据、URL
- * - 图表名称、监控项键值/描述
- * - 基于监控项的小部件宏、排名主机文本列
- * - 拓扑图链接/形状标签、地图元素
- * - 预处理步骤测试、介质类型 URL
- * - 手动操作脚本（主机/事件）
- * 通过静态方法 resolve() 统一入口调用。
- */
 class CMacrosResolver extends CMacrosResolverGeneral {
 
 	/**

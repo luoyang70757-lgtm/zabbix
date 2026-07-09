@@ -13,23 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 调试和开发辅助函数库
- *
- * 本文件提供开发调试期间使用的辅助函数，不应在生产环境中使用。
- *
- * 提供的函数：
- *   - 调试回溯输出：sdb() —— 打印调用栈回溯（debug backtrace）
- *   - 变量转储函数：sdi()、sdii()、vdp()、sdf() —— 以各种格式输出变量内容
- *   - 文件调试输出：sdFile()、sdff() —— 将调试数据写入文件
- *   - 待办标记：todo() —— 输出 TODO 标记
- *   - 无限循环中断器：ilb() —— 防止无限循环，超限时终止脚本
- *   - 计时器：timer() —— 简单的代码执行时间测量
- *   - 异常抛出简写：sdex() —— 快速抛出异常用于测试
- *
- * 加载时机：开发期间按需手动引入，不在正常页面加载链中。
- */
-
 
 function sdb($return = false) {
 	$backtrace = debug_backtrace();

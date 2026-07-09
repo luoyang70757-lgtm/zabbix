@@ -18,11 +18,6 @@ namespace Widgets\FavMaps;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 收藏拓扑图小部件
- *
- * 在仪表盘中显示用户收藏的拓扑地图。
- */
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {

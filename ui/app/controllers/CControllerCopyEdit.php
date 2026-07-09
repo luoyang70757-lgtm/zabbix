@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 复制编辑控制器。
- *
- * 对应菜单：配置 -> 主机/模板（复制界面）
- * 动作名称：copy.edit
- * 渲染页面：复制配置弹出窗口（Popup），用于选择复制目标和确认复制操作
- *
- * doAction() 逻辑：
- * 根据 source 类型（items/triggers/graphs）加载源对象数据，准备复制目标选项供用户选择。
- */
 class CControllerCopyEdit extends CController {
 
 	protected function init(): void {

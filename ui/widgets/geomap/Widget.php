@@ -18,11 +18,6 @@ namespace Widgets\Geomap;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 地理地图小部件
- *
- * 在仪表盘中显示地理地图，将主机在地图上按地理位置标记展示。
- */
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {

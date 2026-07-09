@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 仪表盘小部件刷新频率控制器。
- *
- * 对应菜单：监控 -> 仪表盘（AJAX）
- * 动作名称：dashboard.widget.rfrate
- * 渲染页面：无页面（返回 JSON，用于获取小部件的推荐刷新频率）
- *
- * doAction() 逻辑：
- * 根据小部件类型返回其推荐的刷新频率值，供前端设置默认刷新间隔。
- */
 class CControllerDashboardWidgetRfRate extends CController {
 
 	protected function init() {

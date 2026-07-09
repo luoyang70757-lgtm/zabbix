@@ -14,11 +14,6 @@
 **/
 
 
-/**
- * 导出写入器工厂类
- *
- * 根据指定的导出格式类型（xml、json、yaml、raw），创建对应的 CExportWriter 子类实例。
- */
 class CExportWriterFactory {
 
 	const YAML = 'yaml';

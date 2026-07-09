@@ -18,11 +18,6 @@ namespace Widgets\ProblemsBySv;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 按严重性统计问题小部件
- *
- * 在仪表盘中按告警严重性级别分组展示问题数量和分布。
- */
 class Widget extends CWidget {
 
 	public const SHOW_GROUPS = 0;

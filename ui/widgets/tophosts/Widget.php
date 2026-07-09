@@ -18,11 +18,6 @@ namespace Widgets\TopHosts;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 排名主机小部件
- *
- * 在仪表盘中按指定指标对主机进行排名显示（Top N / Bottom N）。支持自定义列和排序方式。
- */
 class Widget extends CWidget {
 
 	public const DEFAULT_FILL = '#97AAB3';

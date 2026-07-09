@@ -16,11 +16,6 @@
 
 namespace Zabbix\Widgets\Fields;
 
-/**
- * 介质类型多选字段
- *
- * 仪表盘小部件配置表单中的告警介质类型选择器。
- */
 class CWidgetFieldMultiSelectMediaType extends CWidgetFieldMultiSelect {
 
 	public const DEFAULT_VIEW = \CWidgetFieldMultiSelectMediaTypeView::class;

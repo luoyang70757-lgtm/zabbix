@@ -14,13 +14,6 @@
 **/
 
 
-/**
- * 审计日志记录类（旧版/兼容版）。
- *
- * 保留供 API 服务中使用 addAuditBulk() 方法调用。
- * 新代码应使用 CAudit::log() 方法获得更细粒度的审计记录。
- * 主要区别：旧版不记录完整的嵌套对象变更细节，仅记录一维字段的增删改。
- */
 class CAuditOld {
 	private const AUDITLOG_ENABLE = 1;
 

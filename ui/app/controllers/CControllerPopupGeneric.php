@@ -21,16 +21,6 @@ require_once dirname(__FILE__).'/../../include/users.inc.php';
 require_once dirname(__FILE__).'/../../include/js.inc.php';
 require_once dirname(__FILE__).'/../../include/discovery.inc.php';
 
-/**
- * 通用弹出窗口控制器。
- *
- * 对应菜单：全局（多种通用弹出窗口）
- * 动作名称：popup.generic
- * 渲染页面：弹出窗口（Popup），支持多种通用数据类型（如项目列表、触发器列表等）
- *
- * doAction() 逻辑：
- * 根据 type 参数分发到不同的数据处理方法，准备对应的弹出窗口数据并渲染。
- */
 class CControllerPopupGeneric extends CController {
 
 	/**

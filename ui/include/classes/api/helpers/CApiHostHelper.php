@@ -15,23 +15,18 @@
 
 
 /**
- * 主机/模板辅助类。
- *
- * 提供递归获取父模板层次结构的功能。用于处理 Zabbix 中主机和模板的
- * 多层继承关系（模板可以嵌套链接其他模板）。
+ * Helper class containing methods for operations with hosts.
  */
 class CApiHostHelper {
 
 	/**
-	 * 递归获取给定主机/模板的所有父模板。
+	 * Get all parent templates recursively for given hosts and/or templates.
 	 *
-	 * 从 hosts_templates 表中逐层向上追溯模板链，检测循环引用并抛出异常。
+	 * @param array $hostids  Mandatory, not empty. Host or template id's for whom you are searching parents.
 	 *
-	 * @param array $hostids 主机或模板 ID 列表（必填，不可为空）
+	 * @throws APIException if templates are looped.
 	 *
-	 * @throws APIException 如果模板链中存在循环引用
-	 *
-	 * @return array [父模板映射表, 所有父模板 ID 列表]
+	 * @return array          List with two arrays: host to parent templates template map, list of all parent templates.
 	 */
 	public static function getParentTemplates(array $hostids): array {
 		$hosts_templates = [];

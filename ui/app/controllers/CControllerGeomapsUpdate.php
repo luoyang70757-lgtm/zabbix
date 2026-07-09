@@ -15,14 +15,7 @@
 
 
 /**
- * 地理地图设置更新控制器。
- *
- * 对应菜单：管理 -> 地理地图
- * 动作名称：geomaps.update
- * 渲染页面：无页面（重定向回编辑页）
- *
- * doAction() 逻辑：
- * 更新地理地图配置，成功后重定向回编辑页并显示成功消息。
+ * Update controller for "Geographical maps" administration screen.
  */
 class CControllerGeomapsUpdate extends CController {
 

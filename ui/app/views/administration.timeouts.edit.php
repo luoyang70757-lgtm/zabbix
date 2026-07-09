@@ -19,14 +19,6 @@
  * @var array $data
  */
 
-/**
- * 超时设置页面
- *
- * 页面结构：单个标签页含两个分组 ——
- *   监控项类型超时 (Zabbix agent/Simple check/SNMP/External/DB monitor/HTTP/SSH/Telnet/Script/Browser)
- *   UI 网络超时 (通信/连接/媒体类型测试/脚本执行/监控项测试/计划报告测试)
- * 控制器：CControllerTimeoutsEdit - 读取 config 表中所有超时配置
- */
 $this->includeJsFile('administration.timeouts.edit.js.php');
 
 $form = (new CForm())
@@ -40,9 +32,7 @@ $form = (new CForm())
 	)
 	->setAttribute('aria-labelledby', CHtmlPage::PAGE_TITLE_ID);
 
-// 超时设置表单：两组字段集合
 $form_grid = (new CFormGrid())
-	// 监控项类型超时
 	->addItem(
 		(new CFormFieldset(_('Timeouts for item types')))
 			->addItem([
@@ -147,7 +137,6 @@ $form_grid = (new CFormGrid())
 				)
 			])
 	)
-	// UI 网络超时
 	->addItem(
 		(new CFormFieldset(_('Network timeouts for UI')))
 			->addItem([
@@ -219,7 +208,6 @@ $form->addItem(
 	(new CTabView())->addTab('timeouts-tab', _('Timeouts'), $form_grid)
 );
 
-// 渲染页面
 (new CHtmlPage())
 	->setTitle(_('Timeouts'))
 	->setTitleSubmenu(getAdministrationGeneralSubmenu())
@@ -227,7 +215,6 @@ $form->addItem(
 	->addItem($form)
 	->show();
 
-// JS 初始化：传递所有默认值供重置
 (new CScriptTag('
 	view.init('.json_encode([
 		'default_timeouts' => [

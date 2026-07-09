@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 连接器更新控制器。
- *
- * 对应菜单：管理 -> 连接器
- * 动作名称：connector.update
- * 渲染页面：无页面（返回 JSON 响应，用于连接器编辑表单提交）
- *
- * doAction() 逻辑：
- * 构建连接器更新数据（名称、协议、URL、认证方式、标签等），调用 API::Connector()->update() 更新连接器。
- */
 class CControllerConnectorUpdate extends CController {
 
 	protected function init(): void {

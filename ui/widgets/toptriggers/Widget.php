@@ -18,11 +18,6 @@ namespace Widgets\TopTriggers;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 排名触发器小部件
- *
- * 在仪表盘中按变更频率对触发器进行排名显示。
- */
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {

@@ -15,10 +15,7 @@
 
 
 /**
- * 导入对象容器
- *
- * 在导入过程中保存已处理（创建和更新）的主机和模板 ID。
- * 用于追踪导入进度，避免重复处理，并在后续步骤中引用已导入的对象。
+ * Class that holds processed (created and updated) host and template IDs during the current import.
  */
 class CImportedObjectContainer {
 

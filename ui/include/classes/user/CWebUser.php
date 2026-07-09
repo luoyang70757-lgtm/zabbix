@@ -14,55 +14,29 @@
 **/
 
 
-/**
- * Web 用户会话管理类。
- *
- * 管理前端用户的认证状态和用户数据。核心属性 $data 包含当前用户的所有信息：
- *   - sessionid: 会话 ID
- *   - username:   用户名
- *   - userid:     用户 ID（0 表示未登录/Guest）
- *   - lang:       界面语言
- *   - theme:      界面主题
- *   - type:       用户类型（USER_TYPE_ZABBIX_USER / USER_TYPE_ZABBIX_ADMIN / USER_TYPE_SUPER_ADMIN）
- *   - gui_access: 前端访问权限
- *   - debug_mode: 调试模式
- *   - roleid:     角色 ID
- *   - autologin:  自动登录
- *
- * 主要功能：login（登录）、logout（退出）、checkAuthentication（会话验证）、
- * checkAccess（权限检查）、setDefault（设置默认访客数据）、isLoggedIn / isGuest 状态查询。
- */
 class CWebUser {
 
-	/** @var array|null 当前用户的完整数据 */
 	public static $data = null;
 
 	/**
-	 * 控制 checkAuthentication 中是否延长会话有效期的标志。
-	 * 设置为 false 可禁用自动续期。
+	 * Flag used to not to extend session lifetime in checkAuthentication.
 	 */
 	static $extend_session = true;
 
 	/**
-	 * 禁用会话自动续期。
+	 * Disable automatic session extension.
 	 */
 	public static function disableSessionExtension() {
 		self::$extend_session = false;
 	}
 
 	/**
-	 * 尝试登录用户。成功后将用户数据填充到 self::$data。
+	 * Tries to login a user and populates self::$data on success.
 	 *
-	 * 登录流程：
-	 * 1. 调用 API::User()->login() 验证用户名密码
-	 * 2. 检查 GUI 访问权限是否被禁用
-	 * 3. 处理登录失败尝试的记录（存储在 CProfile 中）
-	 * 4. 设置 API 包装器的认证信息
+	 * @param string $login     user login
+	 * @param string $password  user password
 	 *
-	 * @param string $login    用户名
-	 * @param string $password 密码
-	 *
-	 * @throws Exception 如果用户无法登录
+	 * @throws Exception if user cannot be logged in
 	 *
 	 * @return bool
 	 */
@@ -107,7 +81,7 @@ class CWebUser {
 	}
 
 	/**
-	 * 退出当前用户登录，销毁 PHP 会话。
+	 * Log-out the current user.
 	 */
 	public static function logout(): void {
 		if (API::User()->logout([])) {
@@ -116,13 +90,6 @@ class CWebUser {
 		}
 	}
 
-	/**
-	 * 通过 session ID 验证用户身份。成功后将用户数据填充到 self::$data。
-	 *
-	 * @param string $sessionid 会话 ID
-	 *
-	 * @return bool 验证成功且 GUI 访问未被禁用返回 true
-	 */
 	public static function checkAuthentication(string $sessionid): bool {
 		self::$data = API::User()->checkAuthentication([
 			'sessionid' => $sessionid,
@@ -133,11 +100,11 @@ class CWebUser {
 	}
 
 	/**
-	 * 检查当前已认证用户是否有指定访问规则的权限。
+	 * Checks access of authenticated user to specific access rule.
 	 *
-	 * @param string $rule_name 规则名称
+	 * @param string $rule_name  Rule name.
 	 *
-	 * @return bool 有权限返回 true，否则返回 false
+	 * @return bool  Returns true if user has access to specified rule, false - otherwise.
 	 *
 	 * @throws Exception
 	 */
@@ -150,8 +117,7 @@ class CWebUser {
 	}
 
 	/**
-	 * 设置默认用户数据（用于未登录/Guest 状态）。
-	 * 重置所有用户属性为安全默认值。
+	 * Sets user data defaults.
 	 */
 	public static function setDefault(): void {
 		self::$data = [
@@ -169,16 +135,16 @@ class CWebUser {
 	}
 
 	/**
-	 * 返回当前用户类型。
+	 * Returns the type of the current user.
 	 *
-	 * @return int USER_TYPE_ZABBIX_USER / USER_TYPE_ZABBIX_ADMIN / USER_TYPE_SUPER_ADMIN
+	 * @return int
 	 */
 	public static function getType() {
 		return self::$data ? self::$data['type'] : 0;
 	}
 
 	/**
-	 * 返回调试模式是否启用。
+	 * Returns true if debug mode is enabled.
 	 *
 	 * @return bool
 	 */
@@ -187,7 +153,7 @@ class CWebUser {
 	}
 
 	/**
-	 * 返回当前用户是否已登录（userid > 0）。
+	 * Returns true if the current user is logged in.
 	 *
 	 * @return bool
 	 */
@@ -196,7 +162,7 @@ class CWebUser {
 	}
 
 	/**
-	 * 返回当前用户是否为 Guest（用户名等于 ZBX_GUEST_USER）。
+	 * Returns true if the user is not logged in or logged in as Guest.
 	 *
 	 * @return bool
 	 */
@@ -205,7 +171,7 @@ class CWebUser {
 	}
 
 	/**
-	 * 返回 Guest 用户是否有前端访问权限。
+	 * Return true if guest user has access to frontend.
 	 *
 	 * @return bool
 	 */
@@ -220,7 +186,7 @@ class CWebUser {
 	}
 
 	/**
-	 * 返回页面刷新频率（秒）。
+	 * Returns refresh rate in seconds.
 	 *
 	 * @return int
 	 */
@@ -229,7 +195,7 @@ class CWebUser {
 	}
 
 	/**
-	 * 返回界面语言的 HTML lang 标签属性值（如 'en', 'zh'）。
+	 * Returns interface language attribute value for HTML lang tag.
 	 *
 	 * @return string
 	 */
@@ -238,7 +204,7 @@ class CWebUser {
 	}
 
 	/**
-	 * 获取用户 IP 地址（来自 $_SERVER['REMOTE_ADDR']）。
+	 * Get user IP address.
 	 *
 	 * @return string
 	 */
@@ -247,7 +213,7 @@ class CWebUser {
 	}
 
 	/**
-	 * 检查用户是否启用了自动登录。
+	 * Check whether user has enabled autologin.
 	 *
 	 * @return bool
 	 */

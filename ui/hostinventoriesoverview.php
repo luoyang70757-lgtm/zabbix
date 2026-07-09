@@ -13,21 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 主机资产清单概览页面（Host Inventory Overview - hostinventoriesoverview.php）
- *
- * 页面用途：按资产字段对主机进行聚合统计。用户选择一个资产字段（如 OS、类型等），
- *           系统按该字段的不同值汇总各值的主机数量，并以表格形式展示。
- *           每行的主机计数是一个可点击的链接，点击后可跳转到 hostinventories.php
- *           查看该字段值的具体主机列表。
- * URL 路径：/hostinventoriesoverview.php
- * 请求参数（主要）：
- *   - filter_groups:   按主机群组筛选
- *   - filter_groupby:  按哪个资产字段进行分组统计
- *   - sort/sortorder:  排序字段和方向（host_count 或 inventory_field）
- * 请求流程：
- *   1. 筛选器处理 -> 2. 获取主机资产数据 -> 3. 按选定字段聚合计数 -> 4. 表格视图渲染
- */
 
 require_once dirname(__FILE__).'/include/config.inc.php';
 require_once dirname(__FILE__).'/include/hosts.inc.php';

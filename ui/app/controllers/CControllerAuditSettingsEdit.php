@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 审计日志设置编辑控制器。
- *
- * 对应菜单：管理 -> 审计日志设置
- * 动作名称：audit.settings.edit
- * 渲染页面：审计日志设置表单页（全页面）
- *
- * doAction() 逻辑：
- * 从全局设置和管家设置中读取当前审计日志配置（启用状态、模式、审计数据保留策略），传递给视图渲染编辑表单。
- */
 class CControllerAuditSettingsEdit extends CController {
 
 	protected function init(): void {

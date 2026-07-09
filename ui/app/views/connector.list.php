@@ -19,16 +19,9 @@
  * @var array $data
  */
 
-/**
- * 连接器列表页面
- *
- * 页面结构：新建按钮 + 过滤器（名称/状态）+ 表格（名称/数据类型/状态）+ 批量操作（启用/禁用/删除）
- * 控制器：CControllerConnectorList - 提供所有连接器数据
- */
 $this->addJsFile('class.form.fieldset.collapsible.js');
 $this->includeJsFile('connector.list.js.php');
 
-// 过滤器：按名称和状态筛选
 $filter = (new CFilter())
 	->addVar('action', 'connector.list')
 	->setResetUrl((new CUrl('zabbix.php'))->setArgument('action', 'connector.list'))
@@ -68,7 +61,6 @@ $view_url = (new CUrl('zabbix.php'))
 	->setArgument('action', 'connector.list')
 	->getUrl();
 
-// 连接器列表：全选/名称/数据类型/状态
 $connector_list = (new CTableInfo())
 	->setHeader([
 		(new CColHeader(
@@ -107,7 +99,6 @@ foreach ($data['connectors'] as $connectorid => $connector) {
 	$connector_list->addRow($row);
 }
 
-// 批量操作
 $form->addItem([
 	$connector_list,
 	new CActionButtonList('action', 'connectorids', [
@@ -148,7 +139,6 @@ $form->addItem([
 	->addItem($form)
 	->show();
 
-// JS 初始化
 (new CScriptTag('view.init();'))
 	->setOnDocumentReady()
 	->show();

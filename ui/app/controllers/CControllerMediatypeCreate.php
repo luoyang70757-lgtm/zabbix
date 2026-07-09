@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 媒介类型创建控制器。
- *
- * 菜单: 管理 → 媒介类型
- * Action: mediatype.create
- * 页面: 返回 JSON 响应，处理媒介类型创建表单提交。
- * doAction 逻辑: 根据媒介类型（Email/Exec/SMS/Webhook）组装不同的配置参数，调用 API 创建媒介类型，返回 JSON 结果。
- */
 class CControllerMediatypeCreate extends CController {
 
 	protected function init(): void {

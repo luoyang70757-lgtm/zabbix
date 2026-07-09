@@ -15,10 +15,7 @@
 
 
 /**
- * 配置导入比较类
- *
- * 负责比较导入文件中的配置数据与系统中现有数据的差异。
- * 通过 UUID 和名称匹配识别新增、更新和删除的实体，为导入过程生成变更列表。
+ * Class for preparing difference between import file and system.
  */
 class CConfigurationImportcompare {
 	/**

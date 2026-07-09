@@ -13,37 +13,23 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
+
 /**
- * HTML <button> 按钮组件（新版，推荐使用）。
+ * A class for rendering button elements.
  *
- * 是 CButton 的简化替代版。区别在于不自动设置 name/id，
- * 适用于不需要 name 属性的通用按钮场景。
- * 官方推荐在新代码中使用此类代替 CButton。
- *
- * CSubmitButton 继承自 CSimpleButton，将 type 改为 "submit"。
- *
- * 使用示例：
- *   (new CSimpleButton(_('刷新')))
- *       ->addClass(ZBX_STYLE_BTN_ALT)
- *       ->onClick('location.reload()');
+ * Should be used as a newer alternative to CButton.
  */
 class CSimpleButton extends CTag implements CButtonInterface {
 
-	/**
-	 * 创建简单按钮。
-	 *
-	 * @param string $caption  按钮文字。
-	 */
 	public function __construct($caption = '') {
 		parent::__construct('button', true, $caption);
 		$this->setAttribute('type', 'button');
 	}
 
 	/**
-	 * 启用或禁用按钮。
+	 * Enable or disable the element.
 	 *
-	 * @param bool $value  true=启用，false=禁用。
-	 * @return $this
+	 * @param bool $value
 	 */
 	public function setEnabled($value) {
 		if ($value) {

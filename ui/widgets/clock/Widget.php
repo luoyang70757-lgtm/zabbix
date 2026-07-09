@@ -18,11 +18,6 @@ namespace Widgets\Clock;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 时钟小部件
- *
- * 在仪表盘中显示数字或模拟时钟。支持多种时间格式、日期显示和时区设置。
- */
 class Widget extends CWidget {
 
 	// Clock type.

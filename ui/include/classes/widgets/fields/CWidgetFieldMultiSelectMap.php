@@ -16,11 +16,6 @@
 
 namespace Zabbix\Widgets\Fields;
 
-/**
- * 拓扑图多选字段
- *
- * 仪表盘小部件配置表单中的拓扑地图选择器。
- */
 class CWidgetFieldMultiSelectMap extends CWidgetFieldMultiSelect {
 
 	public const DEFAULT_VIEW = \CWidgetFieldMultiSelectMapView::class;

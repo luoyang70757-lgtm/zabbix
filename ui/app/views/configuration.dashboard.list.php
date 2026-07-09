@@ -19,12 +19,6 @@
  * @var array $data
  */
 
-/**
- * 仪表盘列表页面（模板关联视图）
- *
- * 页面结构：新建仪表盘按钮 + 表格（名称）+ 批量删除 + 主机导航树
- * 控制器：CControllerTemplateDashboardList - 提供关联到特定模板的仪表盘列表
- */
 $this->includeJsFile('configuration.dashboard.list.js.php');
 
 $checkbox_hash = 'dashboard_'.$data['templateid'];
@@ -37,7 +31,6 @@ $form = (new CForm())
 	->setName('dashboard_form')
 	->addVar('templateid', $data['templateid']);
 
-// 仪表盘列表表格
 $table = (new CTableInfo())
 	->setHeader([
 		(new CColHeader(
@@ -79,7 +72,6 @@ $form->addItem([
 	], $checkbox_hash)
 ]);
 
-// 渲染页面
 (new CHtmlPage())
 	->setTitle(_('Dashboards'))
 	->setDocUrl(CDocHelper::getUrl(CDocHelper::CONFIGURATION_DASHBOARDS_LIST))
@@ -97,7 +89,6 @@ $form->addItem([
 	->addItem($form)
 	->show();
 
-// JS 初始化
 (new CScriptTag('
 	view.init('.json_encode([
 		'checkbox_hash' => $checkbox_hash

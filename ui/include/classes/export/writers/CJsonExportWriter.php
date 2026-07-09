@@ -15,9 +15,7 @@
 
 
 /**
- * JSON 导出写入器
- *
- * 将导出数据数组转换为 JSON 格式输出。
+ * Class for converting array with export data to JSON format.
  */
 class CJsonExportWriter extends CExportWriter {
 

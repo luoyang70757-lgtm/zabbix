@@ -13,22 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * Web 监控场景详情页面（Web Scenario Details - httpdetails.php）
- *
- * 页面用途：显示指定 Web 监控场景的详细信息和图表。
- *           页面顶部显示场景的步骤详情表格，下方包含两个图表：
- *           (1) 下载速度图 - 各步骤的下载速率（in）堆叠图
- *           (2) 响应时间图 - 各步骤的响应时间堆叠图
- *           图表使用无闪烁刷新机制，通过 timeControl 对象管理时间同步。
- * URL 路径：/httpdetails.php?httptestid=<id>
- * 请求参数（主要）：
- *   - httptestid: Web 场景 ID（必填）
- *   - from/to:    时间范围
- * 请求流程：
- *   1. 获取 Web 场景及权限 -> 2. 时间选择器初始化 -> 3. 构建图表 URL ->
- *   4. 渲染步骤详情 + 下载速度图 + 响应时间图
- */
 
 require_once dirname(__FILE__).'/include/config.inc.php';
 require_once dirname(__FILE__).'/include/hosts.inc.php';

@@ -15,27 +15,33 @@
 
 
 /**
- * CConditionHelper - Zabbix 条件处理辅助类
- *
- * 处理动作条件、LLD 规则过滤条件、事件关联条件等的逻辑运算和公式管理。
- * 支持条件表达式的 AND/OR/AND_OR 评估类型，以及自定义公式的 ID 替换。
- * 公式 ID 采用字母序列（A, B, C, ..., Z, AA, AB, ...）管理。
+ * A class to perform operations with conditions.
  */
 class CConditionHelper {
 
 	/**
-	 * 根据条件和分组字段生成评估公式。
-	 * 支持三种评估类型的表达式生成：
-	 * - CONDITION_EVAL_TYPE_AND_OR: 组内 OR，组间 AND（默认）
-	 * - CONDITION_EVAL_TYPE_AND: 全部 AND
-	 * - CONDITION_EVAL_TYPE_OR: 全部 OR
+	 * Get formula with condition IDs of the given conditions using the given evaluation method and field to group
+	 * conditions by.
 	 *
-	 * 示例：输入 3 个条件 (1=>type1, 2=>type1, 5=>type2)
-	 * 输出：'({1} or {2}) and {5}'
+	 * Supported $evalType values:
+	 * - CONDITION_EVAL_TYPE_AND_OR
+	 * - CONDITION_EVAL_TYPE_AND
+	 * - CONDITION_EVAL_TYPE_OR
+	 *
+	 * Example:
+	 * echo CConditionHelper::getFormula(array(
+	 *     1 => ['type' => '1'],
+	 *     2 => ['type' => '1'],
+	 *     5 => ['type' => '2']
+	 * ), CONDITION_EVAL_TYPE_AND_OR);
+	 *
+	 * // ({1} or {2}) and {5}
+	 *
+	 * Keep in sync with JS getConditionFormula().
 	 *
 	 * @param array  $conditions
-	 * @param string $group_field_name  分组字段名
-	 * @param int    $evalType          评估类型
+	 * @param string $group_field_name
+	 * @param int    $evalType
 	 *
 	 * @return string
 	 */
@@ -45,7 +51,7 @@ class CConditionHelper {
 			$groupedConditions[$condition[$group_field_name]][] = '{'.$conditionid.'}';
 		}
 
-		// 根据评估类型确定组内和组间逻辑运算符
+		// operators
 		switch ($evalType) {
 			case CONDITION_EVAL_TYPE_AND:
 				$conditionOperator = 'and';
@@ -73,7 +79,7 @@ class CConditionHelper {
 
 		$formula = implode(' '.$groupOperator.' ', $groupFormulas);
 
-		// 只有一个条件组时去除多余的括号
+		// strip parentheses if there's only one condition group
 		if (count($groupedConditions) == 1) {
 			$formula = trim($formula, '()');
 		}
@@ -82,7 +88,23 @@ class CConditionHelper {
 	}
 
 	/**
-	 * 重置公式和条件中的 ID：将用户定义的公式 ID 替换为系统生成的字母 ID。
+	 * Replace the user-defined formula IDs in the given formula and conditions with system-generated ones.
+	 *
+	 * Example:
+	 * $formula = '(X or Y) and Z';
+	 * $conditions = [
+	 *     1 => ['formulaid' => 'X', 'type' => 1],
+	 *     2 => ['formulaid' => 'Y', 'type' => 1],
+	 *     5 => ['formulaid' => 'Z', 'type' => 2]
+	 * ];
+	 * CConditionHelper::resetFormulaIds($formula, $conditions);
+	 *
+	 * // $formula = '(A or B) and C';
+	 * // $conditions = [
+	 * //     1 => ['formulaid' => 'A', 'type' => 1],
+	 * //     2 => ['formulaid' => 'B', 'type' => 1],
+	 * //     5 => ['formulaid' => 'C', 'type' => 2]
+	 * // ];
 	 *
 	 * @param string $formula
 	 * @param array  $conditions
@@ -94,8 +116,22 @@ class CConditionHelper {
 	}
 
 	/**
-	 * 为条件添加 formulaid（按公式中出现的顺序依次分配 A, B, C...）。
-	 * 跳过公式中已被删除的条件 ID。
+	 * Add a formula ID to each of the given conditions according to the condition ID contained in the given formula.
+	 *
+	 * Example:
+	 * $formula = '({1} or {2}) and {5}';
+	 * $conditions = [
+	 *     1 => ['type' => 1],
+	 *     2 => ['type' => 1],
+	 *     5 => ['type' => 2]
+	 * ];
+	 * CConditionHelper::addFormulaIds($conditions, $formula);
+	 *
+	 * // $conditions = [
+	 * //     1 => ['formulaid' => 'A', 'type' => 1],
+	 * //     2 => ['formulaid' => 'B', 'type' => 1],
+	 * //     5 => ['formulaid' => 'C', 'type' => 2]
+	 * // ];
 	 *
 	 * @param array  $conditions
 	 * @param string $formula
@@ -107,6 +143,7 @@ class CConditionHelper {
 
 		$i = 0;
 		foreach ($conditionids as $conditionid) {
+			// Custom formula may contain deleted condition IDs.
 			if (!array_key_exists($conditionid, $conditions)) {
 				continue;
 			}
@@ -118,8 +155,18 @@ class CConditionHelper {
 	}
 
 	/**
-	 * 将公式中的条件 ID（数字）替换为 formulaid（字母）。
-	 * 对于已被删除的条件 ID，按顺序分配下一个可用字母。
+	 * Replace condition IDs in the given formula with the appropriate formula IDs of the given conditions.
+	 *
+	 * Example:
+	 * $formula = '({1} or {2}) and {5}';
+	 * $conditions = [
+	 *     1 => ['formulaid' => 'A', 'type' => 1],
+	 *     2 => ['formulaid' => 'B', 'type' => 1],
+	 *     5 => ['formulaid' => 'C', 'type' => 2]
+	 * ];
+	 * CConditionHelper::replaceConditionIds($formula, $conditions);
+	 *
+	 * // $formula = '(A or B) and C';
 	 *
 	 * @param string $formula
 	 * @param array  $conditions
@@ -129,7 +176,8 @@ class CConditionHelper {
 			$formula = str_replace('{'.$conditionid.'}', $condition['formulaid'], $formula);
 		}
 
-		// 处理公式中已删除条件的 ID
+		// Replace each deleted condition ID with the next letter.
+
 		preg_match_all('/\d+/', $formula, $matches);
 
 		$i = count($conditions);
@@ -140,8 +188,18 @@ class CConditionHelper {
 	}
 
 	/**
-	 * 将公式中的 formulaid（字母）替换回条件 ID（数字）。
-	 * 使用 CConditionFormula 解析器找出所有常量位置。
+	 * Replace formula IDs of the given formula with the appropriate condition IDs of the given conditions.
+	 *
+	 * Example:
+	 * $formula = '(A or B) and C';
+	 * $conditions = [
+	 *     1 => ['formulaid' => 'A', 'type' => 1],
+	 *     2 => ['formulaid' => 'B', 'type' => 1],
+	 *     5 => ['formulaid' => 'C', 'type' => 2]
+	 * ];
+	 * CConditionHelper::replaceFormulaIds($formula, $conditions);
+	 *
+	 * // $formula = '({1} or {2}) and {5}';
 	 *
 	 * @param string $formula
 	 * @param array  $conditions
@@ -164,7 +222,7 @@ class CConditionHelper {
 	}
 
 	/**
-	 * 比较两个公式 ID，先按长度排序，长度相同按字典序。
+	 * Compare formula IDs.
 	 *
 	 * @param string $formulaId1
 	 * @param string $formulaId2
@@ -184,7 +242,7 @@ class CConditionHelper {
 	}
 
 	/**
-	 * 获取下一个可用的公式 ID（递增规则：A->B, Z->AA, ZZ->AAA 等）。
+	 * Returns next formula ID - A => B, B => C, ..., Z => AA, ..., ZZ => AAA, ...
 	 *
 	 * @param array $formulaIds
 	 *
@@ -220,9 +278,10 @@ class CConditionHelper {
 	}
 
 	/**
-	 * 根据公式中条件 ID 的出现顺序对条件数组排序。
+	 * Sorts the conditions based on the given formula.
 	 *
 	 * @param array  $conditions
+	 * @param array  $conditions[<conditionid>]
 	 * @param string $formula
 	 */
 	public static function sortConditionsByFormula(array &$conditions, string $formula): void {
@@ -238,7 +297,7 @@ class CConditionHelper {
 	}
 
 	/**
-	 * 对动作条件按条件类型进行排序。
+	 * Sorts the action conditions based on the calculation types And/Or, And, Or.
 	 *
 	 * @param array $conditions
 	 * @param int   $eventsource
@@ -262,13 +321,14 @@ class CConditionHelper {
 	}
 
 	/**
-	 * 对 LLD 规则过滤条件进行排序。
-	 * 宏名称排序时仅比较宏的内部部分（去掉 {} 包裹）。
+	 * Sorts the LLD rule filter conditions based on the calculation types And/Or, And, Or.
 	 *
 	 * @param array $conditions
 	 */
 	public static function sortLldRuleConditions(array &$conditions): void {
 		uasort($conditions, static function (array $row1, array $row2) {
+			// To correctly sort macros, only the internal part of the macro needs to be sorted.
+			// See order_macros() for details.
 			if ($cmp = strnatcmp(substr($row1['macro'], 2, -1), substr($row2['macro'], 2, -1))) {
 				return $cmp;
 			}
@@ -284,7 +344,7 @@ class CConditionHelper {
 	}
 
 	/**
-	 * 对事件关联条件按条件类型排序。
+	 * Sorts the correlation conditions based on the calculation types And/Or, And, Or.
 	 *
 	 * @param array $conditions
 	 */

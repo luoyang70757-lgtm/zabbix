@@ -14,14 +14,9 @@
 **/
 
 
-/**
- * 全局宏更新控制器。
- *
- * 菜单: 管理 → 通用 → 宏
- * Action: macros.update
- * 页面: 处理全局宏配置的保存，支持批量增删改，成功后重定向到编辑页。
- * doAction 逻辑: 解析表单中的宏数据，与数据库现有宏进行对比（区分密钥类型宏的特殊处理），在一个事务中执行更新、删除、创建操作。
- */
+class CControllerMacrosUpdate extends CController {
+
+	protected function checkInput() {
 		$fields = [
 			'macros' => 'array'
 		];
@@ -42,7 +37,6 @@
 	protected function doAction() {
 		/** @var array $macros */
 		$macros = $this->getInput('macros', []);
-		// 清理每个宏的前后空格
 		foreach ($macros as &$macro) {
 			$macro['macro'] = trim($macro['macro']);
 
@@ -54,7 +48,6 @@
 		}
 		unset($macro);
 
-		// 移除全空的宏条目
 		foreach ($macros as $idx => $macro) {
 			if (!array_key_exists('globalmacroid', $macro) && $macro['macro'] === ''
 					&& (!array_key_exists('value', $macro) || $macro['value'] === '') && $macro['description'] === '') {
@@ -62,23 +55,21 @@
 			}
 		}
 
-		// 获取数据库中已有的全局宏
 		$db_macros = API::UserMacro()->get([
 			'output' => ['globalmacroid', 'macro', 'value', 'type', 'description'],
 			'globalmacro' => true,
 			'preservekeys' => true
 		]);
 
-		// 对比已有宏和提交的宏，分离需要更新的宏
 		$macros_to_update = [];
 		foreach ($macros as $idx => $macro) {
 			if (array_key_exists('globalmacroid', $macro) && array_key_exists($macro['globalmacroid'], $db_macros)) {
 				$dbMacro = $db_macros[$macro['globalmacroid']];
 
-				// 从待处理数组中移除已存在的宏
+				// Remove item from new macros array.
 				unset($macros[$idx], $db_macros[$macro['globalmacroid']]);
 
-				// 密钥类型宏特殊处理：未修改值则跳过
+				// If the macro is unchanged - skip it.
 				if ($macro['type'] == ZBX_MACRO_TYPE_SECRET) {
 					if (!array_key_exists('value', $macro)) {
 						if ($dbMacro['macro'] === $macro['macro'] && $dbMacro['type'] == $macro['type']
@@ -110,7 +101,6 @@
 
 		$result = true;
 
-		// 在事务中执行更新、删除、创建操作
 		if ($macros_to_update || $db_macros || $macros) {
 			DBstart();
 

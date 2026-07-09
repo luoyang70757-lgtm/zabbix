@@ -15,14 +15,7 @@
 
 
 /**
- * 发现检查项编辑控制器。
- *
- * 对应菜单：配置 -> 发现规则
- * 动作名称：discovery.check.edit
- * 渲染页面：弹出窗口（Popup），用于添加/编辑发现检查项
- *
- * doAction() 逻辑：
- * 加载检查项类型列表和端口列表，根据已有数据或默认值构建表单数据供用户编辑。
+ * Controller class containing operations for adding and updating discovery checks.
  */
 class CControllerDiscoveryCheckEdit extends CController {
 

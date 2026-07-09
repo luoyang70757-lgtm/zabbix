@@ -13,34 +13,9 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 监控项（Items）函数库
- *
- * 本文件提供 Zabbix 监控项（Item）的配置、类型翻译和展示相关函数。
- * 监控项是 Zabbix 数据采集的基本单元，支持 23 种不同类型。
- *
- * 提供的函数：
- *   - get_item_logtype_description()   —— Windows 事件日志类型常量转字符串
- *   - get_item_logtype_style()         —— Windows 事件日志类型转 CSS 样式
- *   - item_type2str()                  —— 监控项类型常量转可读字符串
- *   - itemValueTypeString()            —— 监控项值类型常量转可读字符串
- *   - item_status2str()                —— 监控项状态常量转可读字符串
- *   - item_state2str()                 —— 监控项运行状态常量转可读字符串
- *   - item_status2style()              —— 监控项状态转 CSS 样式
- *   - item_type2interface()            —— 监控项类型需要的接口类型
- *   - item_snmpv3_security_level2str() —— SNMPv3 安全级别转字符串
- *   - item_authtype2str()              —— SSH/Telnet 认证类型转字符串
- *   - item_preprocessing_type2str()    —— 预处理类型转字符串
- *   - item_delay2str()                 —— 监控项采集延迟格式化
- *   - get_item_form()                  —— 获取监控项编辑表单
- *   - getItemFilterFormData()          —— 获取监控项过滤表单数据
- *
- * 加载时机：由监控项编辑页面、Web 场景配置页面（httptest.inc.php 依赖）加载。
- */
-
 
 /**
- * 将 Windows 事件日志类型常量转换为字符串表示。
+ * Convert windows events type constant in to the string representation
  *
  * @param int $logtype
  * @return string

@@ -14,22 +14,6 @@
 **/
 
 
-/**
- * 通知报表页面（Notification Report - report4.php）
- *
- * 页面用途：按用户和媒介类型统计告警通知的发送数量。
- *           支持多种时间粒度：日报 (daily)、周报 (weekly)、月报 (monthly)、年报 (yearly)。
- *           表格行表示时间区间，列表示各用户，单元格显示该时间段内发送给该用户的通知数量。
- *           可按媒介类型（邮件/短信等）过滤统计范围。
- * URL 路径：/report4.php?period=weekly&year=2026&media_type=<id>
- * 请求参数（主要）：
- *   - period:     时间粒度（daily/weekly/monthly/yearly）
- *   - year:       统计年份
- *   - media_type: 媒介类型 ID（0=全部）
- * 请求流程：1.获取用户和媒介类型 -> 2.按时间粒度创建区间 -> 3.获取告警数据 ->
- *          4.按时间区间和用户聚合通知计数 -> 5.渲染表格
- */
-
 require_once dirname(__FILE__).'/include/config.inc.php';
 
 $page['title'] = _('Notification report');

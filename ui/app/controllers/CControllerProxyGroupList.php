@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 代理组列表控制器。
- *
- * 菜单: 管理 → 代理组
- * Action: proxygroup.list
- * 页面: 渲染代理组列表页，支持按名称、状态筛选和排序。
- * doAction 逻辑: 从 API 获取代理组列表（含代理成员和故障转移状态），处理筛选条件、排序和分页，传递到视图渲染。
- */
 class CControllerProxyGroupList extends CController {
 
 	protected function init(): void {

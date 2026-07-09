@@ -14,14 +14,7 @@
 **/
 
 
-/**
- * 媒介类型列表控制器。
- *
- * 菜单: 管理 → 媒介类型
- * Action: mediatype.list
- * 页面: 渲染媒介类型列表页，支持按名称、状态、动作筛选和排序。
- * doAction 逻辑: 加载媒介类型及其关联的动作数据，处理筛选条件和分页，分析每个动作的消息使用情况，传递到视图渲染。
- */
+class CControllerMediatypeList extends CController {
 
 	protected function init(): void {
 		$this->disableCsrfValidation();

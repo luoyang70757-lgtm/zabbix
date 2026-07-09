@@ -18,11 +18,6 @@ namespace Zabbix\Widgets\Fields;
 
 use Zabbix\Widgets\CWidgetField;
 
-/**
- * 经纬度输入字段
- *
- * 仪表盘小部件配置表单中的经纬度坐标输入字段。用于地理位置相关的小部件配置。
- */
 class CWidgetFieldLatLng extends CWidgetField {
 
 	public const DEFAULT_VIEW = \CWidgetFieldLatLngView::class;

@@ -18,11 +18,6 @@ namespace Widgets\Gauge;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 仪表小部件
- *
- * 在仪表盘中以仪表盘形式显示单个监控项的值。支持指针、数值、刻度、数值弧等显示组件。
- */
 class Widget extends CWidget {
 
 	// Form blocks.

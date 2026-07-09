@@ -15,10 +15,8 @@
 
 
 /**
- * 收藏夹管理类。
- *
- * 管理用户收藏的值（如收藏的主机、模板等），数据存储在 profiles 表中。
- * 使用静态缓存提升性能，支持增删查操作。
+ * Container class for favorite value management.
+ * Uses caching.
  */
 class CFavorite {
 

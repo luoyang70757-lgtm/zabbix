@@ -13,35 +13,16 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 复选框组件（HTML <input type="checkbox">）。
- *
- * 继承自 CInput，提供完整的复选框功能：label 文字、label 位置控制、
- * 选中/未选中值设置等。
- *
- * 核心特性：
- * - setLabel()：设置复选框旁边的文字标签。
- * - setLabelPosition()：控制文字在复选框的左侧（LABEL_POSITION_LEFT）还是右侧（LABEL_POSITION_RIGHT）。
- * - setChecked()：设置选中/未选中状态。
- * - setUncheckedValue()：设置未选中时提交的值（原生 checkbox 未选中不会提交值）。
- * - setTitle()：设置 title 属性（鼠标悬浮提示）。
- * - toString() 自动生成 <label> 包裹结构，包含 CSS checkbox/radio 样式（ZBX_STYLE_CHECKBOX_RADIO）。
- *
- * 使用示例：
- *   (new CCheckBox('enable_monitoring', '1'))
- *       ->setLabel('启用监控')
- *       ->setChecked(true)
- *       ->setUncheckedValue('0');
- */
+
 class CCheckBox extends CInput {
 
 	/**
-	 * label 文字在复选框左侧。
+	 * Constant for putting label text before the checkbox.
 	 */
 	const LABEL_POSITION_LEFT = 0;
 
 	/**
-	 * label 文字在复选框右侧（默认）。
+	 * Constant for putting label text after the checkbox.
 	 */
 	const LABEL_POSITION_RIGHT = 1;
 
@@ -87,12 +68,6 @@ class CCheckBox extends CInput {
 	 */
 	private $title = null;
 
-	/**
-	 * 创建复选框。
-	 *
-	 * @param string $name  字段名。
-	 * @param string $value 选中时的值。
-	 */
 	public function __construct($name = 'checkbox', $value = '1') {
 		$this->name = $name;
 		$this->value = $value;
@@ -104,9 +79,10 @@ class CCheckBox extends CInput {
 	}
 
 	/**
-	 * 设置复选框选中/未选中状态。
+	 * Check or uncheck the checkbox.
 	 *
-	 * @param bool $checked  true=选中，false=未选中。
+	 * @param bool $checked
+	 *
 	 * @return CCheckBox
 	 */
 	public function setChecked($checked) {
@@ -123,9 +99,10 @@ class CCheckBox extends CInput {
 	}
 
 	/**
-	 * 设置复选框的文字标签。
+	 * Set the label for the checkbox.
 	 *
 	 * @param string $label
+	 *
 	 * @return CCheckBox
 	 */
 	public function setLabel($label) {
@@ -135,7 +112,7 @@ class CCheckBox extends CInput {
 	}
 
 	/**
-	 * 获取复选框的文字标签。
+	 * Get the label for the checkbox.
 	 *
 	 * @return string
 	 */
@@ -144,12 +121,16 @@ class CCheckBox extends CInput {
 	}
 
 	/**
-	 * 设置 label 文字位置。
+	 * Set the label position for the checkbox.
 	 *
-	 * - LABEL_POSITION_LEFT：文字在前，checkbox 在后 → <label>$label<span></span></label>
-	 * - LABEL_POSITION_RIGHT：checkbox 在前，文字在后 → <label><span></span>$label</label>
+	 * If $label_position is LABEL_POSITION_LEFT, then label text goes before the span that draws the checkbox:
+	 *    <input ...><label ...>$label<span></span></label>
 	 *
-	 * @param int $label_position  LABEL_POSITION_LEFT 或 LABEL_POSITION_RIGHT。
+	 * If $label_position is LABEL_POSITION_RIGHT, then label text goes after the span that draws the checkbox:
+	 *    <input ...><label ...><span></span>$label</label>
+	 *
+	 * @param int $label_position One of LABEL_POSITION_LEFT or LABEL_POSITION_RIGHT.
+	 *
 	 * @return CCheckBox
 	 */
 	public function setLabelPosition($label_position) {
@@ -159,10 +140,10 @@ class CCheckBox extends CInput {
 	}
 
 	/**
-	 * 设置未选中时的提交值。原生 checkbox 未选中时不提交任何值，
-	 * 通过此方法可以定义一个替代值。
+	 * Allow to set value for not checked checkbox.
 	 *
-	 * @param string $value  未选中状态的值。
+	 * @param string $value  Value for unchecked state.
+	 *
 	 * @return CCheckBox
 	 */
 	public function setUncheckedValue($value) {
@@ -172,9 +153,10 @@ class CCheckBox extends CInput {
 	}
 
 	/**
-	 * 设置 title 属性（鼠标悬浮提示）。
+	 * Set the title for the checkbox.
 	 *
 	 * @param string $title
+	 *
 	 * @return CCheckBox
 	 */
 	public function setTitle($title) {
@@ -183,13 +165,6 @@ class CCheckBox extends CInput {
 		return $this;
 	}
 
-	/**
-	 * 渲染复选框。生成 <input type="checkbox"> + <label> 的完整结构，
-	 * 包含用于自定义样式绘制的 <span> 和 label 文字。
-	 *
-	 * @param bool $destroy
-	 * @return string
-	 */
 	public function toString($destroy = true) {
 		$elements = ($this->label_position === self::LABEL_POSITION_LEFT)
 			? [$this->label, new CSpan()]

@@ -18,11 +18,6 @@ namespace Zabbix\Widgets\Fields;
 
 use Zabbix\Widgets\CWidgetField;
 
-/**
- * 文本区域字段
- *
- * 仪表盘小部件配置表单中的多行文本区域字段。用于输入较长的文本配置值。
- */
 class CWidgetFieldTextArea extends CWidgetField {
 
 	public const DEFAULT_VIEW = \CWidgetFieldTextAreaView::class;

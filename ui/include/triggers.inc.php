@@ -13,32 +13,10 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 触发器（Triggers）函数库
- *
- * 本文件提供 Zabbix 触发器的配置、展示和样式函数。触发器是 Zabbix 告警系统的核心，
- * 通过表达式对监控项数据进行逻辑判断，决定何时产生事件。
- *
- * 提供的函数：
- *   - addTriggerValueStyle()        —— 根据触发器状态为 HTML 元素添加颜色样式和闪烁效果
- *   - trigger_value2str()           —— 触发器值常量（OK/PROBLEM）转可读字符串
- *   - trigger_value2css()           —— 触发器值转 CSS 样式
- *   - getTriggerSeverityCss()       —— 生成所有严重级别的 CSS 样式
- *   - getTriggerStatusCss()         —— 生成触发器状态的 CSS 样式
- *   - triggerIndicator()            —— 生成触发器状态指示灯
- *   - triggerDescription()          —— 生成触发器描述文本
- *   - getTriggerFormData()          —— 获取触发器编辑表单数据
- *   - getTriggerFormFields()        —— 获取触发器表单字段配置
- *
- * 加载时机：由触发器配置页、仪表盘、事件列表等需要展示触发器信息的页面加载。
- */
-
 
 /**
- * 根据触发器状态为 HTML 对象添加颜色样式和闪烁效果。
- * 颜色和闪烁设置保存在 config 数据库表中。
- *
- * 根据触发器的值（OK/PROBLEM）和确认状态，应用不同的 CSS 样式和闪烁动画。
+ * Add color style and blinking to an object like CSpan or CDiv depending on trigger status.
+ * Settings and colors are kept in 'config' database table.
  *
  * @param mixed $object             object like CSpan, CDiv, etc.
  * @param int $triggerValue         TRIGGER_VALUE_FALSE or TRIGGER_VALUE_TRUE

@@ -14,20 +14,8 @@
 **/
 
 
-/**
- * 致命错误响应类。
- *
- * 当控制器遇到无法恢复的致命错误时（如输入校验返回 VALIDATION_FATAL_ERROR），
- * 返回此响应对象，调度器会将用户重定向到系统警告页面。
- *
- * 构造时自动设置目标地址为 'zabbix.php?action=system.warning'，
- * 该 action 对应的 CControllerSystemWarning 会展示详细的错误信息。
- */
 class CControllerResponseFatal extends CControllerResponse {
 
-	/**
-	 * 构造函数：自动将重定向目标设置为系统警告页面。
-	 */
 	public function __construct() {
 		$this->location = 'zabbix.php?action=system.warning';
 	}

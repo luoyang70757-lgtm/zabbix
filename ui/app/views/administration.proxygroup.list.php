@@ -19,15 +19,8 @@
  * @var array $data
  */
 
-/**
- * 代理群组列表页面
- *
- * 页面结构：过滤器（名称/状态）+ 代理群组列表表格（名称/状态/故障转移周期/在线代理数/最小代理数/代理列表）+ 批量删除
- * 控制器：CControllerProxyGroupList - 提供代理群组数据、过滤器和分页
- */
 $this->includeJsFile('administration.proxygroup.list.js.php');
 
-// 过滤器：按名称和状态（Any/Online/Degrading/Offline/Recovering）筛选
 $filter = (new CFilter())
 	->addVar('action', 'proxygroup.list')
 	->setResetUrl(
@@ -62,7 +55,6 @@ $filter = (new CFilter())
 			])
 	]);
 
-// 主表单：包含代理群组列表和批量删除按钮
 $form = (new CForm())
 	->addItem((new CVar(CSRF_TOKEN_NAME, CCsrfTokenHelper::get('proxygroup')))->removeId())
 	->setId('proxy-group-list')
@@ -72,7 +64,6 @@ $view_url = (new CUrl('zabbix.php'))
 	->setArgument('action', 'proxygroup.list')
 	->getUrl();
 
-// 代理群组列表表格
 $header = [
 	(new CColHeader(
 		(new CCheckBox('all_proxy_groups'))
@@ -90,7 +81,6 @@ $proxy_group_list = (new CTableInfo())
 	->setHeader($header)
 	->setPageNavigation($data['paging']);
 
-// 遍历代理群组数据
 foreach ($data['proxy_groups'] as $proxy_groupid => $proxy_group) {
 	$state = '';
 	$proxies = [];
@@ -153,7 +143,6 @@ foreach ($data['proxy_groups'] as $proxy_groupid => $proxy_group) {
 	]);
 }
 
-// 批量删除按钮
 $form
 	->addItem($proxy_group_list)
 	->addItem(
@@ -167,7 +156,6 @@ $form
 		], 'proxygroup')
 	);
 
-// 渲染页面
 (new CHtmlPage())
 	->setTitle(_('Proxy groups'))
 	->setDocUrl(CDocHelper::getUrl(CDocHelper::ADMINISTRATION_PROXY_GROUP_LIST))
@@ -182,7 +170,6 @@ $form
 	->addItem($form)
 	->show();
 
-// JS 初始化
 (new CScriptTag('view.init();'))
 	->setOnDocumentReady()
 	->show();

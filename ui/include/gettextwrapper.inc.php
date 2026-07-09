@@ -13,36 +13,10 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * gettext 国际化包装函数库
- *
- * 本文件封装了 GNU gettext 国际化翻译函数，为 Zabbix 前端提供多语言支持。
- * 当 PHP 环境未安装 gettext 扩展时，提供回退的存根函数以保证系统正常运行。
- *
- * 提供的函数（翻译包装）：
- *   - _()        —— 翻译字符串（gettext 包装）
- *   - _s()       —— 翻译字符串并替换占位符
- *   - _n()       —— 翻译带复数形式的字符串
- *   - _x()       —— 带上下文的翻译
- *   - _xs()      —— 带上下文翻译并替换占位符
- *   - _xn()      —— 带上下文和复数形式的翻译
- *   - _params()  —— 格式化翻译后的字符串（底层函数）
- *
- * 提供的函数（语言环境设置）：
- *   - setupLocale()         —— 根据用户语言初始化 locale 和 gettext
- *   - pgettext()            —— 底层：带上下文的 gettext
- *   - npgettext()           —— 底层：带上下文和复数形式的 gettext
- *   - ngettext() (存根)     —— 当 PHP 无 gettext 扩展时提供回退
- *   - _() (存根)            —— 当 PHP 无 gettext 扩展时提供回退
- *
- * 加载时机：由 include/config.inc.php 引导文件加载，在 translateDefines.inc.php 之前加载。
- *          必须在 setupLocale() 调用之后、translateDefines.inc.php 引入之前加载。
- */
-
 
 /**
- * 当 gettext 扩展不可用时，提供回退的存根函数，
- * 确保用户至少能看到英文界面。
+ * In case gettext functions do not exist, just replacing them with our own,
+ * so user can see at least English translation.
  */
 if (!function_exists('_')) {
 	/**
@@ -252,8 +226,6 @@ function setupLocale(string $language, ?string &$error = null): bool {
 	foreach ($locale_variants as $locale) {
 		if (setlocale(LC_ALL, $locale)) {
 			$locale_set = true;
-			putenv('LANG='.$locale);
-			putenv('LANGUAGE='.$language);
 			break;
 		}
 	}

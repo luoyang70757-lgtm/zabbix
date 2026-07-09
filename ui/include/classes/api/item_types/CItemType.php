@@ -13,17 +13,10 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 监控项类型抽象基类。
- *
- * 定义每种监控项类型的字段列表和校验规则。
- * 子类（CItemTypeZabbix、CItemTypeSnmp 等）实现具体类型的字段定义。
- * 由 CItemTypeFactory 根据类型常量（ITEM_TYPE_*）创建对应子类实例。
- */
 abstract class CItemType {
 
 	/**
-	 * 监控项类型常量值（由子类定义）。
+	 * Item type.
 	 *
 	 * @var int|null
 	 */

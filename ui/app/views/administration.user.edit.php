@@ -19,23 +19,12 @@
  * @var array $data
  */
 
-/**
- * 用户编辑/用户配置文件页面（共用视图）
- *
- * 页面结构：标签页切换 ——
- *   用户 (用户名/姓名/群组/密码/语言/时区/主题/自动登录/刷新周期/每页行数)
- *   媒体 (媒体类型列表：添加/编辑/删除/启用禁用)
- *   权限 (仅 user.edit：角色/用户类型/主机群组权限/模板群组权限/UI元素/服务/模块/API/动作)
- *   前端通知 (仅 userprofile.edit：声音/消息超时/触发器严重度)
- * 控制器：CControllerUserEdit（管理员编辑用户）或 CControllerUserProfileEdit（用户自编辑）
- */
 $this->includeJsFile('administration.user.edit.common.js.php');
 $this->includeJsFile(($data['action'] === 'user.edit')
 	? 'administration.user.edit.js.php'
 	: 'administration.userprofile.edit.js.php'
 );
 
-// 页面标题：管理员编辑时显示 "Users"，用户自编辑时显示 "User profile"
 $html_page = new CHtmlPage();
 
 if ($data['action'] === 'user.edit') {
@@ -63,7 +52,6 @@ if ($data['form_refresh'] == 0) {
 	$tabs->setSelected(0);
 }
 
-// IdP 配置用户只读提示
 if ($data['readonly'] == true) {
 	CMessageHelper::addWarning(
 		_('This user is IdP provisioned. Manual changes for provisioned fields are not allowed.')
@@ -71,7 +59,7 @@ if ($data['readonly'] == true) {
 	show_messages();
 }
 
-// 主表单
+// Create form.
 $user_form = (new CForm())
 	->addItem((new CVar('form_refresh', $data['form_refresh'] + 1))->removeId())
 	->addItem((new CVar(CSRF_TOKEN_NAME, $csrf_token))->removeId())
@@ -81,11 +69,10 @@ $user_form = (new CForm())
 	->addVar('action', $data['action'])
 	->addVar('userid', $data['userid']);
 
-// ========== 用户标签页 ==========
+// Create form list and user tab.
 $user_form_list = new CFormList('user_form_list');
 
 if ($data['action'] === 'user.edit') {
-	// 基本用户信息（仅管理员编辑时显示）
 	$user_form_list
 		->addRow((new CLabel(_('Username'), 'username'))->setAsteriskMark(),
 			(new CTextBox('username', $data['username']))
@@ -128,7 +115,6 @@ if ($data['action'] === 'user.edit') {
 		);
 }
 
-// 密码设置：修改密码模式 vs 显示修改按钮
 if ($data['change_password']) {
 	$user_form->disablePasswordAutofill();
 
@@ -228,7 +214,7 @@ else {
 	]);
 }
 
-// 语言、时区、主题选择
+// Append languages, timezones & themes to form list.
 $lang_select = (new CSelect('lang'))
 	->setFocusableElementId('label-lang')
 	->setValue($data['lang'])
@@ -299,7 +285,7 @@ $user_form_list
 	->addRow(new CLabel(_('Time zone'), $timezone_select->getFocusableElementId()), $timezone_select)
 	->addRow(new CLabel(_('Theme'), $theme_select->getFocusableElementId()), $theme_select);
 
-// 自动登录/登出（非访客）
+// Append auto-login & auto-logout to form list.
 if ($data['action'] === 'userprofile.edit' || $data['db_user']['username'] !== ZBX_GUEST_USER) {
 	$autologout = ($data['autologout'] !== '0') ? $data['autologout'] : DB::getDefault('users', 'autologout');
 
@@ -318,7 +304,6 @@ if ($data['action'] === 'userprofile.edit' || $data['db_user']['username'] !== Z
 	]);
 }
 
-// 页面行为设置
 $user_form_list
 	->addRow((new CLabel(_('Refresh'), 'refresh'))->setAsteriskMark(),
 		(new CTextBox('refresh', $data['refresh'], false, DB::getFieldLength('users', 'refresh')))
@@ -337,7 +322,7 @@ $user_form_list
 
 $tabs->addTab('userTab', _('User'), $user_form_list);
 
-// ========== 媒体标签页 ==========
+// Media tab.
 if ($data['action'] === 'user.edit' || CWebUser::$data['type'] > USER_TYPE_ZABBIX_USER) {
 	$media_form_list = new CFormList('userMediaFormList');
 	$user_form->addVar('medias', $data['medias']);
@@ -462,7 +447,7 @@ if ($data['action'] === 'user.edit' || CWebUser::$data['type'] > USER_TYPE_ZABBI
 	$tabs->addTab('mediaTab', _('Media'), $media_form_list, TAB_INDICATOR_MEDIA);
 }
 
-// ========== 权限标签页（仅管理员编辑用户） ==========
+// Permissions tab.
 if ($data['action'] === 'user.edit') {
 	$permissions_form_list = new CFormList('permissionsFormList');
 
@@ -502,12 +487,10 @@ if ($data['action'] === 'user.edit') {
 	}
 
 	if ($data['roleid']) {
-		// 用户类型
 		$permissions_form_list->addRow(_('User type'),
 			new CTextBox('user_type', user_type2str($data['user_type']), true)
 		);
 
-		// 权限表格：主机群组 / 模板群组
 		$permissions_table = (new CTable())
 			->setAttribute('style', 'width: 100%;')
 			->setHeader([_('Group'), _('Type'), _('Permissions')]);
@@ -552,7 +535,8 @@ if ($data['action'] === 'user.edit') {
 			)
 			->addInfo(_('Permissions can be assigned for user groups only.'));
 
-		// UI 元素权限
+		// UI elements section.
+
 		$permissions_form_list
 			->addRow((new CTag('h4', true, _('Access to UI elements')))->addClass('input-section-header'));
 
@@ -573,7 +557,8 @@ if ($data['action'] === 'user.edit') {
 			}
 		}
 
-		// 服务权限
+		// Services section.
+
 		$permissions_form_list->addRow(
 			(new CTag('h4', true, _('Access to services')))->addClass('input-section-header')
 		);
@@ -668,7 +653,8 @@ if ($data['action'] === 'user.edit') {
 			);
 		}
 
-		// 模块权限
+		// Modules section.
+
 		$permissions_form_list->addRow(
 			(new CTag('h4', true, _('Access to modules')))->addClass('input-section-header')
 		);
@@ -696,7 +682,8 @@ if ($data['action'] === 'user.edit') {
 			}
 		}
 
-		// API 权限
+		// API section.
+
 		$api_access_enabled = CRoleHelper::checkAccess('api.access', $data['roleid']);
 		$permissions_form_list
 			->addRow((new CTag('h4', true, _('Access to API')))->addClass('input-section-header'))
@@ -726,7 +713,8 @@ if ($data['action'] === 'user.edit') {
 			);
 		}
 
-		// 动作权限
+		// Actions section.
+
 		$permissions_form_list->addRow((new CTag('h4', true, _('Access to actions')))->addClass('input-section-header'));
 		$elements = [];
 
@@ -747,7 +735,7 @@ if ($data['action'] === 'user.edit') {
 	$tabs->addTab('permissionsTab', _('Permissions'), $permissions_form_list);
 }
 
-// ========== 前端通知标签页（仅用户自编辑） ==========
+// Frontend notifications tab.
 if ($data['action'] !== 'user.edit') {
 	$messaging_form_list = (new CFormList())
 		->addRow(_('Frontend notifications'),
@@ -808,7 +796,7 @@ if ($data['action'] !== 'user.edit') {
 		'triggers_row'
 	]];
 
-	// 触发器严重度声音设置
+	// trigger sounds
 	for ($severity = TRIGGER_SEVERITY_NOT_CLASSIFIED; $severity < TRIGGER_SEVERITY_COUNT; $severity++) {
 		$triggers_table->addRow([
 			(new CCheckBox('messages[triggers.severities]['.$severity.']'))
@@ -853,7 +841,7 @@ if ($data['action'] !== 'user.edit') {
 	);
 }
 
-// ========== 页脚按钮 ==========
+// Append buttons to form.
 if ($data['action'] === 'user.edit') {
 	$cancel_button = (new CRedirectButton(_('Cancel'), (new CUrl('zabbix.php'))
 		->setArgument('action', 'user.list')
@@ -879,7 +867,9 @@ if ($data['action'] === 'user.edit') {
 	else {
 		$tabs->setFooter(makeFormFooter(
 			(new CSubmitButton(_('Add'), 'action', 'user.create'))->setId('add'),
-			[$cancel_button]
+			[
+				$cancel_button
+			]
 		));
 	}
 }
@@ -890,13 +880,12 @@ else {
 	));
 }
 
-// 渲染页面
+// Append tab to form.
 $user_form->addItem($tabs);
 $html_page
 	->addItem($user_form)
 	->show();
 
-// JS 初始化
 if ($data['action'] === 'user.edit') {
 	(new CScriptTag('view.init('.json_encode([
 		'userid' => $data['userid'] ?: null

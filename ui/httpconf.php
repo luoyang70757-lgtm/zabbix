@@ -13,27 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * Web 监控场景配置页面（Web Scenario Configuration - httpconf.php）
- *
- * 页面用途：管理 Web 监控场景（HTTP 测试）的配置。支持创建、编辑、克隆、删除
- *           Web 场景以及批量操作（启用/禁用/清除历史/删除）。每个 Web 场景包含
- *           多个步骤，每个步骤可配置 URL、超时、POST 数据、请求头、状态码验证等。
- *           context 参数区分 "host"（主机）和 "template"（模板）模式。
- * URL 路径：/httpconf.php?context=host&hostid=<id>
- * 请求参数（主要）：
- *   - context:         上下文（host|template，必填）
- *   - hostid:          主机/模板 ID
- *   - httptestid:      Web 场景 ID（编辑时）
- *   - name:            场景名称
- *   - delay:           执行间隔
- *   - agent:           User-Agent 设置
- *   - authentication:  认证类型（无/基本/NTLM/Kerberos/Digest）
- *   - steps:           步骤数组（含 URL/超时/请求方法等）
- *   - tags:            标签数组
- * 请求流程：
- *   1. 字段验证 -> 2. 权限检查 -> 3. 操作处理（增删改克隆批量） -> 4. 筛选器处理 -> 5. 列表/表单视图渲染
- */
 
 require_once dirname(__FILE__).'/include/config.inc.php';
 require_once dirname(__FILE__).'/include/hosts.inc.php';

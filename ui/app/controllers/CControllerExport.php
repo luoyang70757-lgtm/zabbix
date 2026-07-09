@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 导出配置控制器。
- *
- * 对应菜单：配置 -> 导出（XML/JSON 格式导出主机、模板配置）
- * 动作名称：export
- * 渲染页面：导出数据页（XML 或 JSON 格式数据）
- *
- * doAction() 逻辑：
- * 根据用户选择的导出选项（主机/模板、导出格式等），通过 API 获取数据并导出为 XML 或 JSON 格式。
- */
 class CControllerExport extends CController {
 
 	protected function init() {

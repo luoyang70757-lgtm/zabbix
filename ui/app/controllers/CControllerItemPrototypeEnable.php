@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 监控项原型启用控制器。
- *
- * 菜单: 配置 → 主机（或模板）→ 发现规则 → 监控项原型
- * Action: item.prototype.enable
- * 页面: 返回 JSON 响应，批量启用监控项原型或启动发现功能。
- * doAction 逻辑: 根据 field 参数判断是启用状态还是启动发现，构造更新数据后调用 API 批量更新，返回 JSON 结果。
- */
 class CControllerItemPrototypeEnable extends CControllerItemPrototype {
 
 	protected function init(): void {

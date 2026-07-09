@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 仪表盘属性编辑控制器。
- *
- * 对应菜单：监控 -> 仪表盘（弹出窗口）
- * 动作名称：dashboard.properties.edit
- * 渲染页面：弹出窗口（Popup），用于编辑仪表盘属性（名称、页面、共享等）
- *
- * doAction() 逻辑：
- * 加载仪表盘属性数据（包括页面列表和共享设置），传递给视图渲染编辑表单。
- */
 class CControllerDashboardPropertiesEdit extends CController {
 
 	protected function init() {

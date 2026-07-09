@@ -15,9 +15,7 @@
 
 
 /**
- * 配置导出异常类
- *
- * CConfigurationExport 类内部使用的异常类型，用于标识导出过程中的错误。
+ * This class is used internally by the CConfigurationExport class.
  */
 class CConfigurationExportException extends Exception {
 }

@@ -16,13 +16,6 @@
 
 namespace Zabbix\Widgets;
 
-/**
- * 仪表盘小部件表单类
- *
- * 管理仪表盘小部件配置表单的字段集合。负责字段的添加(addField)、
- * 值验证(validate)、以及将表单数据转换为 API 格式(toApi)和从 API 恢复(fromApi)。
- * 每个小部件的表单类继承此类并实现 addFields() 方法来定义自己的字段。
- */
 class CWidgetForm {
 
 	protected array $fields = [];

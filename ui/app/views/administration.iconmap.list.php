@@ -18,12 +18,6 @@
  * @var CView $this
  */
 
-/**
- * 图标映射列表页面
- *
- * 页面结构：控件（新建图标映射按钮）+ 表格（名称 / 映射预览：资产字段:表达式 -> 图标）
- * 控制器：CControllerIconMapList - 提供所有 iconmap 数据及 icon_list/inventory_list 查找表
- */
 $html_page = (new CHtmlPage())
 	->setTitle(_('Icon mapping'))
 	->setTitleSubmenu(getAdministrationGeneralSubmenu())
@@ -37,7 +31,6 @@ $html_page = (new CHtmlPage())
 		))->setAttribute('aria-label', _('Content controls'))
 	);
 
-// 图标映射列表：名称列 + 映射展示
 $table = (new CTableInfo())->setHeader([_('Name'), _('Icon map')]);
 
 foreach ($data['iconmaps'] as $icon_map) {

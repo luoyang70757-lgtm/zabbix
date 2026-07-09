@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 主机组列表控制器。
- *
- * 对应菜单：配置 -> 主机组
- * 动作名称：hostgroup.list
- * 渲染页面：主机组列表页（全页面），支持按名称过滤、排序和分页
- *
- * doAction() 逻辑：
- * 读取过滤条件，通过 API 获取主机组列表，每个主机组附带主机数量统计，分页后渲染视图。
- */
 class CControllerHostGroupList extends CController {
 
 	protected function init(): void {

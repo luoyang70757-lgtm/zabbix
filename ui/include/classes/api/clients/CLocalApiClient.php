@@ -15,15 +15,7 @@
 
 
 /**
- * 本地 API 客户端。
- *
- * 直接使用 CApiService 类在本地调用 API 服务（无需 HTTP 通信）。
- * 负责以下核心功能：
- * - API 有效性检查：验证 API 名称和方法是否存在
- * - 认证：验证 session ID 或 API token
- * - 权限检查：调用 isAllowedMethod() 验证用户是否有权限调用指定方法
- * - 事务管理：自动开始和提交/回滚数据库事务
- * - 错误处理：将异常转换为 CApiClientResponse 中的错误码和消息
+ * This class should be used to call API services locally using the CApiService classes.
  */
 class CLocalApiClient extends CApiClient {
 

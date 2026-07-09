@@ -14,17 +14,6 @@
 **/
 
 
-/**
- * 动作操作检查控制器。
- *
- * 对应菜单：配置 -> 动作
- * 动作名称：action.operation.check
- * 渲染页面：弹出窗口（Popup），用于添加/编辑动作操作步骤
- *
- * doAction() 逻辑：
- * 验证动作操作（消息、命令、添加/移除主机组/模板/标签等）的合法性，
- * 预处理操作数据（如去除标签空行），并返回操作数据供前端渲染操作行。
- */
 class CControllerActionOperationCheck extends CController {
 
 	protected function init(): void {

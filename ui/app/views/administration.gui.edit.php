@@ -18,22 +18,14 @@
  * @var CView $this
  */
 
-/**
- * GUI 设置页面
- *
- * 页面结构：单个标签页 —— 默认语言/时区/主题 / 搜索限制 / 概览表列数 / 单元格元素数 /
- *   服务器宕机警告 / 工作时间 / 技术错误 / 历史显示周期 / 时间过滤默认周期 / 最大可选周期
- * 控制器：CControllerGuiEdit - 读取 config 表中前端界面相关配置
- */
 $this->includeJsFile('administration.gui.edit.js.php');
 
-// 页面标题
 $html_page = (new CHtmlPage())
 	->setTitle(_('GUI'))
 	->setTitleSubmenu(getAdministrationGeneralSubmenu())
 	->setDocUrl(CDocHelper::getUrl(CDocHelper::ADMINISTRATION_GUI_EDIT));
 
-// 语言选择：遍历所有 locales 并检测系统是否支持
+// Append languages to form list.
 $lang_select = (new CSelect('default_lang'))
 	->setId('default_lang')
 	->setValue($data['default_lang'])
@@ -63,7 +55,6 @@ foreach (getLocales() as $localeid => $locale) {
 // Restoring original locale.
 setlocale(LC_MONETARY, zbx_locale_variants($data['default_lang']));
 
-// 语言可用性错误/警告提示
 $language_error = null;
 
 if (!function_exists('bindtextdomain')) {
@@ -77,7 +68,6 @@ elseif (!$all_locales_available) {
 	);
 }
 
-// GUI 设置表单列表：语言、时区、主题、搜索限制、界面参数
 $gui_tab = (new CFormList())
 	->addRow(new CLabel(_('Default language'), $lang_select->getFocusableElementId()), [$lang_select, $language_error])
 	->addRow(new CLabel(_('Default time zone'), 'label-default-timezone'),
@@ -146,7 +136,6 @@ $gui_tab = (new CFormList())
 			->setAriaRequired()
 	);
 
-// 单标签页布局
 $gui_view = (new CTabView())
 	->addTab('gui', _('GUI'), $gui_tab)
 	->setFooter(makeFormFooter(
@@ -154,7 +143,6 @@ $gui_view = (new CTabView())
 		[new CButton('resetDefaults', _('Reset defaults'))]
 	));
 
-// 表单：POST 到 gui.update
 $form = (new CForm())
 	->addItem((new CVar(CSRF_TOKEN_NAME, CCsrfTokenHelper::get('gui')))->removeId())
 	->setId('gui-form')

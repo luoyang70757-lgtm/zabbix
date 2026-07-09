@@ -19,13 +19,6 @@
  * @var array $data
  */
 
-/**
- * 脚本编辑弹窗（popup）
- *
- * 页面结构：表单网格 —— 名称/作用域/菜单路径/类型/执行目标/认证方式/SSH凭证/命令/参数/描述/主机群组/用户群组/权限/高级配置（用户输入）
- * 返回 JSON 格式 {header, body, buttons, script_inline} 渲染弹窗
- * 控制器：CControllerScriptEdit - 编辑或创建全局脚本
- */
 $form = (new CForm())
 	->addItem((new CVar(CSRF_TOKEN_NAME, CCsrfTokenHelper::get('script')))->removeId())
 	->setId('script-form')
@@ -33,7 +26,6 @@ $form = (new CForm())
 	->addVar('scriptid', $data['scriptid'])
 	->addItem((new CInput('submit', null))->addStyle('display: none;'));
 
-// 参数表格：可增删行（名称/值/操作）
 $parameters_table = (new CTable())
 	->setId('parameters-table')
 	->setHeader([
@@ -51,7 +43,6 @@ $parameters_table = (new CTable())
 			)
 	);
 
-// 参数行模板
 $row_template = (new CTemplateTag('script-parameter-template'))
 	->addItem(
 		(new CRow([
@@ -67,7 +58,6 @@ $row_template = (new CTemplateTag('script-parameter-template'))
 		]))->addClass('form_row')
 	);
 
-// 脚本编辑表单：基本属性、特定类型的字段、权限配置
 $form_grid = (new CFormGrid())
 	->addItem([
 		(new CLabel(_('Name'), 'name'))
@@ -276,7 +266,6 @@ $form_grid = (new CFormGrid())
 		)
 	]);
 
-// 权限配置：主机群组、用户群组、权限级别
 $select_usrgrpid = (new CSelect('usrgrpid'))
 	->setId('user-group')
 	->setValue($data['usrgrpid'])
@@ -337,7 +326,6 @@ $form_grid
 				->setId('host-access')
 		))->setId('host-access-field')
 	])
-	// 高级配置：用户输入、确认弹窗
 	->addItem((new CFormFieldsetCollapsible(_('Advanced configuration')))
 		->setId('advanced-configuration')
 		->addItem([
@@ -411,7 +399,6 @@ $form_grid
 		])
 	);
 
-// 弹窗按钮：新建模式只有添加；编辑模式有更新/克隆/删除
 if ($data['scriptid'] === null) {
 	$buttons = [
 		[
@@ -465,7 +452,6 @@ else {
 	];
 }
 
-// 隐藏表单 + JS 初始化 + 输出为 JSON
 $form
 	->addItem($form_grid)
 	->addItem($row_template)
@@ -476,7 +462,6 @@ $form
 	)
 	->addStyle('display: none;');
 
-// 输出 JSON 格式弹窗数据
 $output = [
 	'header' => $data['scriptid'] === null ? _('New script') : _('Script'),
 	'doc_url' => CDocHelper::getUrl(CDocHelper::ALERTS_SCRIPT_EDIT),

@@ -15,38 +15,33 @@
 
 
 /**
- * CCsrfTokenHelper - Zabbix CSRF 令牌辅助类
- *
- * 生成和验证 CSRF（跨站请求伪造）令牌，用于保护表单提交和 API 请求的安全性。
- * 令牌基于用户 secret 和操作 action 通过 HMAC 签名生成，
- * 通过 CEncryptHelper 的 sign/checkSign 方法进行签名和验证。
+ * A class for generating and checking CSRF token.
  */
 class CCsrfTokenHelper {
 
 	/**
-	 * @deprecated  为兼容旧模块保留，请使用 CSRF_TOKEN_NAME 常量。
+	 * @deprecated  For backward compatibility of modules. Use CSRF_TOKEN_NAME instead.
 	 */
 	public const CSRF_TOKEN_NAME = CSRF_TOKEN_NAME;
 
 	/**
-	 * 生成 CSRF 令牌。
-	 * 使用用户 secret 和操作名拼接后进行 HMAC 签名。
+	 * Generates CSRF token that is used in forms.
 	 *
-	 * @param string $action  控制器应执行的操作名
+	 * @param string $action  action that controller should perform.
 	 *
-	 * @return string  CSRF 令牌字符串
+	 * @return string  Returns CSRF token in string format.
 	 */
 	public static function get(string $action): string {
 		return CEncryptHelper::sign(CWebUser::$data['secret'].$action);
 	}
 
 	/**
-	 * 验证表单提交的 CSRF 令牌是否有效。
+	 * Checks if input form CSRF token is correct.
 	 *
-	 * @param string $csrf_token_form  表单提交的 CSRF 令牌
-	 * @param string $action           控制器操作名
+	 * @param string $csrf_token_form  CSRF token from submitted form.
+	 * @param string $action           controller action.
 	 *
-	 * @return bool  令牌有效返回 true
+	 * @return bool true if the token is correct.
 	 */
 	public static function check(string $csrf_token_form, string $action): bool {
 		return CEncryptHelper::checkSign(self::get($action), $csrf_token_form);

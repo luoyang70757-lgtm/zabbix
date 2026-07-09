@@ -19,14 +19,6 @@
  * @var array $data
  */
 
-/**
- * 用户角色编辑页面
- *
- * 页面结构：单个标签页 ——
- *   名称 / 用户类型 / UI元素权限（各板块复选框列表）/ 服务权限（读写/只读+服务列表或标签）/
- *   模块权限 / API权限（启用+方法列表）/ 动作权限 / 默认新元素访问
- * 控制器：CControllerUserRoleEdit - userrole.create 或 userrole.update
- */
 $this->includeJsFile('administration.userrole.edit.js.php');
 
 $html_page = (new CHtmlPage())
@@ -35,7 +27,6 @@ $html_page = (new CHtmlPage())
 
 $csrf_token = CCsrfTokenHelper::get('userrole');
 
-// 表单：create 或 update
 $form = (new CForm())
 	->addItem((new CVar('form_refresh', $data['form_refresh'] + 1))->removeId())
 	->addItem((new CVar(CSRF_TOKEN_NAME, $csrf_token))->removeId())
@@ -47,9 +38,7 @@ if ($data['roleid'] !== null) {
 	$form->addVar('roleid', $data['roleid']);
 }
 
-// 角色编辑表单
 $form_grid = (new CFormGrid())
-	// 名称
 	->addItem([
 		(new CLabel(_('Name'), 'name'))->setAsteriskMark(),
 		new CFormField(
@@ -59,9 +48,8 @@ $form_grid = (new CFormGrid())
 				->setAttribute('autofocus', 'autofocus')
 				->setAttribute('maxlength', DB::getFieldLength('role', 'name'))
 		)
-	]);
+]);
 
-// 用户类型（只读/可编辑）
 if ($data['readonly'] || $data['is_own_role']) {
 	$form_grid->addItem([
 		(new CLabel(_('User type'), 'type')),
@@ -90,7 +78,6 @@ else {
 	]);
 }
 
-// UI 元素权限区域
 $form_grid->addItem(
 	new CFormField(
 		(new CTag('h4', true, _('Access to UI elements')))->addClass('input-section-header')
@@ -148,7 +135,6 @@ if (!$data['readonly']) {
 	);
 }
 
-// 默认新 UI 元素访问
 $form_grid->addItem([
 	new CLabel(_('Default access to new UI elements'), $data['readonly'] ? '' : 'ui.default_access'),
 	new CFormField(
@@ -160,7 +146,6 @@ $form_grid->addItem([
 	)
 ]);
 
-// 服务权限区域
 $form_grid
 	->addItem(
 		new CFormField(
@@ -246,11 +231,10 @@ $form_grid
 					->setAttribute('placeholder', _('value'))
 					->setWidth(ZBX_TEXTAREA_SMALL_WIDTH)
 			])))
-				->addClass('js-service-read-access')
-				->addStyle('display: none;')
+			->addClass('js-service-read-access')
+			->addStyle('display: none;')
 	]);
 
-// 模块权限区域
 $form_grid->addItem(
 	new CFormField(
 		(new CTag('h4', true, _('Access to modules')))->addClass('input-section-header')
@@ -292,7 +276,6 @@ else {
 	);
 }
 
-// 默认新模块访问
 $form_grid
 	->addItem([
 		new CLabel(_('Default access to new modules'), $data['readonly'] ? '' : 'modules.default_access'),
@@ -304,7 +287,6 @@ $form_grid
 				->setUncheckedValue(0)
 		)
 	])
-	// API 权限区域
 	->addItem(
 		new CFormField(
 			(new CTag('h4', true, _('Access to API')))->addClass('input-section-header')
@@ -355,12 +337,11 @@ $form_grid
 				->addClass('js-userrole-ms')
 		)
 	)
-	// 动作权限区域
 	->addItem(
 		new CFormField(
 			(new CTag('h4', true, _('Access to actions')))->addClass('input-section-header')
 		)
-	);
+);
 
 $actions = [];
 foreach ($data['labels']['actions'] as $action => $label) {
@@ -378,7 +359,6 @@ $form_grid->addItem(
 	new CFormField($actions)
 );
 
-// 默认新动作访问
 $form_grid->addItem([
 	new CLabel(_('Default access to new actions'), $data['readonly'] ? '' : 'actions.default_access'),
 	new CFormField(
@@ -390,7 +370,6 @@ $form_grid->addItem([
 	)
 ]);
 
-// 页脚按钮
 $cancel_button = (new CRedirectButton(_('Cancel'),
 	(new CUrl('zabbix.php'))
 		->setArgument('action', 'userrole.list')
@@ -433,7 +412,6 @@ $html_page
 	->addItem($form)
 	->show();
 
-// JS 初始化：只读模式标志
 (new CScriptTag('
 	view.init('.json_encode([
 		'readonly' => $data['readonly']

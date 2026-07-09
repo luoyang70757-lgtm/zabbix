@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 主机组删除控制器。
- *
- * 对应菜单：配置 -> 主机组
- * 动作名称：hostgroup.delete
- * 渲染页面：无页面（返回 JSON 响应，用于前端列表批量删除）
- *
- * doAction() 逻辑：
- * 调用 API::HostGroup()->delete() 批量删除主机组。
- */
 class CControllerHostGroupDelete extends CController {
 
 	protected function init(): void {

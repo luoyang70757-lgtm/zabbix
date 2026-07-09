@@ -14,19 +14,10 @@
 **/
 
 
-/**
- * CItemHelper - Zabbix 监控项辅助类
- *
- * 继承自 CItemGeneralHelper，提供标准监控项的专业功能：
- * - 克隆模板/主机监控项
- * - 复制监控项到目标主机/模板（自动处理依赖项的主从关系）
- * - 聚合函数名称和解析
- * - 根据数据保留策略和 housekeeping 设置确定数据源（history/trends）
- */
 class CItemHelper extends CItemGeneralHelper {
 
 	/**
-	 * 获取监控项默认值（添加 flags 和 inventory_link）。
+	 * Get item fields default values.
 	 */
 	public static function getDefaults(): array {
 		$general_fields = parent::getDefaults();
@@ -38,7 +29,10 @@ class CItemHelper extends CItemGeneralHelper {
 	}
 
 	/**
-	 * 克隆模板中的所有监控项到目标模板。
+	 * @param string $src_templateid
+	 * @param array  $dst_host
+	 *
+	 * @return bool
 	 */
 	public static function cloneTemplateItems(string $src_templateid, array $dst_host): bool {
 		$src_items = self::getSourceItems([
@@ -52,7 +46,10 @@ class CItemHelper extends CItemGeneralHelper {
 	}
 
 	/**
-	 * 克隆主机中的所有监控项到目标主机。
+	 * @param string $src_hostid
+	 * @param array  $dst_host
+	 *
+	 * @return bool
 	 */
 	public static function cloneHostItems(string $src_hostid, array $dst_host): bool {
 		$src_items = self::getSourceItems([
@@ -67,8 +64,9 @@ class CItemHelper extends CItemGeneralHelper {
 	}
 
 	/**
-	 * 将 API 监控项数据转换为表单格式。
-	 * 添加父模板 HTML、解析延迟间隔、获取主监控项信息。
+	 * Convert API data to be ready to use for edit or create form.
+	 *
+	 * @param array $item  Array of API fields data.
 	 */
 	public static function convertApiInputForForm(array $item): array {
 		$item = parent::convertApiInputForForm($item);
@@ -104,8 +102,10 @@ class CItemHelper extends CItemGeneralHelper {
 	}
 
 	/**
-	 * 复制源监控项到目标主机/模板。
-	 * 自动处理依赖型监控项的主从关系（先创建主监控项，再创建依赖项）。
+	 * @param array $src_items
+	 * @param array $dst_hosts
+	 *
+	 * @return bool
 	 */
 	public static function copy(array $src_items, array $dst_hosts): bool {
 		$dst_valuemapids = self::getDestinationValueMaps($src_items, $dst_hosts);
@@ -199,18 +199,41 @@ class CItemHelper extends CItemGeneralHelper {
 	}
 
 	/**
-	 * 获取源监控项数据（含全部字段和关联数据）。
+	 * @param array  $src_options
+	 *
+	 * @return array
 	 */
 	public static function getSourceItems(array $src_options): array {
 		return API::Item()->get([
 			'output' => ['itemid', 'name', 'type', 'key_', 'value_type', 'units', 'history', 'trends',
 				'valuemapid', 'inventory_link', 'logtimefmt', 'description', 'status',
+
+				// Type fields.
+				// The fields used for multiple item types.
 				'interfaceid', 'authtype', 'username', 'password', 'params', 'timeout', 'delay', 'trapper_hosts',
+
+				// Dependent item type specific fields.
 				'master_itemid',
+
+				// HTTP Agent item type specific fields.
 				'url', 'query_fields', 'request_method', 'post_type', 'posts',
 				'headers', 'status_codes', 'follow_redirects', 'retrieve_mode', 'output_format', 'http_proxy',
 				'verify_peer', 'verify_host', 'ssl_cert_file', 'ssl_key_file', 'ssl_key_password', 'allow_traps',
-				'ipmi_sensor', 'jmx_endpoint', 'parameters', 'snmp_oid', 'publickey', 'privatekey'
+
+				// IPMI item type specific fields.
+				'ipmi_sensor',
+
+				// JMX item type specific fields.
+				'jmx_endpoint',
+
+				// Script item type specific fields.
+				'parameters',
+
+				// SNMP item type specific fields.
+				'snmp_oid',
+
+				// SSH item type specific fields.
+				'publickey', 'privatekey'
 			],
 			'selectPreprocessing' => ['type', 'params', 'error_handler', 'error_handler_params'],
 			'selectTags' => ['tag', 'value'],
@@ -220,7 +243,11 @@ class CItemHelper extends CItemGeneralHelper {
 	}
 
 	/**
-	 * 获取聚合函数的翻译名称。
+	 * Get translated name of aggregate function.
+	 *
+	 * @param int $function
+	 *
+	 * @return string
 	 */
 	public static function getAggregateFunctionName(int $function): string {
 		static $names;
@@ -242,7 +269,11 @@ class CItemHelper extends CItemGeneralHelper {
 	}
 
 	/**
-	 * 将聚合函数字符串名称解析为 AGGREGATE_* 常量。
+	 * Resolve string representation of the aggregate function into AGGREGATE_* constant.
+	 *
+	 * @param string $name
+	 *
+	 * @return int
 	 */
 	public static function resolveAggregateFunction(string $name): int {
 		static $functions = [
@@ -259,8 +290,15 @@ class CItemHelper extends CItemGeneralHelper {
 	}
 
 	/**
-	 * 为监控项添加数据源属性（'history' 或 'trends'）。
-	 * 根据 housekeeping 设置和监控项存储配置，判断指定时间戳的数据应从历史还是趋势中读取。
+	 * Add 'source' property to items ('history' or 'trends'), for the specified time stamp, based on item configuration
+	 * and housekeeping settings.
+	 *
+	 * Items must have 'history' and 'trends' properties set.
+	 *
+	 * @param array $items  Array of items.
+	 * @param int   $time   Unix time stamp to calculate data source for.
+	 *
+	 * @return array  Items with updated 'history' and 'trends' properties, as well as 'source' property set.
 	 */
 	public static function addDataSource(array $items, int $time): array {
 		static $hk_history_global, $hk_history_time, $hk_trends_global, $hk_trends_time;
@@ -328,7 +366,6 @@ class CItemHelper extends CItemGeneralHelper {
 			unset($item);
 		}
 
-		// 确定数据源：如果 trends 为 0 或当前时间在 history 保留范围内则为 'history'
 		foreach ($items as &$item) {
 			$item['source'] = $item['trends'] == 0 || time() - $item['history'] <= $time ? 'history' : 'trends';
 		}

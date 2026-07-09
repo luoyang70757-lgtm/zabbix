@@ -19,12 +19,6 @@
  * @var array $data
  */
 
-/**
- * 主机编辑页面
- *
- * 页面结构：委托给 CPartial 'configuration.host.edit.html' 渲染复杂表单（含标签页：主机/模板/宏/清单/加密/值映射）
- * 控制器：CControllerHostEdit - 新建或编辑主机，提供完整的主机配置数据、接口、宏、加密等
- */
 $this->addJsFile('items.js');
 $this->addJsFile('multilineinput.js');
 $this->includeJsFile('configuration.host.edit.js.php');
@@ -32,7 +26,6 @@ $this->includeJsFile('configuration.host.edit.js.php');
 $cancel_button = (new CRedirectButton(_('Cancel'), (new CUrl('zabbix.php'))->setArgument('action', 'host.list')))
 	->addClass('js-cancel');
 
-// 页脚按钮：新建模式（添加/取消），编辑模式（更新/克隆/删除/取消）
 $data += [
 	'form_name' => 'host-form',
 	'buttons' => ($data['hostid'] == 0)
@@ -56,7 +49,6 @@ $data += [
 		]
 ];
 
-// 显示警告消息（如克隆主机参数已修改）
 if ($data['warnings']) {
 	foreach ($data['warnings'] as $msg) {
 		CMessageHelper::addWarning($msg);
@@ -72,18 +64,17 @@ if ($data['warnings']) {
 	$data['warnings'] = null;
 }
 
-// 委托渲染到 HTML partial
 (new CHtmlPage())
 	->setTitle(($data['hostid'] == 0) ? _('New host') : _('Host'))
 	->setDocUrl(CDocHelper::getUrl(CDocHelper::DATA_COLLECTION_HOST_EDIT))
 	->addItem(new CPartial('configuration.host.edit.html', $data))
 	->show();
 
-// JS 初始化：传递表单名称和主机接口/主机ID等配置数据
-	(new CScriptTag('view.init('.json_encode([
-			'form_name' => $data['form_name'],
-			'host_interfaces' => $data['host']['interfaces'],
-			'hostid' => $data['hostid']
-		]).');'))
-		->setOnDocumentReady()
-		->show();
+(new CScriptTag('view.init('.json_encode([
+		'form_name' => $data['form_name'],
+		'host_interfaces' => $data['host']['interfaces'],
+		'proxy_groupid' => $data['host']['proxy_groupid'],
+		'host_is_discovered' => ($data['host']['flags'] == ZBX_FLAG_DISCOVERY_CREATED)
+	]).');'))
+	->setOnDocumentReady()
+	->show();

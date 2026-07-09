@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 发现规则删除控制器。
- *
- * 对应菜单：配置 -> 发现规则
- * 动作名称：discovery.delete
- * 渲染页面：无页面（返回 JSON 响应，用于前端列表批量删除）
- *
- * doAction() 逻辑：
- * 调用 API::DiscoveryRule()->delete() 批量删除发现规则。
- */
 class CControllerDiscoveryDelete extends CController {
 
 	protected function init(): void {

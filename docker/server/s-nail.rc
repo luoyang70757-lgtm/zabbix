@@ -1,0 +1,5 @@
+# S-nail (mail) system-wide configuration
+# Uses 163.com SMTP via SSL
+set mta=smtps://18322532643%40163.com:YAgEx35YBAhkAw67@smtp.163.com:465
+set from=18322532643@163.com
+set v15-compat=yes

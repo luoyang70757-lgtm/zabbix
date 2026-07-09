@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 解析器抽象基类
- *
- * Zabbix 所有解析器的基类。定义了统一的解析接口 parse($source, $pos)，
- * 返回 PARSE_SUCCESS、PARSE_SUCCESS_CONT 或 PARSE_FAIL。提供获取匹配结果、
- * 匹配长度和错误信息的方法。所有具体的解析器（宏解析器、IP 解析器、
- * 时间解析器等）均继承自此类。
- */
 abstract class CParser {
 
 	const PARSE_FAIL = -1;

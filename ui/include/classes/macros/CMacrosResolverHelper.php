@@ -15,11 +15,7 @@
 
 
 /**
- * 宏解析器辅助类
- *
- * 简化 CMacrosResolver 类的使用，提供各种场景下宏解析的便捷静态方法。
- * 支持的场景包括：HTTP 测试名称、主机接口、触发器名称/表达式/URL/操作数据、
- * 图表名称、监控项键值/描述、仪表盘小部件、拓扑图元素等。
+ * Helper class that simplifies working with CMacrosResolver class.
  */
 class CMacrosResolverHelper {
 

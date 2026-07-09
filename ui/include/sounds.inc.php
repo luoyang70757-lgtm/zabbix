@@ -13,31 +13,7 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 声音/音频通知管理函数库
- *
- * 本文件提供前端声音通知功能的配置管理，用于在监控事件发生时播放声音告警。
- *
- * 提供的函数：
- *   - getSounds()              —— 扫描 ./audio 目录，返回可用的 MP3 音频文件列表
- *   - getMessageSettings()     —— 从数据库 profiles 表读取当前用户的声音/消息通知设置
- *   - updateMessageSettings()  —— 将用户修改后的声音/消息通知设置保存到数据库
- *
- * 消息设置包括：
- *   - 声音开关（enabled）
- *   - 超时时间（timeout）
- *   - 各严重级别的对应音频文件
- *   - 恢复事件的音频文件
- *   - 免打扰/静音设置
- *
- * 加载时机：由前端消息设置相关页面按需加载。
- */
 
-
-/**
- * 扫描 ./audio 目录，返回所有可用的 MP3 音频文件。
- * 返回格式：[文件名(不含扩展名) => 完整文件名]
- */
 function getSounds() {
 	$file_list = [];
 	$dir = scandir('./audio');

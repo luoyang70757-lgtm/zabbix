@@ -13,25 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 网络发现（Discovery）函数库
- *
- * 本文件提供 Zabbix 网络自动发现功能的配置和展示函数。网络发现用于自动扫描
- * 网络中的设备和服务，并根据发现结果自动添加主机、应用模板等。
- *
- * 提供的函数：
- *   - svc_default_port()           —— 获取指定服务类型的默认端口号
- *   - discovery_check_type2str()   —— 将发现检查类型常量转为可读字符串
- *   - discovery_check2str()        —— 将发现检查详细参数转为可读描述字符串
- *   - discovery_object_status2str() —— 将发现对象状态常量转为可读字符串
- *   - discovery_object2str()       —— 发现对象类型转字符串（在 actions.inc.php 已定义同名函数）
- *   - discovery_check2json()       —— 将发现检查转为 JSON 格式的展示用数据
- *   - discovery_status2str()       —— 将发现规则/服务状态转为可读字符串
- *   - get_discovery_rule_form()    —— 生成发现规则编辑表单
- *
- * 加载时机：由发现规则配置页面加载。依赖 perm.inc.php。
- */
-
 
 require_once dirname(__FILE__).'/perm.inc.php';
 

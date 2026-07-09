@@ -15,22 +15,11 @@
 
 
 /**
- * CRoleHelper - Zabbix 角色/权限辅助类
- *
- * 管理用户角色的权限检查，定义了所有 UI 元素、操作和 API 方法的权限规则。
- * 包括三大权限类别：
- * - UI 权限（ui.*）：控制菜单和页面的可见性
- * - 操作权限（actions.*）：控制具体操作（如编辑仪表盘、确认问题等）
- * - API 权限（api）：控制 API 方法的访问
- *
- * 支持三种用户类型：USER_TYPE_ZABBIX_USER、USER_TYPE_ZABBIX_ADMIN、USER_TYPE_SUPER_ADMIN
- * 按用户类型分层管理可用的权限规则。
+ * A class designed to perform actions related to check access of roles.
  */
 class CRoleHelper {
 
-	// UI 权限常量定义（监控、资产、报表、服务、数据采集、告警、管理、用户等）
 	public const UI_MONITORING_DASHBOARD = 'ui.monitoring.dashboard';
-	// ... (省略其余所有常量定义，内容与原文件完全相同)
 	public const UI_MONITORING_PROBLEMS = 'ui.monitoring.problems';
 	public const UI_MONITORING_HOSTS = 'ui.monitoring.hosts';
 	public const UI_MONITORING_LATEST_DATA = 'ui.monitoring.latest_data';
@@ -75,7 +64,6 @@ class CRoleHelper {
 	public const UI_ADMINISTRATION_SCRIPTS = 'ui.administration.scripts';
 	public const UI_ADMINISTRATION_QUEUE = 'ui.administration.queue';
 
-	// 操作权限常量
 	public const ACTIONS_EDIT_DASHBOARDS = 'actions.edit_dashboards';
 	public const ACTIONS_EDIT_MAPS = 'actions.edit_maps';
 	public const ACTIONS_EDIT_MAINTENANCE = 'actions.edit_maintenance';
@@ -91,7 +79,6 @@ class CRoleHelper {
 	public const ACTIONS_INVOKE_EXECUTE_NOW = 'actions.invoke_execute_now';
 	public const ACTIONS_CHANGE_PROBLEM_RANKING = 'actions.change_problem_ranking';
 
-	// UI 区域名称常量
 	public const UI_SECTION_DASHBOARDS = 'ui.dashboards';
 	public const UI_SECTION_MONITORING = 'ui.monitoring';
 	public const UI_SECTION_SERVICES = 'ui.services';
@@ -102,24 +89,44 @@ class CRoleHelper {
 	public const UI_SECTION_USERS = 'ui.users';
 	public const UI_SECTION_ADMINISTRATION = 'ui.administration';
 
-	// API 通配符
 	public const API_ANY_METHOD = '.*';
 	public const API_ANY_SERVICE = '*.';
 
-	// 服务权限级别
 	public const SERVICES_ACCESS_NONE = 0;
 	public const SERVICES_ACCESS_ALL = 1;
 	public const SERVICES_ACCESS_LIST = 2;
 
-	/** @var array 角色数据缓存 */
+	/**
+	 * Array for storing roles data (including rules) loaded from Role API object and converted to one format. The data
+	 * of specific role can be accessed in following way: self::roles[{role ID}].
+	 *
+	 * @var array
+	 */
 	private static $roles = [];
-	/** @var array API 方法缓存 */
+
+	/**
+	 * Array for storing all API methods by user type.
+	 *
+	 * @var array
+	 */
 	private static $api_methods = [];
-	/** @var array API 方法掩码缓存 */
+
+	/**
+	 * Array for storing all API methods with masks by user type.
+	 *
+	 * @var array
+	 */
 	private static $api_method_masks = [];
 
 	/**
-	 * 检查指定角色是否有指定规则的访问权限。
+	 * Checks the access of specific role to specific rule.
+	 *
+	 * @param string $rule_name  Name of the rule to check access for.
+	 * @param string $roleid     ID of the role where check of access is necessary to perform.
+	 *
+	 * @return bool  Returns true if role have access to specified rule, false - otherwise.
+	 *
+	 * @throws Exception
 	 */
 	public static function checkAccess(string $rule_name, string $roleid): bool {
 		self::loadRoleRules($roleid);
@@ -132,7 +139,14 @@ class CRoleHelper {
 	}
 
 	/**
-	 * 获取指定角色的 API 方法列表（含通配符）。
+	 * Gets list of API methods (with wildcards if that exists) that are considered allowed or denied (depending on
+	 * API access mode) for specific role.
+	 *
+	 * @param string $roleid  Role ID.
+	 *
+	 * @return array  Returns the array of API methods.
+	 *
+	 * @throws Exception
 	 */
 	public static function getRoleApiMethods(string $roleid): array {
 		self::loadRoleRules($roleid);
@@ -141,8 +155,11 @@ class CRoleHelper {
 	}
 
 	/**
-	 * 加载角色规则（懒加载，首次调用时从 API 获取并缓存）。
-	 * 将原始 API 数据转换为统一的规则格式：ui.*、modules.*、actions.*、api。
+	 * Loads once all rules of specified Role API objects by ID and converts rule data to one format.
+	 *
+	 * @param string $roleid  Role ID.
+	 *
+	 * @throws Exception
 	 */
 	private static function loadRoleRules(string $roleid): void {
 		if (array_key_exists($roleid, self::$roles)) {
@@ -199,40 +216,67 @@ class CRoleHelper {
 		self::$roles[$roleid] = $role;
 	}
 
-	// getUiElementsByUserType, getActionsByUserType, getUiSectionsLabels,
-	// getUiSectionRulesLabels, getActionsLabels 等方法——
-	// 逻辑与原始代码完全相同，仅添加文件头部注释。
-	// ... (保留全部原始实现)
+	/**
+	 * Gets all available UI elements rules for specific user type.
+	 *
+	 * @param integer $user_type  User type.
+	 *
+	 * @return array  Returns the array of rule names for specified user type.
+	 */
 	public static function getUiElementsByUserType(int $user_type): array {
 		$rules = [
-			self::UI_MONITORING_DASHBOARD, self::UI_MONITORING_PROBLEMS, self::UI_MONITORING_HOSTS,
-			self::UI_MONITORING_LATEST_DATA, self::UI_MONITORING_MAPS, self::UI_SERVICES_SERVICES,
-			self::UI_SERVICES_SLA_REPORT, self::UI_INVENTORY_OVERVIEW, self::UI_INVENTORY_HOSTS,
-			self::UI_REPORTS_AVAILABILITY_REPORT, self::UI_REPORTS_TOP_TRIGGERS
+			self::UI_MONITORING_DASHBOARD,
+			self::UI_MONITORING_PROBLEMS,
+			self::UI_MONITORING_HOSTS,
+			self::UI_MONITORING_LATEST_DATA,
+			self::UI_MONITORING_MAPS,
+			self::UI_SERVICES_SERVICES,
+			self::UI_SERVICES_SLA_REPORT,
+			self::UI_INVENTORY_OVERVIEW,
+			self::UI_INVENTORY_HOSTS,
+			self::UI_REPORTS_AVAILABILITY_REPORT,
+			self::UI_REPORTS_TOP_TRIGGERS
 		];
 
 		if ($user_type === USER_TYPE_ZABBIX_ADMIN || $user_type === USER_TYPE_SUPER_ADMIN) {
 			$rules = array_merge($rules, [
-				self::UI_MONITORING_DISCOVERY, self::UI_SERVICES_SLA, self::UI_REPORTS_SCHEDULED_REPORTS,
-				self::UI_REPORTS_NOTIFICATIONS, self::UI_CONFIGURATION_TEMPLATE_GROUPS,
-				self::UI_CONFIGURATION_HOST_GROUPS, self::UI_CONFIGURATION_TEMPLATES,
-				self::UI_CONFIGURATION_HOSTS, self::UI_CONFIGURATION_MAINTENANCE,
-				self::UI_CONFIGURATION_DISCOVERY, self::UI_CONFIGURATION_TRIGGER_ACTIONS,
-				self::UI_CONFIGURATION_SERVICE_ACTIONS, self::UI_CONFIGURATION_DISCOVERY_ACTIONS,
-				self::UI_CONFIGURATION_AUTOREGISTRATION_ACTIONS, self::UI_CONFIGURATION_INTERNAL_ACTIONS
+				self::UI_MONITORING_DISCOVERY,
+				self::UI_SERVICES_SLA,
+				self::UI_REPORTS_SCHEDULED_REPORTS,
+				self::UI_REPORTS_NOTIFICATIONS,
+				self::UI_CONFIGURATION_TEMPLATE_GROUPS,
+				self::UI_CONFIGURATION_HOST_GROUPS,
+				self::UI_CONFIGURATION_TEMPLATES,
+				self::UI_CONFIGURATION_HOSTS,
+				self::UI_CONFIGURATION_MAINTENANCE,
+				self::UI_CONFIGURATION_DISCOVERY,
+				self::UI_CONFIGURATION_TRIGGER_ACTIONS,
+				self::UI_CONFIGURATION_SERVICE_ACTIONS,
+				self::UI_CONFIGURATION_DISCOVERY_ACTIONS,
+				self::UI_CONFIGURATION_AUTOREGISTRATION_ACTIONS,
+				self::UI_CONFIGURATION_INTERNAL_ACTIONS
 			]);
 		}
 
 		if ($user_type === USER_TYPE_SUPER_ADMIN) {
 			$rules = array_merge($rules, [
-				self::UI_REPORTS_SYSTEM_INFO, self::UI_REPORTS_AUDIT, self::UI_REPORTS_ACTION_LOG,
-				self::UI_CONFIGURATION_EVENT_CORRELATION, self::UI_ADMINISTRATION_MEDIA_TYPES,
-				self::UI_ADMINISTRATION_SCRIPTS, self::UI_ADMINISTRATION_USER_GROUPS,
-				self::UI_ADMINISTRATION_USER_ROLES, self::UI_ADMINISTRATION_USERS,
-				self::UI_ADMINISTRATION_API_TOKENS, self::UI_ADMINISTRATION_AUTHENTICATION,
-				self::UI_ADMINISTRATION_GENERAL, self::UI_ADMINISTRATION_AUDIT_LOG,
-				self::UI_ADMINISTRATION_HOUSEKEEPING, self::UI_ADMINISTRATION_PROXY_GROUPS,
-				self::UI_ADMINISTRATION_PROXIES, self::UI_ADMINISTRATION_MACROS,
+				self::UI_REPORTS_SYSTEM_INFO,
+				self::UI_REPORTS_AUDIT,
+				self::UI_REPORTS_ACTION_LOG,
+				self::UI_CONFIGURATION_EVENT_CORRELATION,
+				self::UI_ADMINISTRATION_MEDIA_TYPES,
+				self::UI_ADMINISTRATION_SCRIPTS,
+				self::UI_ADMINISTRATION_USER_GROUPS,
+				self::UI_ADMINISTRATION_USER_ROLES,
+				self::UI_ADMINISTRATION_USERS,
+				self::UI_ADMINISTRATION_API_TOKENS,
+				self::UI_ADMINISTRATION_AUTHENTICATION,
+				self::UI_ADMINISTRATION_GENERAL,
+				self::UI_ADMINISTRATION_AUDIT_LOG,
+				self::UI_ADMINISTRATION_HOUSEKEEPING,
+				self::UI_ADMINISTRATION_PROXY_GROUPS,
+				self::UI_ADMINISTRATION_PROXIES,
+				self::UI_ADMINISTRATION_MACROS,
 				self::UI_ADMINISTRATION_QUEUE
 			]);
 		}
@@ -240,6 +284,13 @@ class CRoleHelper {
 		return $rules;
 	}
 
+	/**
+	 * Gets all available actions rules for specific user type.
+	 *
+	 * @param integer $user_type  User type.
+	 *
+	 * @return array  Returns the array of rule names for specified user type.
+	 */
 	public static function getActionsByUserType(int $user_type): array {
 		$rules = [
 			self::ACTIONS_EDIT_DASHBOARDS, self::ACTIONS_EDIT_MAPS, self::ACTIONS_ACKNOWLEDGE_PROBLEMS,
@@ -258,6 +309,13 @@ class CRoleHelper {
 		return $rules;
 	}
 
+	/**
+	 * Gets labels of all available UI sections for specific user type in order as it need to display in UI.
+	 *
+	 * @param integer $user_type  User type.
+	 *
+	 * @return array  Returns the array where key of each element is UI section name and value is UI section label.
+	 */
 	public static function getUiSectionsLabels(int $user_type): array {
 		$sections = [
 			self::UI_SECTION_DASHBOARDS => _('Dashboards'),
@@ -284,125 +342,267 @@ class CRoleHelper {
 		return $sections;
 	}
 
+	/**
+	 * Gets labels of all available rules for specific UI section and user type in order as it need to display in UI.
+	 *
+	 * @param string  $ui_section_name  UI section name.
+	 * @param integer $user_type        User type.
+	 *
+	 * @return array  Returns the array where key of each element is rule name and value is rule label.
+	 */
 	public static function getUiSectionRulesLabels(string $ui_section_name, int $user_type): array {
-		// ... (原始逻辑保持不变)
 		switch ($ui_section_name) {
 			case self::UI_SECTION_DASHBOARDS:
-				return [self::UI_MONITORING_DASHBOARD => 'Dashboards'];
+				return [
+					self::UI_MONITORING_DASHBOARD => 'Dashboards'
+				];
+
 			case self::UI_SECTION_MONITORING:
 				$labels = [
-					self::UI_MONITORING_PROBLEMS => _('Problems'), self::UI_MONITORING_HOSTS => _('Hosts'),
-					self::UI_MONITORING_LATEST_DATA => _('Latest data'), self::UI_MONITORING_MAPS => _('Maps')
+					self::UI_MONITORING_PROBLEMS => _('Problems'),
+					self::UI_MONITORING_HOSTS => _('Hosts'),
+					self::UI_MONITORING_LATEST_DATA => _('Latest data'),
+					self::UI_MONITORING_MAPS => _('Maps')
 				];
+
 				if ($user_type === USER_TYPE_ZABBIX_ADMIN || $user_type === USER_TYPE_SUPER_ADMIN) {
 					$labels += [self::UI_MONITORING_DISCOVERY => _('Discovery')];
 				}
+
 				return $labels;
+
 			case self::UI_SECTION_SERVICES:
 				$labels = [self::UI_SERVICES_SERVICES => _('Services')];
+
 				if ($user_type === USER_TYPE_ZABBIX_ADMIN || $user_type === USER_TYPE_SUPER_ADMIN) {
 					$labels += [self::UI_SERVICES_SLA => _('SLA')];
 				}
+
 				$labels += [self::UI_SERVICES_SLA_REPORT => _('SLA report')];
+
 				return $labels;
+
 			case self::UI_SECTION_INVENTORY:
-				return [self::UI_INVENTORY_OVERVIEW => _('Overview'), self::UI_INVENTORY_HOSTS => _('Hosts')];
+				return [
+					self::UI_INVENTORY_OVERVIEW => _('Overview'),
+					self::UI_INVENTORY_HOSTS => _('Hosts')
+				];
 			case self::UI_SECTION_REPORTS:
 				$labels = [];
-				if ($user_type === USER_TYPE_SUPER_ADMIN) { $labels += [self::UI_REPORTS_SYSTEM_INFO => _('System information')]; }
-				if ($user_type === USER_TYPE_ZABBIX_ADMIN || $user_type === USER_TYPE_SUPER_ADMIN) { $labels += [self::UI_REPORTS_SCHEDULED_REPORTS => _('Scheduled reports')]; }
-				$labels += [self::UI_REPORTS_AVAILABILITY_REPORT => _('Availability report'), self::UI_REPORTS_TOP_TRIGGERS => _('Top 100 triggers')];
-				if ($user_type === USER_TYPE_SUPER_ADMIN) { $labels += [self::UI_REPORTS_AUDIT => _('Audit log'), self::UI_REPORTS_ACTION_LOG => _('Action log')]; }
-				if ($user_type === USER_TYPE_ZABBIX_ADMIN || $user_type === USER_TYPE_SUPER_ADMIN) { $labels += [self::UI_REPORTS_NOTIFICATIONS => _('Notifications')]; }
+
+				if ($user_type === USER_TYPE_SUPER_ADMIN) {
+					$labels += [self::UI_REPORTS_SYSTEM_INFO => _('System information')];
+				}
+
+				if ($user_type === USER_TYPE_ZABBIX_ADMIN || $user_type === USER_TYPE_SUPER_ADMIN) {
+					$labels += [
+						self::UI_REPORTS_SCHEDULED_REPORTS => _('Scheduled reports')
+					];
+				}
+
+				$labels += [
+					self::UI_REPORTS_AVAILABILITY_REPORT => _('Availability report'),
+					self::UI_REPORTS_TOP_TRIGGERS => _('Top 100 triggers')
+				];
+
+				if ($user_type === USER_TYPE_SUPER_ADMIN) {
+					$labels += [
+						self::UI_REPORTS_AUDIT => _('Audit log'),
+						self::UI_REPORTS_ACTION_LOG => _('Action log')
+					];
+				}
+
+				if ($user_type === USER_TYPE_ZABBIX_ADMIN || $user_type === USER_TYPE_SUPER_ADMIN) {
+					$labels += [
+						self::UI_REPORTS_NOTIFICATIONS => _('Notifications')
+					];
+				}
+
 				return $labels;
+
 			case self::UI_SECTION_DATA_COLLECTION:
 				$labels = [];
+
 				if ($user_type === USER_TYPE_ZABBIX_ADMIN || $user_type === USER_TYPE_SUPER_ADMIN) {
 					$labels = [
-						self::UI_CONFIGURATION_TEMPLATE_GROUPS => _('Template groups'), self::UI_CONFIGURATION_HOST_GROUPS => _('Host groups'),
-						self::UI_CONFIGURATION_TEMPLATES => _('Templates'), self::UI_CONFIGURATION_HOSTS => _('Hosts'),
+						self::UI_CONFIGURATION_TEMPLATE_GROUPS => _('Template groups'),
+						self::UI_CONFIGURATION_HOST_GROUPS => _('Host groups'),
+						self::UI_CONFIGURATION_TEMPLATES => _('Templates'),
+						self::UI_CONFIGURATION_HOSTS => _('Hosts'),
 						self::UI_CONFIGURATION_MAINTENANCE => _('Maintenance')
 					];
 				}
-				if ($user_type === USER_TYPE_SUPER_ADMIN) { $labels += [self::UI_CONFIGURATION_EVENT_CORRELATION => _('Event correlation')]; }
-				if ($user_type === USER_TYPE_ZABBIX_ADMIN || $user_type === USER_TYPE_SUPER_ADMIN) { $labels += [self::UI_CONFIGURATION_DISCOVERY => _('Discovery')]; }
+
+				if ($user_type === USER_TYPE_SUPER_ADMIN) {
+					$labels += [self::UI_CONFIGURATION_EVENT_CORRELATION => _('Event correlation')];
+				}
+
+				if ($user_type === USER_TYPE_ZABBIX_ADMIN || $user_type === USER_TYPE_SUPER_ADMIN) {
+					$labels += [self::UI_CONFIGURATION_DISCOVERY => _('Discovery')];
+				}
+
 				return $labels;
+
 			case self::UI_SECTION_ALERTS:
 				$labels = [];
+
 				if ($user_type === USER_TYPE_ZABBIX_ADMIN || $user_type === USER_TYPE_SUPER_ADMIN) {
 					$labels += [
-						self::UI_CONFIGURATION_TRIGGER_ACTIONS => _('Trigger actions'), self::UI_CONFIGURATION_SERVICE_ACTIONS => _('Service actions'),
-						self::UI_CONFIGURATION_DISCOVERY_ACTIONS => _('Discovery actions'), self::UI_CONFIGURATION_AUTOREGISTRATION_ACTIONS => _('Autoregistration actions'),
-						self::UI_CONFIGURATION_INTERNAL_ACTIONS => _('Internal actions')
+						self::UI_CONFIGURATION_TRIGGER_ACTIONS => _('Trigger actions'),
+						self::UI_CONFIGURATION_SERVICE_ACTIONS => _('Service actions'),
+						self::UI_CONFIGURATION_DISCOVERY_ACTIONS => _('Discovery actions'),
+						self::UI_CONFIGURATION_AUTOREGISTRATION_ACTIONS  => _('Autoregistration actions'),
+						self::UI_CONFIGURATION_INTERNAL_ACTIONS  => _('Internal actions')
+						];
+				}
+
+				if ($user_type === USER_TYPE_SUPER_ADMIN) {
+					$labels += [
+						self::UI_ADMINISTRATION_MEDIA_TYPES => _('Media types'),
+						self::UI_ADMINISTRATION_SCRIPTS => _('Scripts')
 					];
 				}
-				if ($user_type === USER_TYPE_SUPER_ADMIN) {
-					$labels += [self::UI_ADMINISTRATION_MEDIA_TYPES => _('Media types'), self::UI_ADMINISTRATION_SCRIPTS => _('Scripts')];
-				}
+
 				return $labels;
+
 			case self::UI_SECTION_USERS:
 				$labels = [];
+
 				if ($user_type === USER_TYPE_SUPER_ADMIN) {
 					$labels = [
-						self::UI_ADMINISTRATION_USER_GROUPS => _('User groups'), self::UI_ADMINISTRATION_USER_ROLES => _('User roles'),
-						self::UI_ADMINISTRATION_USERS => _('Users'), self::UI_ADMINISTRATION_API_TOKENS => _('API tokens'),
+						self::UI_ADMINISTRATION_USER_GROUPS => _('User groups'),
+						self::UI_ADMINISTRATION_USER_ROLES => _('User roles'),
+						self::UI_ADMINISTRATION_USERS => _('Users'),
+						self::UI_ADMINISTRATION_API_TOKENS => _('API tokens'),
 						self::UI_ADMINISTRATION_AUTHENTICATION => _('Authentication')
 					];
 				}
+
 				return $labels;
+
 			case self::UI_SECTION_ADMINISTRATION:
 				$labels = [];
+
 				if ($user_type === USER_TYPE_SUPER_ADMIN) {
 					$labels = [
-						self::UI_ADMINISTRATION_GENERAL => _('General'), self::UI_ADMINISTRATION_AUDIT_LOG => _('Audit log'),
-						self::UI_ADMINISTRATION_HOUSEKEEPING => _('Housekeeping'), self::UI_ADMINISTRATION_PROXY_GROUPS => _('Proxy groups'),
-						self::UI_ADMINISTRATION_PROXIES => _('Proxies'), self::UI_ADMINISTRATION_MACROS => _('Macros'),
+						self::UI_ADMINISTRATION_GENERAL => _('General'),
+						self::UI_ADMINISTRATION_AUDIT_LOG => _('Audit log'),
+						self::UI_ADMINISTRATION_HOUSEKEEPING => _('Housekeeping'),
+						self::UI_ADMINISTRATION_PROXY_GROUPS => _('Proxy groups'),
+						self::UI_ADMINISTRATION_PROXIES => _('Proxies'),
+						self::UI_ADMINISTRATION_MACROS => _('Macros'),
 						self::UI_ADMINISTRATION_QUEUE => _('Queue')
 					];
 				}
+
 				return $labels;
 			default:
 				return [];
 		}
 	}
 
+	/**
+	 * Gets labels of all available actions rules for specific user type in order as it need to display on user roles
+	 * page.
+	 *
+	 * @param integer $user_type  User type.
+	 *
+	 * @return array  Returns the array where key of each element is rule name and value is rule label.
+	 */
 	public static function getActionsLabels(int $user_type): array {
-		$labels = [self::ACTIONS_EDIT_DASHBOARDS => _('Create and edit dashboards'), self::ACTIONS_EDIT_MAPS => _('Create and edit maps')];
-		if ($user_type === USER_TYPE_ZABBIX_ADMIN || $user_type === USER_TYPE_SUPER_ADMIN) { $labels += [self::ACTIONS_EDIT_MAINTENANCE => _('Create and edit maintenance')]; }
+		$labels = [
+			self::ACTIONS_EDIT_DASHBOARDS => _('Create and edit dashboards'),
+			self::ACTIONS_EDIT_MAPS => _('Create and edit maps')
+		];
+
+		if ($user_type === USER_TYPE_ZABBIX_ADMIN || $user_type === USER_TYPE_SUPER_ADMIN) {
+			$labels += [self::ACTIONS_EDIT_MAINTENANCE => _('Create and edit maintenance')];
+		}
+
 		$labels += [
-			self::ACTIONS_ADD_PROBLEM_COMMENTS => _('Add problem comments'), self::ACTIONS_CHANGE_SEVERITY => _('Change severity'),
-			self::ACTIONS_ACKNOWLEDGE_PROBLEMS => _('Acknowledge problems'), self::ACTIONS_SUPPRESS_PROBLEMS => _('Suppress problems'),
-			self::ACTIONS_CLOSE_PROBLEMS => _('Close problems'), self::ACTIONS_EXECUTE_SCRIPTS => _('Execute scripts'),
+			self::ACTIONS_ADD_PROBLEM_COMMENTS => _('Add problem comments'),
+			self::ACTIONS_CHANGE_SEVERITY => _('Change severity'),
+			self::ACTIONS_ACKNOWLEDGE_PROBLEMS => _('Acknowledge problems'),
+			self::ACTIONS_SUPPRESS_PROBLEMS => _('Suppress problems'),
+			self::ACTIONS_CLOSE_PROBLEMS => _('Close problems'),
+			self::ACTIONS_EXECUTE_SCRIPTS => _('Execute scripts'),
 			self::ACTIONS_MANAGE_API_TOKENS => _('Manage API tokens')
 		];
-		if ($user_type === USER_TYPE_ZABBIX_ADMIN || $user_type === USER_TYPE_SUPER_ADMIN) { $labels += [self::ACTIONS_MANAGE_SCHEDULED_REPORTS => _('Manage scheduled reports'), self::ACTIONS_MANAGE_SLA => _('Manage SLA')]; }
-		$labels += [self::ACTIONS_INVOKE_EXECUTE_NOW => _('Invoke "Execute now" on read-only hosts'), self::ACTIONS_CHANGE_PROBLEM_RANKING => _('Change problem ranking')];
+
+		if ($user_type === USER_TYPE_ZABBIX_ADMIN || $user_type === USER_TYPE_SUPER_ADMIN) {
+			$labels += [
+				self::ACTIONS_MANAGE_SCHEDULED_REPORTS => _('Manage scheduled reports'),
+				self::ACTIONS_MANAGE_SLA => _('Manage SLA')
+			];
+		}
+
+		$labels += [
+			self::ACTIONS_INVOKE_EXECUTE_NOW => _('Invoke "Execute now" on read-only hosts'),
+			self::ACTIONS_CHANGE_PROBLEM_RANKING => _('Change problem ranking')
+		];
+
 		return $labels;
 	}
 
+	/**
+	 * Returns a list of all API methods by user type or API methods available only for the given user type.
+	 *
+	 * @param int|null $user_type
+	 *
+	 * @return array
+	 */
 	public static function getApiMethods(?int $user_type = null): array {
-		if (!self::$api_methods) { self::loadApiMethods(); }
+		if (!self::$api_methods) {
+			self::loadApiMethods();
+		}
+
 		return ($user_type !== null) ? self::$api_methods[$user_type] : self::$api_methods;
 	}
 
+	/**
+	 * Returns a list of API methods with masks for the given user type.
+	 *
+	 * @param int|null $user_type
+	 *
+	 * @return array
+	 */
 	public static function getApiMethodMasks(?int $user_type = null): array {
-		if (!self::$api_method_masks) { self::loadApiMethods(); }
+		if (!self::$api_method_masks) {
+			self::loadApiMethods();
+		}
+
 		return ($user_type !== null) ? self::$api_method_masks[$user_type] : self::$api_method_masks;
 	}
 
+	/**
+	 * Returns a list of API methods for each method mask for the given user type.
+	 *
+	 * @param int $user_type
+	 *
+	 * @return array
+	 */
 	public static function getApiMaskMethods(int $user_type): array {
 		$api_methods = self::getApiMethods($user_type);
 		$result = [ZBX_ROLE_RULE_API_WILDCARD => $api_methods, ZBX_ROLE_RULE_API_WILDCARD_ALIAS => $api_methods];
+
 		foreach ($api_methods as $api_method) {
 			[$service, $method] = explode('.', $api_method, 2);
 			$result[$service.self::API_ANY_METHOD][] = $api_method;
 			$result[self::API_ANY_SERVICE.$method][] = $api_method;
 		}
+
 		return $result;
 	}
 
+	/**
+	 * Collects all API methods for all user types.
+	 */
 	private static function loadApiMethods(): void {
-		$api_methods = [USER_TYPE_ZABBIX_USER => [], USER_TYPE_ZABBIX_ADMIN => [], USER_TYPE_SUPER_ADMIN => []];
+		$api_methods = [
+			USER_TYPE_ZABBIX_USER => [],
+			USER_TYPE_ZABBIX_ADMIN => [],
+			USER_TYPE_SUPER_ADMIN => []
+		];
 		$api_method_masks = $api_methods;
 
 		foreach (CApiServiceFactory::API_SERVICES as $service => $class_name) {
@@ -413,10 +613,12 @@ class CRoleHelper {
 							$api_methods[USER_TYPE_ZABBIX_USER][] = $service.'.'.$method;
 							$api_method_masks[USER_TYPE_ZABBIX_USER][$service.self::API_ANY_METHOD] = true;
 							$api_method_masks[USER_TYPE_ZABBIX_USER][self::API_ANY_SERVICE.$method] = true;
+							// break; is not missing here
 						case USER_TYPE_ZABBIX_ADMIN:
 							$api_methods[USER_TYPE_ZABBIX_ADMIN][] = $service.'.'.$method;
 							$api_method_masks[USER_TYPE_ZABBIX_ADMIN][$service.self::API_ANY_METHOD] = true;
 							$api_method_masks[USER_TYPE_ZABBIX_ADMIN][self::API_ANY_SERVICE.$method] = true;
+							// break; is not missing here
 						case USER_TYPE_SUPER_ADMIN:
 							$api_methods[USER_TYPE_SUPER_ADMIN][] = $service.'.'.$method;
 							$api_method_masks[USER_TYPE_SUPER_ADMIN][$service.self::API_ANY_METHOD] = true;
@@ -427,7 +629,9 @@ class CRoleHelper {
 		}
 
 		foreach ($api_method_masks as $user_type => $masks) {
-			$api_method_masks[$user_type] = array_merge([ZBX_ROLE_RULE_API_WILDCARD, ZBX_ROLE_RULE_API_WILDCARD_ALIAS], array_keys($masks));
+			$api_method_masks[$user_type] = array_merge([ZBX_ROLE_RULE_API_WILDCARD, ZBX_ROLE_RULE_API_WILDCARD_ALIAS],
+				array_keys($masks)
+			);
 		}
 
 		self::$api_methods = $api_methods;

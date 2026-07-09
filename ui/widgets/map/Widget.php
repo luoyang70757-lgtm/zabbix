@@ -18,11 +18,6 @@ namespace Widgets\Map;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 拓扑图小部件
- *
- * 在仪表盘中嵌入显示 Zabbix 拓扑地图。
- */
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {

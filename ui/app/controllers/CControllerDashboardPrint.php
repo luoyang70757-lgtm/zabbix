@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * 仪表盘打印控制器。
- *
- * 对应菜单：监控 -> 仪表盘（打印视图）
- * 动作名称：dashboard.print
- * 渲染页面：仪表盘打印页（无导航栏的简化版视图，适合打印）
- *
- * doAction() 逻辑：
- * 加载仪表盘数据和小部件配置，渲染适合打印的布局视图。
- */
 class CControllerDashboardPrint extends CController {
 
 	protected function init() {

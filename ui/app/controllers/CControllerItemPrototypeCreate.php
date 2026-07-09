@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 监控项原型创建控制器。
- *
- * 菜单: 配置 → 主机（或模板）→ 发现规则 → 监控项原型
- * Action: item.prototype.create
- * 页面: 返回 JSON 响应，处理监控项原型创建表单提交。
- * doAction 逻辑: 将表单数据转换为 API 格式，获取父发现规则的宿主信息，调用 API 创建监控项原型，返回 JSON 结果。
- */
 class CControllerItemPrototypeCreate extends CControllerItemPrototype {
 
 	protected function init(): void {

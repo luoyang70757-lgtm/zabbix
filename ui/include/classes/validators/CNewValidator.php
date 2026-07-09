@@ -14,12 +14,6 @@
 **/
 
 
-/**
- * 新一代验证器
- *
- * 基于验证规则解析器（CValidationRule）的通用数据验证器。
- * 接收输入数据，根据规则定义进行验证，返回验证后的输出数据或错误列表。
- */
 class CNewValidator {
 
 	private $rules;

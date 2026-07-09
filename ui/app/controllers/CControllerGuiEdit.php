@@ -14,16 +14,6 @@
 **/
 
 
-/**
- * GUI 设置编辑控制器。
- *
- * 对应菜单：管理 -> GUI
- * 动作名称：gui.edit
- * 渲染页面：GUI 设置编辑表单页（全页面）
- *
- * doAction() 逻辑：
- * 读取当前 GUI 配置（主题、默认时区、搜索限制等），传递给视图渲染编辑表单。
- */
 class CControllerGuiEdit extends CController {
 
 	/**

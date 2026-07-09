@@ -15,17 +15,7 @@
 
 
 /**
- * 图表查看控制器。
- *
- * 对应菜单：监控 -> 图表
- * 动作名称：charts.view
- * 渲染页面：图表浏览页（全页面），支持主机图形和简单图形的过滤与分页浏览
- *
- * doAction() 逻辑：
- * 1. 读取/更新主过滤器条件（主机、名称、显示类型）
- * 2. 获取匹配的图形和简单图形
- * 3. 构建子过滤器选项（标签名和标签值）
- * 4. 应用子过滤器并分页展示
+ * Class to handle "charts.view" requests.
  */
 class CControllerChartsView extends CControllerCharts {
 

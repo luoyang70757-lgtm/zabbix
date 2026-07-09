@@ -13,38 +13,16 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * GD 图形绘制底层函数库
- *
- * 本文件提供基于 PHP GD 库的低级图形绘制函数，用于生成监控图表和图像的像素级操作。
- * 主要包括颜色混合、抗锯齿线条绘制、矩形绘制等功能。
- *
- * 提供的函数：
- *   - zbx_colormix()       —— 根据前景色/背景色和透明度计算混合颜色
- *   - zbx_imageline()      —— 修复了 PHP imageline() 坐标舍入问题的线条绘制包装
- *   - zbx_imagealine()     —— 抗锯齿线条绘制（支持普通和粗线样式）
- *   - zbx_imagelinebold()  —— 粗线条绘制（调用 zbx_imagealine 粗线模式）
- *   - zbx_imagerectangle() —— 矩形绘制
- *   - zbx_imagefilledrectangle() —— 填充矩形绘制
- *   - zbx_imagefilledellipse()   —— 填充椭圆绘制
- *   - zbx_imagesetpixel()  —— 像素点绘制
- *   - imagefilledarc() 包装 —— 弧形绘制
- *   - dashedLine() / dottedLine() —— 虚线和点线绘制
- *   - imageText() 包装函数 —— 文本渲染
- *
- * 加载时机：由 include/graphs.inc.php 等图形生成模块引入。
- */
-
 
 /**
- * 基于前景色/背景色和透明度计算混合颜色。
+ * Calculate new color based on bg/fg colors and transparency index
  *
- * @param   resource  $image      GD 图像资源
- * @param   array     $bgColor    背景色，RGB 数组
- * @param   array     $fgColor    前景色，RGB 数组
- * @param   float     $alpha      透明度，范围 0-1，1 表示完全返回前景色
+ * @param   resource  $image      image reference
+ * @param   array     $bgColor    background color, array of RGB
+ * @param   array     $fgColor    foreground color, array of RGB
+ * @param   float     $alpha      transparency index in range of 0-1, 1 returns unchanged fgColor color
  *
- * @return int  颜色索引
+ * @return int  A color index.
  */
 function zbx_colormix($image, $bgColor, $fgColor, $alpha) {
 	$r = $bgColor[0] + ($fgColor[0] - $bgColor[0]) * $alpha;

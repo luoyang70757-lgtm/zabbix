@@ -14,19 +14,11 @@
 **/
 
 
-/**
- * Zabbix API 异常类。
- *
- * 所有 API 调用错误都通过此异常抛出，包含错误码和错误消息。
- * 错误码使用 ZBX_API_ERROR_* 常量（如 ZBX_API_ERROR_INTERNAL、ZBX_API_ERROR_PARAMETERS 等）。
- */
 class APIException extends Exception {
 
 	/**
-	 * 构造函数。
-	 *
-	 * @param int    $code    错误码，默认为 ZBX_API_ERROR_INTERNAL（内部错误）
-	 * @param string $message 错误消息
+	 * @param int    $code
+	 * @param string $message
 	 */
 	public function __construct($code = ZBX_API_ERROR_INTERNAL, $message = '') {
 		parent::__construct($message, $code);

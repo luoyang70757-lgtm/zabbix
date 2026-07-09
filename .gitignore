@@ -1,0 +1,72 @@
+# Build artifacts
+Makefile
+Makefile.in
+config.log
+config.status
+config.status.lineno
+*.o
+*.lo
+*.la
+*.a
+.libs/
+*.so
+*.pyc
+
+# Autotools generated
+aclocal.m4
+autom4te.cache/
+compile
+config.guess
+config.sub
+configure
+depcomp
+install-sh
+ltmain.sh
+missing
+mkinstalldirs
+stamp-h1
+libtool
+
+# Build directories
+build/mingw/output/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Temporary/archive files
+*.zip
+*.tar.gz
+*.tgz
+*.bak
+
+# Config files (local)
+ui/conf/zabbix.conf.php
+conf/zabbix_server.conf
+
+# autoconf generated
+stamp-h.in
+config.h
+config.h.in
+
+# Autoconf macros (m4 directory)
+m4/
+
+# Zabbix Java gateway
+src/zabbix_java/lib/*.jar
+
+# Docker image archives
+Images/*.tar
+Images/*.tar.gz
+
+# Zabbix tarball extras (plain redirect to README.md)
+README
+
+# PHP module lock files
+ui/modules/**/composer.lock

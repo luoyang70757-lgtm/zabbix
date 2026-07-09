@@ -18,11 +18,6 @@ namespace Widgets\DataOver;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 数据概览小部件（已弃用）
- *
- * 在仪表盘中以表格形式展示多个主机和监控项的数据概览。此小部件已弃用。
- */
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {

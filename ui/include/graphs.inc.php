@@ -13,26 +13,6 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 图形（Graphs）配置与绘制函数库
- *
- * 本文件提供 Zabbix 自定义图形（非简单图形）的配置和渲染函数。包括图形类型
- * 翻译、图形尺寸计算、图形绘制类（CGraphDraw）的初始化等。
- *
- * 提供的函数：
- *   - graphType()              —— 将图形类型常量转为可读字符串（Normal/Stacked/Pie/Exploded）
- *   - graph_item_drawtypes()   —— 返回所有可用的图形项绘制样式列表
- *   - graph_item_drawtype2str() —— 将绘制样式常量转为可读字符串
- *   - getGraphDims()           —— 获取/计算图形的尺寸参数（高度、边距等）
- *   - getGraphByGraphId()      —— 通过图形 ID 获取图形数据
- *   - getHostByGraphId()       —— 通过图形 ID 获取所属主机数据
- *   - navigation_bar_calc()    —— 图形时间导航栏计算
- *
- * 注意：简单图形（SVG Graph）使用 CSvgGraph 类渲染，不在本文件中。
- *
- * 加载时机：由图形查看页面和需要图形展示的组件加载。
- */
-
 
 function graphType($type = null) {
 	$types = [

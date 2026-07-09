@@ -18,11 +18,6 @@ namespace Widgets\ItemNavigator;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 监控项导航小部件
- *
- * 在仪表盘中以树形/列表形式展示主机和监控项的层级结构，方便快速导航。
- */
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {

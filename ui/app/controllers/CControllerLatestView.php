@@ -15,14 +15,7 @@
 
 
 /**
- * 最新数据视图控制器。
- *
- * 对应菜单：监控 -> 最新数据
- * 动作名称：monitoring.latest.view
- * 渲染页面：最新数据页面（全页面），显示监控项的最新采集值和历史数据
- *
- * doAction() 逻辑：
- * 继承自 CControllerLatest，加载过滤器数据，查询监控项的最新值，应用子过滤器后分页渲染。
+ * Controller for the "Latest data" page.
  */
 class CControllerLatestView extends CControllerLatest {
 

@@ -18,15 +18,8 @@
  * @var CView $this
  */
 
-/**
- * 图片编辑页面（图标 / 背景图共用）
- *
- * 页面结构：单个标签页 —— 名称 / 上传文件 / 现存图片预览
- * 控制器：CControllerImageEdit - image.create（新建）或 image.update（编辑），根据 imagetype 区分图标和背景
- */
 $this->includeJsFile('administration.image.edit.js.php');
 
-// 页面标题
 $html_page = (new CHtmlPage())
 	->setTitle(_('Images'))
 	->setTitleSubmenu(getAdministrationGeneralSubmenu())
@@ -34,7 +27,6 @@ $html_page = (new CHtmlPage())
 
 $csrf_token = CCsrfTokenHelper::get('image');
 
-// 表单：multipart 上传，create 或 update
 $form = (new CForm('post', (new CUrl('zabbix.php'))
 	->setArgument('action', ($data['imageid'] == 0) ? 'image.create' : 'image.update')
 	->getUrl(), 'multipart/form-data')
@@ -47,7 +39,6 @@ if ($data['imageid'] != 0) {
 	$form->addVar('imageid', $data['imageid']);
 }
 
-// 表单字段：名称 + 文件上传
 $form_list = (new CFormList('imageFormList'))
 	->addRow(
 		(new CLabel(_('Name'), 'name'))->setAsteriskMark(),
@@ -63,7 +54,6 @@ $form_list = (new CFormList('imageFormList'))
 			->setAriaRequired()
 	);
 
-// 编辑模式下显示已有图片预览
 if ($data['imageid'] != 0) {
 	if ($data['imagetype'] == IMAGE_TYPE_BACKGROUND) {
 		$form_list->addRow(_('Image'), new CLink(
@@ -78,7 +68,6 @@ if ($data['imageid'] != 0) {
 	}
 }
 
-// 标签页 + 页脚按钮
 $tab_view = (new CTabView())
 	->addTab('imageTab', ($data['imagetype'] == IMAGE_TYPE_ICON) ? _('Icon') : _('Background'), $form_list);
 

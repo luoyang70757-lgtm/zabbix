@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 监控项删除控制器。
- *
- * 菜单: 配置 → 主机（或模板）→ 监控项
- * Action: item.delete
- * 页面: 返回 JSON 响应，批量删除指定监控项。
- * doAction 逻辑: 调用 API 批量删除监控项，返回 JSON 格式的成功或错误响应。
- */
 class CControllerItemDelete extends CControllerItem {
 
 	protected function init(): void {

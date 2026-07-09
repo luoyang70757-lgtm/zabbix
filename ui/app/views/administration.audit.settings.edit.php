@@ -18,20 +18,12 @@
  * @var CView $this
  */
 
-/**
- * 审计日志设置页面
- *
- * 页面结构：单个标签页 —— 启用审计日志 / 记录系统动作 / 启用内部数据清理 / 数据存储周期
- * 控制器：CControllerAuditSettingsEdit - 读取 config 表中审计日志相关配置 (auditlog_enabled, hk_audit 等)
- */
 $this->includeJsFile('administration.audit.settings.edit.js.php');
 
-// 页面标题
 $html_page = (new CHtmlPage())
 	->setTitle(_('Audit log'))
 	->setDocUrl(CDocHelper::getUrl(CDocHelper::ADMINISTRATION_AUDITLOG_EDIT));
 
-// 表单：POST 到 audit.settings.update
 $form = (new CForm())
 	->addItem((new CVar(CSRF_TOKEN_NAME, CCsrfTokenHelper::get('audit')))->removeId())
 	->setId('audit-settings')
@@ -42,7 +34,6 @@ $form = (new CForm())
 	)
 	->setAttribute('aria-labelledby', CHtmlPage::PAGE_TITLE_ID);
 
-// 审计设置表单：启用/数据清理模式/存储周期
 $audit_settings_tab = (new CFormGrid())
 	->addItem([
 		new CLabel(_('Enable audit logging'), 'auditlog_enabled'),
@@ -73,7 +64,6 @@ $audit_settings_tab = (new CFormGrid())
 		)
 	]);
 
-// 单标签页布局
 $form->addItem(
 	(new CTabView())
 		->addTab('audit-settings', _('Audit log'), $audit_settings_tab)

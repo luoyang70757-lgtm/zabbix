@@ -13,34 +13,11 @@
 ** If not, see <https://www.gnu.org/licenses/>.
 **/
 
-/**
- * 通用功能函数库（func.inc.php）
- *
- * 本文件是 Zabbix 前端最核心的通用工具函数库，提供大量被整个前端代码依赖的基础函数。
- * 涵盖请求处理、类型检查、字符串处理、数组操作、日期时间、HTML 构建、排序、权限等多个方面。
- *
- * 函数分组（按功能领域）：
- *   1. 请求处理：redirect()、getRequest()、hasRequest()、isRequestMethod()、countRequest()
- *   2. 类型检查：zbx_is_callable()、zbx_ctype_digit()、zbx_empty()、zbx_is_int()
- *   3. 字符串处理：zbx_nl2br()、zbx_formatDomId()、zbx_stristr()、getTagString()
- *   4. 数组操作：zbx_toArray()、zbx_toHash()、zbx_objectValues()、order_result()、array_multisort() 包装
- *   5. 日期时间：zbx_date2str()、zbx_date2age()、zbx_date2time()、zbx_strftime()
- *   6. HTML 构建辅助：bold()、italic()、BR()、NBSP()、RARR()
- *   7. 可访问性：makeErrorIcon()、makeWarningIcon()、makeInformationList()
- *   8. 权限与访问控制：access_deny() —— 权限拒绝页面
- *   9. 排序与比较：CArrayHelper 包装、各类比较函数
- *   10. CSV 处理：zbx_toCSV()、zbx_str2csv()
- *   11. 数值处理：timeUnitToSeconds()、convertUnits() —— 时间单位和数值单位转换
- *   12. 消息处理：show_messages()、get_prepared_messages()
- *
- * 加载时机：由 include/config.inc.php 启动文件加载，几乎是所有页面的依赖基础。
- */
-
 
 /**
- * 验证函数存在且可按函数调用。
+ * Verify that function exists and can be called as a function.
  *
- * @param array $names
+ * @param array		$names
  *
  * @return bool
  */

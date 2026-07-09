@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 媒介类型编辑控制器。
- *
- * 菜单: 管理 → 媒介类型
- * Action: mediatype.edit
- * 页面: 渲染媒介类型编辑表单页。支持新建和编辑模式。
- * doAction 逻辑: 根据媒介类型初始化默认值，若为编辑模式则从数据库加载数据并格式化各类参数，传递到编辑视图。
- */
 class CControllerMediatypeEdit extends CController {
 
 	/**

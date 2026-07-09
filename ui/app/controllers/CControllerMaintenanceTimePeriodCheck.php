@@ -14,14 +14,7 @@
 **/
 
 
-/**
- * 维护时间窗口校验与格式化控制器。
- *
- * 菜单: 配置 → 维护 → 编辑时间窗口
- * Action: maintenance.timeperiod.check
- * 页面: 返回 JSON 响应，校验时间窗口参数并返回格式化后的时间窗口数据。
- * doAction 逻辑: 根据不同的时间窗口类型（一次性/每天/每周/每月）解析和计算时间参数，返回格式化后的时间窗口对象。
- */
+class CControllerMaintenanceTimePeriodCheck extends CController {
 
 	protected function init(): void {
 		$this->setPostContentType(self::POST_CONTENT_TYPE_JSON);

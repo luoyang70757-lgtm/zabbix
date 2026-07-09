@@ -14,14 +14,6 @@
 **/
 
 
-/**
- * 媒介类型启用控制器。
- *
- * 菜单: 管理 → 媒介类型
- * Action: mediatype.enable
- * 页面: 返回 JSON 响应，批量启用指定的媒介类型。
- * doAction 逻辑: 将每个媒介类型状态设为启用，调用 API 批量更新，返回 JSON 结果。
- */
 class CControllerMediatypeEnable extends CController {
 
 	protected function init(): void {

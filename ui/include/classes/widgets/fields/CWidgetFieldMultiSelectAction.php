@@ -16,11 +16,6 @@
 
 namespace Zabbix\Widgets\Fields;
 
-/**
- * 动作多选字段
- *
- * 仪表盘小部件配置表单中的动作选择器，用于选择告警动作。
- */
 class CWidgetFieldMultiSelectAction extends CWidgetFieldMultiSelect {
 
 	public const DEFAULT_VIEW = \CWidgetFieldMultiSelectActionView::class;

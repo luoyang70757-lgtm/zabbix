@@ -18,11 +18,6 @@ namespace Widgets\Discovery;
 
 use Zabbix\Core\CWidget;
 
-/**
- * 自动发现状态小部件
- *
- * 在仪表盘中显示自动发现规则的运行状态和发现结果。
- */
 class Widget extends CWidget {
 
 	public function getDefaultName(): string {

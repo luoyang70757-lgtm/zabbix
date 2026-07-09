@@ -15,30 +15,24 @@
 
 
 /**
- * CPagerHelper - Zabbix 分页辅助类
- *
- * 处理数据列表的分页逻辑，包括：
- * - 根据当前页码和数据行数计算分页参数
- * - 生成分页导航 HTML（首页/上一页/页码/下一页/末页，含 ARIA 无障碍标注）
- * - 按页裁剪数据数组
- * - 持久化保存/加载用户的当前页码（通过 CProfile）
- * - 支持搜索结果限制（SEARCH_LIMIT）
+ * Pager helper for data pagination.
  */
 class CPagerHelper {
 
-	/** 页码按钮数量（使用奇数） */
+	/**
+	 * Number of page buttons (use odd number).
+	 */
 	const RANGE = 11;
 
 	/**
-	 * 创建分页控件并裁剪数据行。
-	 * 根据每页行数计算总页数，渲染分页导航，并截取当前页的数据。
+	 * Create paging line based on count of data rows and trim data rows accordingly.
 	 *
-	 * @param int     $page        当前页码
-	 * @param array   $rows        数据行（引用传递，会被裁剪）
-	 * @param string  $sort_order  排序方向 ZBX_SORT_UP / ZBX_SORT_DOWN
-	 * @param CUrl    $url         列表页面 URL
+	 * @param int     $page        page to display
+	 * @param array   $rows        data rows
+	 * @param string  $sort_order  data sort order: ZBX_SORT_UP or ZBX_SORT_DOWN
+	 * @param CUrl    $url         data list URL
 	 *
-	 * @return CTag  分页导航 HTML
+	 * @return CTag  paging line
 	 */
 	public static function paginate($page, &$rows, $sort_order, CUrl $url) {
 		$data = self::prepareData($page, count($rows));
@@ -51,13 +45,14 @@ class CPagerHelper {
 		$end = min($data['num_rows'], $start + $data['rows_per_page']);
 		$offset = ($sort_order == ZBX_SORT_DOWN) ? $data['offset_down'] : $data['offset_up'];
 
+		// Trim given rows for the current page.
 		$rows = array_slice($rows, $start + $offset, $end - $start, true);
 
 		return $paging;
 	}
 
 	/**
-	 * 重置页码（清除用户配置中的分页位置）。
+	 * Reset page number.
 	 */
 	public static function resetPage() {
 		CProfile::delete('web.pager.entity');
@@ -65,7 +60,10 @@ class CPagerHelper {
 	}
 
 	/**
-	 * 为指定实体保存当前页码。
+	 * Save page number for given entity.
+	 *
+	 * @param string  $entity
+	 * @param int     $page
 	 */
 	public static function savePage($entity, $page) {
 		CProfile::update('web.pager.entity', $entity, PROFILE_TYPE_STR);
@@ -73,7 +71,12 @@ class CPagerHelper {
 	}
 
 	/**
-	 * 加载指定实体的已保存页码。
+	 * Load stored page number for given entity.
+	 *
+	 * @param string  $entity
+	 * @param mixed   $first_page  substitute return value for the first page
+	 *
+	 * @return mixed  page number (or the $first_page if wasn't stored or first page was stored)
 	 */
 	public static function loadPage($entity, $first_page = 1) {
 		if ($entity !== CProfile::get('web.pager.entity')) {
@@ -86,7 +89,12 @@ class CPagerHelper {
 	}
 
 	/**
-	 * 准备分页数据（计算总页数、限制检查等）。
+	 * Prepare data for a given page number and the number of data rows.
+	 *
+	 * @param int  $page
+	 * @param int  $num_rows
+	 *
+	 * @return array
 	 */
 	protected static function prepareData($page, $num_rows) {
 		$rows_per_page = CWebUser::$data['rows_per_page'];
@@ -114,7 +122,16 @@ class CPagerHelper {
 	}
 
 	/**
-	 * 渲染分页导航 HTML。
+	 * Render paging line.
+	 *
+	 * @param int   $page            page number
+	 * @param int   $num_rows        number of rows
+	 * @param int   $num_pages       number of pages
+	 * @param CUrl  $url             data list URL
+	 * @param bool  $limit_exceeded  true, if data list size exceeded the configuration search limit
+	 * @param int   $rows_per_page   number of rows per page
+	 *
+	 * @return CTag
 	 */
 	protected static function render($page, $num_rows, $num_pages, CUrl $url, $limit_exceeded, $rows_per_page) {
 		$total = $limit_exceeded ? $num_rows.'+' : $num_rows;
@@ -145,8 +162,13 @@ class CPagerHelper {
 	}
 
 	/**
-	 * 创建分页链接（首页/上一页/页码/下一页/末页）。
-	 * 使用滑动窗口显示 RANGE 个页码按钮，带 ARIA 无障碍标注。
+	 * Create paging tags for paging line.
+	 *
+	 * @param int   $page       page number
+	 * @param int   $num_pages  number of pages
+	 * @param CUrl  $url        data list URL
+	 *
+	 * @return array
 	 */
 	protected static function createLinks($page, $num_pages, CUrl $url) {
 		$tags = [];

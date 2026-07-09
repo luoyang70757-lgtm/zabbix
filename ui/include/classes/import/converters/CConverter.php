@@ -15,10 +15,7 @@
 
 
 /**
- * 数据转换器抽象基类
- *
- * 所有导入数据转换器的基类。子类实现 convert() 方法，
- * 将特定版本的导入数据转换为下一个版本的数据格式。
+ * Base class for implementing any kind of data conversion.
  */
 abstract class CConverter {
 
