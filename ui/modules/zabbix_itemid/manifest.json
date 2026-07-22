@@ -1,0 +1,16 @@
+{
+    "manifest_version": 2.0,
+    "id": "zabbix-itemid",
+    "name": "Zabbix ItemID",
+    "author": "Major",
+    "url": "https://github.com/X-Mars/zabbix_modules",
+    "version": "1.0.0",
+    "namespace": "ZabbixItemId",
+    "description": "Query problem events by item ID.",
+    "actions": {
+        "itemid": {
+            "class": "ItemId",
+            "view": "itemid"
+        }
+    }
+}

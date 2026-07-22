@@ -1,0 +1,498 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+  - uuid: 58681913684a45ee97e26a74a036cb9f
+    name: Templates/Server hardware
+  templates:
+  - uuid: 2863b3167fe446e5a8441a5be45092cf
+    template: BMC Server Hardware by SNMP
+    name: BMC Server Hardware by SNMP
+    description: 服务器 BMC 带外管理硬件监控模板
+    groups:
+    - name: Templates/Server hardware
+    items:
+    - uuid: 78d5d7d3644b42d693d9c78faae419ec
+      name: CPU1 Temperature
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.1.1.0
+      key: bmc.cpu1.temp
+      delay: 60s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: °C
+      tags:
+      - tag: component
+        value: cpu
+      - tag: sensor
+        value: temperature
+      triggers:
+      - uuid: 5b4dcc39830d4811a0e90ed0747f05ff
+        expression: last(/BMC Server Hardware by SNMP/bmc.cpu1.temp)>75
+        name: CPU1 温度过高 (>75°C)
+        priority: WARNING
+      - uuid: d1c9702ed9d142fd9967d84960bb423c
+        expression: last(/BMC Server Hardware by SNMP/bmc.cpu1.temp)>85
+        name: CPU1 温度严重过高 (>85°C)
+        priority: HIGH
+    - uuid: e6adc86758994bebbd7c880df31c4ee0
+      name: CPU2 Temperature
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.1.1.1
+      key: bmc.cpu2.temp
+      delay: 60s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: °C
+      tags:
+      - tag: component
+        value: cpu
+      - tag: sensor
+        value: temperature
+    - uuid: 7a4a8bbeb2fa4f548071382a4124cc15
+      name: CPU DTS Temperature
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.1.4.0
+      key: bmc.cpu.dts.temp
+      delay: 60s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: °C
+      tags:
+      - tag: component
+        value: cpu
+      - tag: sensor
+        value: temperature
+      triggers:
+      - uuid: a920e3082e8d42b6966d81a2b703ca3f
+        expression: last(/BMC Server Hardware by SNMP/bmc.cpu.dts.temp)>80
+        name: CPU DTS 温度过高 (>80°C)
+        priority: HIGH
+    - uuid: 9d8d5e22d1a443958f3c0ad7e9988ffb
+      name: System Board Temperature
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.2.1.0
+      key: bmc.sysboard.temp
+      delay: 60s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: °C
+      tags:
+      - tag: component
+        value: system
+      - tag: sensor
+        value: temperature
+      triggers:
+      - uuid: 1428dfaa4acc41929ec5faa868a49ace
+        expression: last(/BMC Server Hardware by SNMP/bmc.sysboard.temp)>60
+        name: 主板温度过高 (>60°C)
+        priority: WARNING
+    - uuid: 132d0ad94bf146ca8703724c37f17baf
+      name: Ambient Temperature
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.2.2.0
+      key: bmc.ambient.temp
+      delay: 60s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: °C
+      tags:
+      - tag: component
+        value: system
+      - tag: sensor
+        value: temperature
+    - uuid: 2ae36714a57148f293fef5a358c9d084
+      name: DIMM Zone Temperature
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.2.3.0
+      key: bmc.dimm.temp
+      delay: 60s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: °C
+      tags:
+      - tag: component
+        value: memory
+      - tag: sensor
+        value: temperature
+    - uuid: 330442bbf4fc4ccaba5025ec65d00f6f
+      name: Storage Zone Temperature
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.2.4.0
+      key: bmc.storage.temp
+      delay: 60s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: °C
+      tags:
+      - tag: component
+        value: storage
+      - tag: sensor
+        value: temperature
+    - uuid: c67a544c1a3f45b9b3b0e9bed2092bf3
+      name: IO Zone Temperature
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.2.5.0
+      key: bmc.iozone.temp
+      delay: 60s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: °C
+      tags:
+      - tag: component
+        value: system
+      - tag: sensor
+        value: temperature
+    - uuid: 506b69909f0e466089a950114fe8be36
+      name: Fan1 Speed
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.3.1.0
+      key: bmc.fan1.speed
+      delay: 60s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: RPM
+      tags:
+      - tag: component
+        value: fan
+      - tag: sensor
+        value: speed
+      triggers:
+      - uuid: 28c1410fb483481285fae366651d97f5
+        expression: last(/BMC Server Hardware by SNMP/bmc.fan1.speed)<3000
+        name: Fan1 转速过低 (<3000 RPM)
+        priority: WARNING
+    - uuid: 3f0d83279d3f46fbbd4be0cf8813a35d
+      name: Fan2 Speed
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.3.2.0
+      key: bmc.fan2.speed
+      delay: 60s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: RPM
+      tags:
+      - tag: component
+        value: fan
+      - tag: sensor
+        value: speed
+    - uuid: dad2aaa91be04c79aa59186ba714119d
+      name: Fan3 Speed
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.3.3.0
+      key: bmc.fan3.speed
+      delay: 60s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: RPM
+      tags:
+      - tag: component
+        value: fan
+      - tag: sensor
+        value: speed
+    - uuid: 333e82ccade64b7588ffcad3eea9887a
+      name: Fan4 Speed
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.3.4.0
+      key: bmc.fan4.speed
+      delay: 60s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: RPM
+      tags:
+      - tag: component
+        value: fan
+      - tag: sensor
+        value: speed
+    - uuid: 22d394358312460d837cd539df012a97
+      name: Fan5 Speed
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.3.5.0
+      key: bmc.fan5.speed
+      delay: 60s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: RPM
+      tags:
+      - tag: component
+        value: fan
+      - tag: sensor
+        value: speed
+    - uuid: d18bbfcec8a242f8910f72b73ec6ef60
+      name: Fan6 Speed
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.3.6.0
+      key: bmc.fan6.speed
+      delay: 60s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: RPM
+      tags:
+      - tag: component
+        value: fan
+      - tag: sensor
+        value: speed
+    - uuid: 9220ec94a28b469fa113e253b1c36a4f
+      name: CPU1 Core Voltage
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.4.1.0
+      key: bmc.cpu1.voltage
+      delay: 120s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: mV
+      tags:
+      - tag: component
+        value: cpu
+      - tag: sensor
+        value: voltage
+      triggers:
+      - uuid: e83462189e84437aa30fb691d0f64c25
+        expression: last(/BMC Server Hardware by SNMP/bmc.cpu1.voltage)>1500
+        name: CPU1 电压异常偏高 (>1500mV)
+        priority: WARNING
+      - uuid: 792b14b4130b4c5c8125d51f4f93d4ab
+        expression: last(/BMC Server Hardware by SNMP/bmc.cpu1.voltage)<800
+        name: CPU1 电压偏低 (<800mV)
+        priority: WARNING
+    - uuid: 9fc643d34d964fb19b373bbe16ac7b05
+      name: CPU2 Core Voltage
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.4.2.0
+      key: bmc.cpu2.voltage
+      delay: 120s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: mV
+      tags:
+      - tag: component
+        value: cpu
+      - tag: sensor
+        value: voltage
+    - uuid: a32d6232a9af4e54982c5abef47aebae
+      name: +3.3V Rail
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.4.3.0
+      key: bmc.voltage.3v3
+      delay: 120s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: mV
+      tags:
+      - tag: component
+        value: power
+      - tag: sensor
+        value: voltage
+      triggers:
+      - uuid: 19ab46557b5f4586910a7845aff159e6
+        expression: last(/BMC Server Hardware by SNMP/bmc.voltage.3v3)>3500
+        name: +3.3V 电压偏高 (>3500mV)
+        priority: WARNING
+      - uuid: 0fc19bfa3034485abefb1e0ae3e94cd6
+        expression: last(/BMC Server Hardware by SNMP/bmc.voltage.3v3)<3100
+        name: +3.3V 电压偏低 (<3100mV)
+        priority: WARNING
+    - uuid: 4d77b08f790b48eab9f230370c167590
+      name: +5V Rail
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.4.4.0
+      key: bmc.voltage.5v
+      delay: 120s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: mV
+      tags:
+      - tag: component
+        value: power
+      - tag: sensor
+        value: voltage
+    - uuid: 394383b7a75340dba9c0ce1ab95d4582
+      name: +12V Rail
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.4.5.0
+      key: bmc.voltage.12v
+      delay: 120s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: mV
+      tags:
+      - tag: component
+        value: power
+      - tag: sensor
+        value: voltage
+    - uuid: da2fdd458f9a4b4ca1e34ed7826f78e7
+      name: +1.8V Rail
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.4.6.0
+      key: bmc.voltage.1v8
+      delay: 120s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: mV
+      tags:
+      - tag: component
+        value: power
+      - tag: sensor
+        value: voltage
+    - uuid: 76690ad0438a4bb787f195be69b458f1
+      name: +1.05V Rail
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.4.7.0
+      key: bmc.voltage.1v05
+      delay: 120s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: mV
+      tags:
+      - tag: component
+        value: power
+      - tag: sensor
+        value: voltage
+    - uuid: 7b281bd7624e4507a1a53110af9a2e78
+      name: +2.5V Rail
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.4.8.0
+      key: bmc.voltage.2v5
+      delay: 120s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: mV
+      tags:
+      - tag: component
+        value: power
+      - tag: sensor
+        value: voltage
+    - uuid: 1b3df1494c5848359b6c05d0b0585768
+      name: PSU1 Status
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.5.1.0
+      key: bmc.psu1.status
+      delay: 60s
+      history: 7d
+      value_type: UNSIGNED
+      description: 'PSU1 状态: 1=正常, 2=警告, 3=严重'
+      tags:
+      - tag: component
+        value: power_supply
+      - tag: sensor
+        value: status
+      triggers:
+      - uuid: 0afbd1da90844b9a842e12880d27c549
+        expression: last(/BMC Server Hardware by SNMP/bmc.psu1.status)=2
+        name: PSU1 状态警告
+        priority: WARNING
+      - uuid: d8153fb7d9a547519166d075dfd49e9e
+        expression: last(/BMC Server Hardware by SNMP/bmc.psu1.status)=3
+        name: PSU1 状态严重异常
+        priority: HIGH
+    - uuid: c2e17eb44bec4959bb08d46506e4247b
+      name: PSU2 Status
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.5.2.0
+      key: bmc.psu2.status
+      delay: 60s
+      history: 7d
+      value_type: UNSIGNED
+      tags:
+      - tag: component
+        value: power_supply
+      - tag: sensor
+        value: status
+      triggers:
+      - uuid: 94711fab4cf144bda42fd81d4af616ca
+        expression: last(/BMC Server Hardware by SNMP/bmc.psu2.status)=2
+        name: PSU2 状态警告
+        priority: WARNING
+      - uuid: d381b2b6fdd04b4c85d61790c822f23e
+        expression: last(/BMC Server Hardware by SNMP/bmc.psu2.status)=3
+        name: PSU2 状态严重异常
+        priority: HIGH
+    - uuid: 42b46b0bc13d4c7e88468a185f4e228f
+      name: Total Power Consumption
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.5.3.0
+      key: bmc.power.total
+      delay: 120s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: W
+      tags:
+      - tag: component
+        value: power
+      - tag: sensor
+        value: consumption
+    - uuid: 56cca34a1f43409dbec41ea23cf3dd91
+      name: Overall System Health
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.6.1.0
+      key: bmc.health
+      delay: 60s
+      history: 7d
+      value_type: UNSIGNED
+      description: '整体系统健康状态: 1=正常, 2=警告, 3=严重'
+      tags:
+      - tag: component
+        value: system
+      - tag: sensor
+        value: health
+      triggers:
+      - uuid: 4262d0e1a0b040849557f3ce69dd4d5a
+        expression: last(/BMC Server Hardware by SNMP/bmc.health)=2
+        name: 系统健康状态警告
+        priority: WARNING
+      - uuid: 19cd565ae75649be8000b07f7f83f1a3
+        expression: last(/BMC Server Hardware by SNMP/bmc.health)=3
+        name: 系统健康状态严重异常
+        priority: DISASTER
+    - uuid: 65aa5800ec44455eb05a4a8ef6eccf05
+      name: Total Memory
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.7.1.0
+      key: bmc.memory.total
+      delay: 300s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: MB
+      tags:
+      - tag: component
+        value: memory
+      - tag: sensor
+        value: capacity
+    - uuid: 77eda26d9c9241d7afdef713bff07c28
+      name: Used Memory
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.7.2.0
+      key: bmc.memory.used
+      delay: 300s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: MB
+      tags:
+      - tag: component
+        value: memory
+      - tag: sensor
+        value: usage

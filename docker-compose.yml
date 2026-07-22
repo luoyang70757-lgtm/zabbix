@@ -2,7 +2,7 @@
 #
 # 使用前：
 #   1. 将 ui/modules 挂载到 zabbix-web 容器的模块目录
-#   2. 构建自定义 web 镜像：docker build -t zabbix/zabbix-web-nginx-pgsql:7.0.28-centos3 .
+#   2. docker compose pull
 #   3. docker compose up -d
 #
 # 架构：
@@ -43,15 +43,14 @@ services:
 
   # ─── Zabbix Server ───
   zabbix-server:
-    build:
-      context: .
-      dockerfile: Dockerfile.server
-    image: zabbix/zabbix-server-pgsql:7.0.28-custom
+    image: zabbix/zabbix-server-pgsql:7.0.28-centos
     container_name: zabbix-server
     networks:
       - zabbix-net
     ports:
       - "10051:10051"
+    volumes:
+      - ./grafana/send_163mail.sh:/usr/lib/zabbix/alertscripts/send_163mail.sh
     environment:
       DB_SERVER_HOST: postgres
       POSTGRES_USER: zabbix
@@ -64,10 +63,7 @@ services:
 
   # ─── Zabbix Web（含自定义模块） ───
   zabbix-web:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: zabbix/zabbix-web-nginx-pgsql:7.0.28-custom
+    image: zabbix/zabbix-web-nginx-pgsql:7.0.28-centos
     container_name: zabbix-web
     networks:
       - zabbix-net
@@ -108,3 +104,13 @@ services:
     depends_on:
       zabbix-web:
         condition: service_started
+
+  # ─── SNMP BMC 模拟器（模拟服务器带外管理） ───
+  snmp-bmc:
+    build:
+      context: ./snmp_bmc
+    container_name: snmp-bmc
+    networks:
+      - zabbix-net
+    ports:
+      - "1161:161/udp"

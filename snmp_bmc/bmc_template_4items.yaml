@@ -1,0 +1,80 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+  - uuid: 3d503fbabf74410389dcf58efc91dcf8
+    name: Templates/Server hardware
+  templates:
+  - uuid: 6040c3740ea546939027e6c3e53f54e2
+    template: BMC Server Hardware by SNMP
+    name: BMC Server Hardware by SNMP
+    description: BMC 服务器硬件监控 — 4 个核心传感器
+    groups:
+    - name: Templates/Server hardware
+    items:
+    - uuid: 76aff390c79e4d5a95e3b52c1705c232
+      name: CPU1 Temperature
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.1.1.0
+      key: bmc.cpu1.temp
+      delay: 60s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: °C
+      triggers:
+      - uuid: b48c9e020aa845cd8725edb709b362ad
+        expression: last(/BMC Server Hardware by SNMP/bmc.cpu1.temp)>75
+        name: CPU1 温度过高 (>75°C)
+        priority: WARNING
+      - uuid: 1ec19fe05d444beeac3184a823466171
+        expression: last(/BMC Server Hardware by SNMP/bmc.cpu1.temp)>85
+        name: CPU1 温度严重过高 (>85°C)
+        priority: HIGH
+    - uuid: 39e5212def2f421c8d8d84e6ec4b4c42
+      name: System Board Temperature
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.2.1.0
+      key: bmc.sysboard.temp
+      delay: 60s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: °C
+      triggers:
+      - uuid: 17824251ff9b42258dfed77a75bb8236
+        expression: last(/BMC Server Hardware by SNMP/bmc.sysboard.temp)>60
+        name: 主板温度过高 (>60°C)
+        priority: WARNING
+    - uuid: 56f717f1ba964f18967b44265e044948
+      name: Fan1 Speed
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.3.1.0
+      key: bmc.fan1.speed
+      delay: 60s
+      history: 7d
+      trends: 30d
+      value_type: FLOAT
+      units: RPM
+      triggers:
+      - uuid: 8a6c3fdb265240d6a905a1b6c3d97e17
+        expression: last(/BMC Server Hardware by SNMP/bmc.fan1.speed)<3000
+        name: Fan1 转速过低 (<3000 RPM)
+        priority: WARNING
+    - uuid: 08859bb256ca49798fca564370f926f7
+      name: Overall System Health
+      type: SNMP_AGENT
+      snmp_oid: 1.3.6.1.4.1.999.1.6.1.0
+      key: bmc.health
+      delay: 60s
+      history: 7d
+      value_type: UNSIGNED
+      description: 1=正常, 2=警告, 3=严重
+      triggers:
+      - uuid: c508a19f9ddf472b99084057d7e54f0b
+        expression: last(/BMC Server Hardware by SNMP/bmc.health)=2
+        name: 系统健康 → 警告
+        priority: WARNING
+      - uuid: c5b526d4c96f40e99322c041f46c4f6f
+        expression: last(/BMC Server Hardware by SNMP/bmc.health)=3
+        name: 系统健康 → 严重异常
+        priority: DISASTER

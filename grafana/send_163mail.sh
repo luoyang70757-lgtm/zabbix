@@ -1,10 +1,10 @@
 #!/bin/bash
-# Zabbix Alert Script for 163 SMTP via openssl
+# Zabbix 163 邮箱告警脚本 — 通过 openssl SMTP 发送
 TO="$1"
 SUBJECT="$2"
 BODY="$3"
 
-# Send email via openssl SMTP
+# 通过 openssl 发送 SMTP 邮件
 {
   sleep 2
   echo "EHLO smtp.163.com"
@@ -33,5 +33,5 @@ BODY="$3"
   echo "QUIT"
 } | openssl s_client -connect smtp.163.com:465 -quiet 2>/dev/null
 
-# openssl returns non-zero even on success; always exit 0
+# openssl 即使成功也返回非零退出码；始终返回 0
 exit 0
