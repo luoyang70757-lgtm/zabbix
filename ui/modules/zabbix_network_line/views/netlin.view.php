@@ -20,13 +20,14 @@ $page       = $data['page'] ?? 1;
 $pageSize   = $data['page_size'] ?? 10;
 $totalCount = $data['total_count'] ?? 0;
 $totalPages = $data['total_pages'] ?? 1;
+$fieldsLocked = $data['fields_locked'] ?? false;
 
 $pageTitle = LanguageManager::t('network_dedicated_line');
 $netlinAction = 'netlin.view';
 
 $css = '
 :root { --nl-bg: #f5f6fa; --nl-card: #fff; --nl-border: #e2e6ed; --nl-text: #1a1a2e; --nl-muted: #6b7280; --nl-primary: #2563eb; --nl-primary-hover: #1d4ed8; --nl-danger: #dc2626; --nl-success: #16a34a; --nl-radius: 8px; --nl-shadow: 0 1px 3px rgba(0,0,0,0.06); }
-body { background: var(--nl-bg); }
+body { background: var(--nl-bg); font-family: Arial, Tahoma, Verdana, sans-serif; }
 .nl-container { max-width: 1400px; margin: 0 auto; padding: 20px; }
 .nl-header { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 16px; gap: 8px; }
 .nl-title { font-size: 22px; font-weight: 700; color: var(--nl-text); margin: 0; }
@@ -51,10 +52,10 @@ a.nl-btn-primary, a.nl-btn-primary:hover { color: #fff; text-decoration: none; }
 .nl-btn-outline:focus, .nl-btn-outline:active { background: #fff !important; color: var(--nl-text) !important; outline: none !important; box-shadow: none !important; }
 button.nl-btn:focus { outline: none !important; box-shadow: none !important; }
 .nl-btn-sm { padding: 4px 10px; font-size: 12px; }
-.nl-table-wrap { background: var(--nl-card); border: 1px solid var(--nl-border); border-radius: var(--nl-radius); overflow-x: auto; box-shadow: var(--nl-shadow); margin-bottom: 16px; }
-.nl-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.nl-table th { background: #f8fafc; padding: 10px 12px; text-align: left; font-weight: 600; color: var(--nl-muted); border-bottom: 2px solid var(--nl-border); white-space: nowrap; }
-.nl-table td { padding: 10px 12px; border-bottom: 1px solid var(--nl-border); color: var(--nl-text); vertical-align: middle; overflow: hidden; text-overflow: ellipsis; }
+.nl-table-wrap { background: var(--nl-card); border: 1px solid var(--nl-border); border-radius: var(--nl-radius); overflow-x: auto; box-shadow: var(--nl-shadow); margin-bottom: 16px; max-width: 100%; }
+.nl-table { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
+.nl-table th { background: #f8fafc; padding: 10px 12px; text-align: left; font-weight: 600; color: var(--nl-muted); border-bottom: 2px solid var(--nl-border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nl-table td { padding: 10px 12px; border-bottom: 1px solid var(--nl-border); color: var(--nl-text); vertical-align: middle; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .nl-table tbody tr { cursor: pointer; }
 .nl-table tbody tr:hover td { background: #f8fafc; }
 .actions-col { white-space: nowrap; text-align: right; }
@@ -118,9 +119,6 @@ button.nl-btn:focus { outline: none !important; box-shadow: none !important; }
 .nl-table td { border-right: 1px solid var(--nl-border); }
 .nl-table th:last-child,
 .nl-table td:last-child { border-right: none; }
-.nl-table td:nth-child(1) { width: 40px; text-align: center; }
-.nl-table td:nth-child(2) { width: 40px; text-align: center; }
-.nl-table input[type="checkbox"] { outline: none; box-shadow: none; border: none; background: transparent; accent-color: var(--nl-primary); }
 .nl-col-resize-handle {
     position: absolute; right: -3px; top: 0; bottom: 0; width: 7px;
     cursor: col-resize; z-index: 10;
@@ -151,7 +149,7 @@ $topBar->addItem($stats);
 
 $topBar->addItem(
     (new CDiv())
-        ->addItem((new CTag('button', true, LanguageManager::t('Manage Fields')))->setAttribute('onclick', 'FieldManager.openModal()')->addClass('nl-btn nl-btn-primary'))
+        ->addItem((new CTag('button', true, ($fieldsLocked ? '🔒 ' : '') . LanguageManager::t('Manage Fields')))->setAttribute('onclick', 'FieldManager.openModal()')->addClass('nl-btn ' . ($fieldsLocked ? 'nl-btn-outline' : 'nl-btn-primary')))
         ->addItem((new CTag('button', true, '+ ' . LanguageManager::t('Add Record')))->setAttribute('onclick', 'ItemManager.openAdd()')->addClass('nl-btn nl-btn-primary')->setAttribute('style', 'margin-left:8px'))
         ->addItem((new CTag('button', true, LanguageManager::t('Import')))->setAttribute('onclick', 'ImportManager.openModal()')->addClass('nl-btn nl-btn-primary')->setAttribute('style', 'margin-left:8px'))
 );
@@ -196,7 +194,7 @@ if (empty($fields)) {
     $hdrCells[] = (new CCol(LanguageManager::t('#')))->addClass('nl-th-index');
     foreach ($fields as $field) {
         $fieldName = htmlspecialchars($field['name']);
-        $hdrCells[] = (new CCol($fieldName))->addClass('nl-th-field')->setAttribute('data-field-id', (string)$field['field_id']);
+        $hdrCells[] = (new CCol($fieldName))->addClass('nl-th-field')->setAttribute('data-field-id', (string)$field['field_id'])->setAttribute('title', $fieldName);
     }
     $table->setHeader($hdrCells);
 
@@ -216,7 +214,8 @@ if (empty($fields)) {
 
             foreach ($fields as $field) {
                 $val = $item['field_values'][$field['field_id']] ?? '';
-                $row[] = new CCol(htmlspecialchars((string)$val));
+                $displayVal = htmlspecialchars((string)$val);
+                $row[] = (new CCol($displayVal))->setAttribute('title', $displayVal);
             }
 
 
@@ -229,19 +228,22 @@ if (empty($fields)) {
 $container->addItem($tableWrap);
 
 // Pagination
-if ($totalPages > 1) {
+{
     $pagination = (new CDiv())->addClass('nl-pagination');
     $pgBase = "zabbix.php?action={$netlinAction}" . ($search !== '' ? '&search=' . urlencode($search) : '');
     $pagination->addItem((new CSpan(LanguageManager::t('Total') . ' ' . $totalCount . ' ' . LanguageManager::t('records'))));
     $sizeSel = (new CDiv())->setAttribute('style', 'display:flex;align-items:center;gap:6px;font-size:13px');
     $sizeSel->addItem((new CSpan(LanguageManager::t('Show'))));
     $sizeSel->addItem((new CSelect('page_size'))->setAttribute('onchange', "location.href='{$pgBase}&page=1&page_size='+this.value")
+        ->addOption(new CSelectOption('10', '10'))
         ->addOption(new CSelectOption('50', '50'))
         ->addOption(new CSelectOption('100', '100'))
+        ->addOption(new CSelectOption('200', '200'))
         ->addOption(new CSelectOption('500', '500'))
         ->setValue((string)$pageSize)
         ->addClass('nl-form-control')->setAttribute('style', 'width:80px;padding:4px 8px'));
     $pagination->addItem($sizeSel);
+    if ($totalPages > 1) {
     $pageLinks = (new CDiv())->addClass('page-links');
     $prevUrl = "{$pgBase}&page=" . ($page - 1) . "&page_size={$pageSize}";
     $pageLinks->addItem($page > 1 ? (new CLink(LanguageManager::t('Prev'), $prevUrl)) : (new CSpan(LanguageManager::t('Prev')))->addClass('disabled'));
@@ -252,6 +254,7 @@ if ($totalPages > 1) {
     $nextUrl = "{$pgBase}&page=" . ($page + 1) . "&page_size={$pageSize}";
     $pageLinks->addItem($page < $totalPages ? (new CLink(LanguageManager::t('Next'), $nextUrl)) : (new CSpan(LanguageManager::t('Next')))->addClass('disabled'));
     $pagination->addItem($pageLinks);
+    }
     $container->addItem($pagination);
 }
 
@@ -273,11 +276,15 @@ $itemModal->addItem((new CDiv())->addClass('nl-modal')
 $container->addItem($itemModal);
 
 // ── Field Modal ──
+$fieldLockIcon = $fieldsLocked ? '🔒' : '🔓';
+$fieldLockBtnText = LanguageManager::t($fieldsLocked ? 'Unlock Fields' : 'Lock Fields');
 $fieldModal = (new CDiv())->addClass('nl-modal-overlay')->setAttribute('id', 'field-modal');
 $fieldModal->addItem((new CDiv())->addClass('nl-modal')
     ->addItem((new CDiv())->addClass('nl-modal-header')
         ->addItem((new CTag('h3', true, LanguageManager::t('Manage Fields'))))
-        ->addItem((new CTag('button', true, '×'))->setAttribute('onclick', 'FieldManager.closeModal()')->addClass('nl-modal-close')))
+        ->addItem((new CDiv())->setAttribute('style', 'display:flex;align-items:center;gap:6px')
+            ->addItem((new CTag('button', true, $fieldLockIcon . ' ' . $fieldLockBtnText))->setAttribute('id', 'field-lock-btn')->setAttribute('onclick', 'FieldManager.toggleLock()')->addClass('nl-btn nl-btn-outline nl-btn-sm'))
+            ->addItem((new CTag('button', true, '×'))->setAttribute('onclick', 'FieldManager.closeModal()')->addClass('nl-modal-close'))))
     ->addItem((new CDiv())->addClass('nl-modal-body')
         ->addItem((new CDiv())->setAttribute('id', 'field-batch-bar')->setAttribute('style', 'margin-bottom:8px;display:flex;align-items:center;gap:6px')
             ->addItem((new CTag('button', true, LanguageManager::t('Select All')))->setAttribute('onclick', 'FieldManager.selectAll()')->addClass('nl-btn nl-btn-outline nl-btn-sm'))
@@ -330,6 +337,7 @@ $importModal->addItem((new CDiv())->addClass('nl-modal')->setAttribute('style', 
 $container->addItem($importModal);
 
 // ── JavaScript ──
+$fieldsLockedJson = $fieldsLocked ? 'true' : 'false';
 $fieldsJson = json_encode($fields, JSON_UNESCAPED_UNICODE);
 $itemsJson  = json_encode($items, JSON_UNESCAPED_UNICODE);
 
@@ -379,6 +387,8 @@ $js = <<<JS
     var allItemsData = {};
     var itemsRaw = {$itemsJson};
     itemsRaw.forEach(function(d) { allItemsData[d.item_id] = d; });
+    var fieldsLocked = {$fieldsLockedJson};
+    window.fieldsLocked = fieldsLocked;
 
     var Common = {
         _deleteCallback: null,
@@ -500,7 +510,7 @@ $js = <<<JS
     window.ItemManager = ItemManager;
 
     var FieldManager = {
-        openModal: function(){ FieldManager.renderList(); document.getElementById('field-modal').classList.add('active'); },
+        openModal: function(){ FieldManager.renderList(); FieldManager.updateLockUI(); document.getElementById('field-modal').classList.add('active'); },
         closeModal: function(){ document.getElementById('field-modal').classList.remove('active'); },
         renderList: function() {
             var list = document.getElementById('field-list'); list.innerHTML = '';
@@ -508,19 +518,24 @@ $js = <<<JS
             if (!fieldsData.length) { list.innerHTML='<p style="color:var(--nl-muted);text-align:center">{$noFieldsMsg}</p>'; return; }
             fieldsData.forEach(function(field) {
                 var row = document.createElement('div'); row.className = 'nl-field-row'; row.setAttribute('data-fid', field.field_id);
+                if (!fieldsLocked) {
                 var cb = document.createElement('input'); cb.type='checkbox'; cb.value=field.field_id; cb.className='field-checkbox'; cb.style.marginRight='8px'; cb.onchange=function(){FieldManager.updateBatchBar()}; row.appendChild(cb);
+                }
                 var info = document.createElement('div'); info.className = 'field-info';
                 info.innerHTML = '<span class="field-name">'+FieldManager.esc(field.name)+'</span> <span class="field-meta">('+(i18n[field.field_type]||field.field_type);
                 if(field.required==1) info.innerHTML+=', required';
                 if(field.field_type==='select'&&field.options){try{var o=JSON.parse(field.options);if(Array.isArray(o))info.innerHTML+=': '+o.join(', ')}catch(e){}}
                 info.innerHTML+=')</span>'; row.appendChild(info);
+                if (!fieldsLocked) {
                 var btns = document.createElement('div');
                 var eb = document.createElement('button'); eb.className='nl-btn nl-btn-primary nl-btn-sm'; eb.textContent='{$editLabel}'; eb.onclick=function(){FieldManager.startEdit(field)}; btns.appendChild(eb);
                 row.appendChild(btns);
+                }
                 list.appendChild(row);
             });
         },
         startEdit: function(field) {
+            if (fieldsLocked) return;
             var row = document.querySelector('#field-list [data-fid="'+field.field_id+'"]');
             row.innerHTML = '';
             row.className = 'nl-field-row';
@@ -576,6 +591,7 @@ $js = <<<JS
             document.getElementById('field-selected-count').textContent = c.length + ' selected';
         },
         batchDelete: function() {
+            if (fieldsLocked) return;
             var c = document.querySelectorAll('#field-list .field-checkbox:checked');
             if(!c.length) return;
             var ids = Array.from(c).map(function(cb){return cb.value});
@@ -583,10 +599,30 @@ $js = <<<JS
             Common.showConfirm(msg,function(){var fd=new FormData();fd.append('action','netlin.field.batchdelete');fd.append('ids',ids.join(','));fetch('zabbix.php',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(d){if(!d.success){alert(d.error||'{$deleteFailedLabel}');return}if(d.message){alert(d.message);if(d.deleted===0)return}location.reload()}).catch(function(){alert('{$deleteFailedLabel}')})});
         },
         batchCreate: function() {
+            if (fieldsLocked) return;
             var names=document.getElementById('batch-field-names').value.trim();
             if(!names){alert('{$fieldNameRequired}');return}
             var fd=new FormData();fd.append('action','netlin.field.batch');fd.append('names',names);fd.append('field_type',document.getElementById('batch-field-type').value);
             fetch('zabbix.php',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(d){if(d.success)location.reload();else alert(d.error||'{$saveFailedLabel}')}).catch(function(){alert('{$saveFailedLabel}')});
+        },
+        toggleLock: function() {
+            var newVal = fieldsLocked ? '0' : '1';
+            var fd = new FormData();
+            fd.append('action', 'netlin.config.toggle');
+            fd.append('key', 'fields_locked');
+            fd.append('value', newVal);
+            fetch('zabbix.php', {method:'POST', body:fd})
+                .then(function(r){return r.json()})
+                .then(function(d){
+                    if(d.success) { location.reload(); }
+                    else alert(d.error || 'Toggle failed');
+                }).catch(function(){alert('Toggle failed');});
+        },
+        updateLockUI: function() {
+            if (fieldsLocked) {
+                var bar = document.getElementById('field-batch-bar');
+                if (bar) bar.style.display = 'none';
+            }
         },
         esc: function(s){var d=document.createElement('div');d.appendChild(document.createTextNode(s));return d.innerHTML}
     };
@@ -720,97 +756,168 @@ $js = <<<JS
         if (cb) ItemManager.openEdit(parseInt(cb.value));
     });
 
-    // ── 列头拖动排序 ──
+    })();
+
+    // ── 自定义提示框 ──
+    (function() {
+        var tipEl = null;
+        document.addEventListener('mouseover', function(e) {
+            var td = e.target.closest('td[title]');
+            if (!td) { if (tipEl) { tipEl.remove(); tipEl = null; } return; }
+            var text = td.getAttribute('title');
+            if (!text) return;
+            if (!tipEl) {
+                tipEl = document.createElement('div');
+                tipEl.style.cssText = 'position:fixed;background:#1f2937;color:#fff;padding:8px 14px;border-radius:6px;font-size:28px;line-height:1.5;max-width:500px;white-space:pre-wrap;word-break:break-word;z-index:99999;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,0.25);font-family:Arial,Tahoma,Verdana,sans-serif;';
+                document.body.appendChild(tipEl);
+            }
+            tipEl.textContent = text;
+            var x = e.clientX + 15, y = e.clientY + 15;
+            var w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+            if (x + w > window.innerWidth) x = e.clientX - w - 15;
+            if (y + h > window.innerHeight) y = e.clientY - h - 15;
+            tipEl.style.left = x + 'px'; tipEl.style.top = y + 'px'; tipEl.style.display = 'block';
+        });
+        document.addEventListener('mouseout', function(e) {
+            if (tipEl && !e.target.closest('td[title]')) tipEl.style.display = 'none';
+        });
+    })();
+
+    // ── 表头列宽拖动 ──
     (function() {
         var table = document.querySelector('.nl-table');
         if (!table) return;
         var thead = table.querySelector('thead');
         if (!thead) return;
-        var hdrRow = thead.querySelector('tr');
-        if (!hdrRow) return;
-        var cells = Array.from(hdrRow.children);
-        var dragSrc = null, dragSrcIdx = -1;
-
-        cells.forEach(function(cell, idx) {
-            if (idx < 2 || !cell.hasAttribute('data-field-id')) return;
-            cell.setAttribute('draggable', 'true');
-            cell.style.cursor = 'grab';
-
-            cell.addEventListener('dragstart', function(e) {
-                if (e.target.classList.contains('nl-col-resize-handle')) { e.preventDefault(); return; }
-                dragSrc = this; dragSrcIdx = idx;
-                this.style.opacity = '0.4';
-                e.dataTransfer.effectAllowed = 'move';
-                e.dataTransfer.setData('text/plain', this.getAttribute('data-field-id'));
+        var hdrItems = thead.querySelectorAll('td');
+        var dragging = null, startX = 0, startW = 0, colIdx = 0;
+        hdrItems.forEach(function(item, idx) {
+            if (idx < 2 || idx === hdrItems.length - 1) return;
+            item.style.position = 'relative';
+            var handle = document.createElement('div');
+            handle.className = 'nl-col-resize-handle';
+            handle.addEventListener('mousedown', function(e) {
+                e.preventDefault(); e.stopPropagation();
+                dragging = item; colIdx = idx;
+                startX = e.clientX;
+                startW = item.offsetWidth;
+                handle.classList.add('dragging');
+                document.body.style.cursor = 'col-resize';
+                document.body.style.userSelect = 'none';
             });
-
-            cell.addEventListener('dragover', function(e) {
-                e.preventDefault();
-                e.dataTransfer.dropEffect = 'move';
-            });
-
-            cell.addEventListener('dragenter', function(e) {
-                e.preventDefault();
-                if (dragSrc !== this) this.style.background = '#e0f2fe';
-            });
-
-            cell.addEventListener('dragleave', function() {
-                this.style.background = '';
-            });
-
-            cell.addEventListener('drop', function(e) {
-                e.preventDefault();
-                this.style.background = '';
-                if (!dragSrc || dragSrc === this) return;
-
-                var toIdx = Array.from(hdrRow.children).indexOf(this);
-                if (dragSrcIdx < toIdx) {
-                    hdrRow.insertBefore(dragSrc, this.nextSibling);
-                } else {
-                    hdrRow.insertBefore(dragSrc, this);
-                }
-                cells = Array.from(hdrRow.children);
-
-                var tbody = table.querySelector('tbody');
-                if (tbody) {
-                    tbody.querySelectorAll('tr').forEach(function(row) {
-                        var rc = Array.from(row.children);
-                        if (dragSrcIdx < rc.length && toIdx < rc.length) {
-                            var col = rc[dragSrcIdx];
-                            if (dragSrcIdx < toIdx) {
-                                row.insertBefore(col, rc[toIdx].nextSibling);
-                            } else {
-                                row.insertBefore(col, rc[toIdx]);
-                            }
-                        }
-                    });
-                }
-
-                var newOrder = [];
-                Array.from(hdrRow.children).forEach(function(c) {
-                    var fid = c.getAttribute('data-field-id');
-                    if (fid) newOrder.push(fid);
-                });
-                if (newOrder.length > 0) {
-                    var xhr = new XMLHttpRequest();
-                    xhr.open('POST', 'zabbix.php?action=netlin.field.reorder', false);
-                    xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
-                    try {
-                        xhr.send('field_ids=' + encodeURIComponent(newOrder.join(',')));
-                        var r = JSON.parse(xhr.responseText);
-                        if (!r.success) console.error('[Reorder] error:', r.error);
-                    } catch(ex) { console.error('[Reorder] failed:', ex); }
-                }
-            });
-
-            cell.addEventListener('dragend', function() {
-                this.style.opacity = '1';
-                cells.forEach(function(c) { c.style.background = ''; });
-                dragSrc = null; dragSrcIdx = -1;
-            });
+            item.appendChild(handle);
         });
+        document.addEventListener('mousemove', function(e) {
+            if (!dragging) return;
+            var diff = e.clientX - startX;
+            var newW = Math.max(60, startW + diff);
+            var nth = colIdx + 1;
+            var cells = document.querySelectorAll('.nl-table tr td:nth-child(' + nth + ')');
+            cells.forEach(function(c) { c.style.width = newW + 'px'; c.style.maxWidth = 'none'; });
+            hdrItems[colIdx].style.width = newW + 'px';
+        });
+        document.addEventListener('mouseup', function() {
+            if (dragging) {
+                var h = dragging.querySelector('.nl-col-resize-handle');
+                if (h) h.classList.remove('dragging');
+                dragging = null;
+                document.body.style.cursor = '';
+                document.body.style.userSelect = '';
+            }
+        });
+
+        // ── 列头拖动排序 ──
+        (function() {
+            var table = document.querySelector('.nl-table');
+            if (!table) return;
+            var thead = table.querySelector('thead');
+            if (!thead) return;
+            var hdrRow = thead.querySelector('tr');
+            if (!hdrRow) return;
+            var cells = Array.from(hdrRow.children);
+            var dragSrc = null, dragSrcIdx = -1;
+
+            cells.forEach(function(cell, idx) {
+                if (idx < 2 || !cell.hasAttribute('data-field-id')) return;
+                cell.setAttribute('draggable', 'true');
+                cell.style.cursor = 'grab';
+
+                cell.addEventListener('dragstart', function(e) {
+                    if (window.fieldsLocked) { e.preventDefault(); return; }
+                    if (e.target.classList.contains('nl-col-resize-handle')) { e.preventDefault(); return; }
+                    dragSrc = this; dragSrcIdx = idx;
+                    this.style.opacity = '0.4';
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', this.getAttribute('data-field-id'));
+                });
+
+                cell.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                });
+
+                cell.addEventListener('dragenter', function(e) {
+                    e.preventDefault();
+                    if (dragSrc !== this) this.style.background = '#e0f2fe';
+                });
+
+                cell.addEventListener('dragleave', function() {
+                    this.style.background = '';
+                });
+
+                cell.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.style.background = '';
+                    if (!dragSrc || dragSrc === this) return;
+
+                    var toIdx = Array.from(hdrRow.children).indexOf(this);
+                    if (dragSrcIdx < toIdx) {
+                        hdrRow.insertBefore(dragSrc, this.nextSibling);
+                    } else {
+                        hdrRow.insertBefore(dragSrc, this);
+                    }
+                    cells = Array.from(hdrRow.children);
+
+                    var tbody = table.querySelector('tbody');
+                    if (tbody) {
+                        tbody.querySelectorAll('tr').forEach(function(row) {
+                            var rc = Array.from(row.children);
+                            if (dragSrcIdx < rc.length && toIdx < rc.length) {
+                                var col = rc[dragSrcIdx];
+                                if (dragSrcIdx < toIdx) {
+                                    row.insertBefore(col, rc[toIdx].nextSibling);
+                                } else {
+                                    row.insertBefore(col, rc[toIdx]);
+                                }
+                            }
+                        });
+                    }
+
+                    var newOrder = [];
+                    Array.from(hdrRow.children).forEach(function(c) {
+                        var fid = c.getAttribute('data-field-id');
+                        if (fid) newOrder.push(fid);
+                    });
+                    if (newOrder.length > 0) {
+                        var xhr = new XMLHttpRequest();
+                        xhr.open('POST', 'zabbix.php?action=netlin.field.reorder', false);
+                        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+                        try {
+                            xhr.send('field_ids=' + encodeURIComponent(newOrder.join(',')));
+                            var r = JSON.parse(xhr.responseText);
+                            if (!r.success) console.error('[Reorder] error:', r.error);
+                        } catch(ex) { console.error('[Reorder] failed:', ex); }
+                    }
+                });
+
+                cell.addEventListener('dragend', function() {
+                    this.style.opacity = '1';
+                    cells.forEach(function(c) { c.style.background = ''; });
+                    dragSrc = null; dragSrcIdx = -1;
+                });
+            });
+        })();
     })();
-})();
 </script>
 JS;
 

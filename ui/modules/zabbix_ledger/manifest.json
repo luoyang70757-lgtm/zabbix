@@ -45,6 +45,9 @@
         },
         "ledger.template": {
             "class": "LedgerTemplate"
+        },
+        "ledger.config.toggle": {
+            "class": "LedgerConfigToggle"
         }
     }
 }

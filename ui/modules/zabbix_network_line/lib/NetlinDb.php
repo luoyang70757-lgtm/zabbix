@@ -191,6 +191,16 @@ class NetlinDb {
         try { $pdo->exec("DELETE FROM netline_values WHERE item_id NOT IN (SELECT item_id FROM netline_items)"); } catch (\Throwable $e) {}
         try { $pdo->exec("ALTER TABLE netline_values ADD CONSTRAINT fk_nv_item_cascade FOREIGN KEY (item_id) REFERENCES netline_items(item_id) ON DELETE CASCADE"); } catch (\Throwable $e) {}
 
+        // 配置表
+        $pdo->exec("CREATE TABLE IF NOT EXISTS netline_config (
+            key_name    VARCHAR(64) PRIMARY KEY,
+            value       TEXT DEFAULT ''
+        )");
+        // 默认插入 fields_locked=false
+        try {
+            $pdo->exec("INSERT INTO netline_config (key_name, value) VALUES ('fields_locked', '0')");
+        } catch (\Throwable $e) {}
+
         // 审计日志表
         \Modules\ZabbixNetworkLine\Lib\AuditLog::install();
     }
@@ -484,5 +494,35 @@ class NetlinDb {
         }
 
         return ['imported' => $imported, 'errors' => $errors];
+    }
+
+    // ══════════════════════════════════════
+    //  配置管理
+    // ══════════════════════════════════════
+
+    public static function getConfig(string $key, string $default = ''): string {
+        try {
+            $stmt = self::getPdo()->prepare("SELECT value FROM netline_config WHERE key_name=?");
+            $stmt->execute([$key]);
+            $row = $stmt->fetch();
+            return $row ? $row['value'] : $default;
+        } catch (\Throwable $e) {
+            return $default;
+        }
+    }
+
+    public static function setConfig(string $key, string $value): bool {
+        try {
+            $pdo = self::getPdo();
+            if (self::isPostgres()) {
+                $stmt = $pdo->prepare("INSERT INTO netline_config (key_name, value) VALUES (?, ?) ON CONFLICT (key_name) DO UPDATE SET value=EXCLUDED.value");
+            } else {
+                $stmt = $pdo->prepare("INSERT INTO netline_config (key_name, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value=?");
+            }
+            $stmt->execute(self::isMysql() ? [$key, $value, $value] : [$key, $value]);
+            return true;
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 }

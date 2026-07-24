@@ -1,6 +1,12 @@
 <?php
 /**
- * Server-rendered result partial — card + events
+ * 结果渲染模板
+ *
+ * 负责渲染监控项信息卡片和故障事件表格。
+ * 既用于服务端初始渲染，也用于 AJAX 局部刷新的输出。
+ * 三种状态：空状态（初始未查询）、错误状态、正常结果状态。
+ *
+ * @package Modules\ZabbixItemId\Views
  */
 
 $resItem   = $data['item'] ?? null;
@@ -24,7 +30,9 @@ $itemTypes = [
 ];
 $valueTypes = [0=>'Float',1=>'Character',2=>'Log',3=>'Integer',4=>'Text'];
 
-// Empty initial state
+// ================================================================
+// 状态一：空状态（初始页面，未输入 itemid）
+// ================================================================
 if (!$resItemid && !$resError && !$resItem) {
     echo '<div class="iid-empty">';
     echo '<div class="iid-empty-icon">&#x1F50D;</div>';
@@ -34,12 +42,16 @@ if (!$resItemid && !$resError && !$resItem) {
     return;
 }
 
-// Error
+// ================================================================
+// 状态二：错误状态
+// ================================================================
 if ($resError) {
     echo '<div class="iid-error">' . htmlspecialchars($resError) . '</div>';
 }
 
-// Item card
+// ================================================================
+// 状态三：正常结果 — 监控项信息卡片
+// ================================================================
 if ($resItem) {
     $statusLabel = $resItem['status']==0 ? LanguageManager::t('Enabled') : LanguageManager::t('Disabled');
     $statusCls   = $resItem['status']==0 ? 'ok' : 'muted';
@@ -110,7 +122,9 @@ if ($resItem) {
     echo '</div></div>';
 }
 
-// Events
+// ================================================================
+// 状态三续：故障事件表格
+// ================================================================
 if ($resItemid > 0 && is_array($resEvents)) {
     $resolved = 0;
     foreach ($resEvents as $e) { if ($e['is_resolved']) $resolved++; }

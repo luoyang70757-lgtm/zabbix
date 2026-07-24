@@ -154,6 +154,15 @@ $pageTitle = $data['title'] ?? 'CMDB';
 
 // 添加与Zabbix主题一致的CSS
 $styleTag = new CTag('style', true, '
+body { font-family: Arial, Tahoma, Verdana, sans-serif; margin: 0; padding: 0; }
+
+/* ── 表格包装容器 ── */
+.cmdb-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    margin-bottom: 16px;
+}
+
 .cmdb-container {
     padding: 20px;
     width: 100%;
@@ -302,7 +311,7 @@ $styleTag = new CTag('style', true, '
     background-color: #fff;
     border: 1px solid #dee2e6;
     border-radius: 4px;
-    table-layout: auto;
+    table-layout: fixed;
     overflow: visible;
 }
 
@@ -315,7 +324,8 @@ $styleTag = new CTag('style', true, '
     font-size: 13px;
     border-bottom: 1px solid #dee2e6;
     white-space: nowrap;
-    overflow: visible;
+    overflow: hidden;
+    text-overflow: ellipsis;
     line-height: 1.4;
 }
 
@@ -324,23 +334,19 @@ $styleTag = new CTag('style', true, '
     border-bottom: 1px solid #dee2e6;
     font-size: 13px;
     vertical-align: top;
+    white-space: pre-wrap;
     word-break: break-word;
     overflow-wrap: break-word;
-    white-space: normal;
     overflow: hidden;
     line-height: 1.4;
-    max-height: 55px;
     position: relative;
-    max-width: 200px;
 }
 
 .hosts-table tbody td:hover {
-    overflow: visible;
-    max-height: none;
-    background-color: rgba(255, 255, 255, 0.95);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    background-color: #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     z-index: 100;
-    white-space: normal;
+    position: relative;
     border-radius: 4px;
 }
 
@@ -700,20 +706,20 @@ if (!empty($data['hosts']) || $totalCount > 0) {
 $table = new CTable();
 $table->addClass('hosts-table');
 
-// 添加表头（带排序链接）
+// 添加表头（带排序链接和title属性）
 $header = [
-    LanguageManager::t('#'),
-    createSortLink(LanguageManager::t('Host Name'), 'name', $data),
-    createSortLink(LanguageManager::t('System Name'), 'system_name', $data),
-    createSortLink(LanguageManager::t('IP Address'), 'ip', $data),
-    createSortLink(LanguageManager::t('Architecture'), 'os_architecture', $data),
-    LanguageManager::t('Interface Type'),
-    createSortLink(LanguageManager::t('CPU Total'), 'cpu_total', $data),
-    createSortLink(LanguageManager::t('CPU Usage'), 'cpu_usage', $data),
-    createSortLink(LanguageManager::t('Memory Total'), 'memory_total', $data),
-    createSortLink(LanguageManager::t('Memory Usage'), 'memory_usage', $data),
-    createSortLink(LanguageManager::t('Operating System'), 'operating_system', $data),
-    LanguageManager::t('Host Group')
+    (new CCol(LanguageManager::t('#')))->setAttribute('title', LanguageManager::t('#')),
+    (new CCol(createSortLink(LanguageManager::t('Host Name'), 'name', $data)))->setAttribute('title', LanguageManager::t('Host Name')),
+    (new CCol(createSortLink(LanguageManager::t('System Name'), 'system_name', $data)))->setAttribute('title', LanguageManager::t('System Name')),
+    (new CCol(createSortLink(LanguageManager::t('IP Address'), 'ip', $data)))->setAttribute('title', LanguageManager::t('IP Address')),
+    (new CCol(createSortLink(LanguageManager::t('Architecture'), 'os_architecture', $data)))->setAttribute('title', LanguageManager::t('Architecture')),
+    (new CCol(LanguageManager::t('Interface Type')))->setAttribute('title', LanguageManager::t('Interface Type')),
+    (new CCol(createSortLink(LanguageManager::t('CPU Total'), 'cpu_total', $data)))->setAttribute('title', LanguageManager::t('CPU Total')),
+    (new CCol(createSortLink(LanguageManager::t('CPU Usage'), 'cpu_usage', $data)))->setAttribute('title', LanguageManager::t('CPU Usage')),
+    (new CCol(createSortLink(LanguageManager::t('Memory Total'), 'memory_total', $data)))->setAttribute('title', LanguageManager::t('Memory Total')),
+    (new CCol(createSortLink(LanguageManager::t('Memory Usage'), 'memory_usage', $data)))->setAttribute('title', LanguageManager::t('Memory Usage')),
+    (new CCol(createSortLink(LanguageManager::t('Operating System'), 'operating_system', $data)))->setAttribute('title', LanguageManager::t('Operating System')),
+    (new CCol(LanguageManager::t('Host Group')))->setAttribute('title', LanguageManager::t('Host Group'))
 ];
 $table->setHeader($header);
 
@@ -777,9 +783,11 @@ if (empty($data['hosts'])) {
 
         // 主机名和状态
         $hostNameCol = new CCol();
+        $escapedHostName = htmlspecialchars($host['name']);
         $hostNameCol->addItem(
-            (new CLink(htmlspecialchars($host['name']), 'zabbix.php?action=host.view&hostid=' . $host['hostid']))
+            (new CLink($escapedHostName, 'zabbix.php?action=host.view&hostid=' . $host['hostid']))
                 ->addClass('host-link')
+                ->setAttribute('title', LanguageManager::t('View') . ': ' . $escapedHostName)
         );
         $hostNameCol->addItem(
             (new CDiv())
@@ -791,23 +799,26 @@ if (empty($data['hosts'])) {
         // 系统名称
         $systemNameCol = new CCol();
         if (isset($host['system_name']) && $host['system_name'] !== null) {
+            $escapedSystemName = htmlspecialchars($host['system_name']);
             $systemNameCol->addItem(
-                (new CSpan(htmlspecialchars($host['system_name'])))->setAttribute('style', 'font-family: monospace; font-size: 13px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; max-height: 3.8em;')
+                (new CSpan($escapedSystemName))->setAttribute('style', 'font-family: monospace; font-size: 13px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; max-height: 3.8em;')->setAttribute('title', $escapedSystemName)
             );
         } else {
             $systemNameCol->addItem((new CSpan('-'))->setAttribute('style', 'color: #6c757d;'));
         }
 
         // IP地址
+        $escapedMainIp = htmlspecialchars($mainIp);
         $ipCol = new CCol(
-            (new CSpan(htmlspecialchars($mainIp)))->addClass('code-display')->setAttribute('style', 'display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; max-height: 3.8em;')
+            (new CSpan($escapedMainIp))->addClass('code-display')->setAttribute('style', 'display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; max-height: 3.8em;')->setAttribute('title', $escapedMainIp)
         );
 
         // 架构
         $archCol = new CCol();
         if (isset($host['os_architecture']) && $host['os_architecture'] !== null) {
+            $escapedArch = htmlspecialchars($host['os_architecture']);
             $archCol->addItem(
-                (new CSpan(htmlspecialchars($host['os_architecture'])))->setAttribute('style', 'font-family: monospace; font-size: 13px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; max-height: 3.8em;')
+                (new CSpan($escapedArch))->setAttribute('style', 'font-family: monospace; font-size: 13px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; max-height: 3.8em;')->setAttribute('title', $escapedArch)
             );
         } else {
             $archCol->addItem((new CSpan('-'))->setAttribute('style', 'color: #6c757d;'));
@@ -828,8 +839,9 @@ if (empty($data['hosts'])) {
         // CPU总量
         $cpuCol = new CCol();
         if ($host['cpu_total'] !== '-') {
+            $escapedCpuTotal = htmlspecialchars($host['cpu_total']);
             $cpuCol->addItem([
-                (new CSpan(htmlspecialchars($host['cpu_total'])))->setAttribute('style', 'font-weight: 600; color: #4f46e5;'),
+                (new CSpan($escapedCpuTotal))->setAttribute('style', 'font-weight: 600; color: #4f46e5;')->setAttribute('title', $escapedCpuTotal . ' cores'),
                 ' ',
                 (new CSpan('cores'))->setAttribute('style', 'color: #6c757d; font-size: 12px;')
             ]);
@@ -850,8 +862,9 @@ if (empty($data['hosts'])) {
                 $usageColor = '#ffc107'; // 黄色
                 $usageIcon = '🟡'; // 中等负载
             }
+            $escapedCpuUsage = htmlspecialchars($host['cpu_usage']);
             $cpuUsageCol->addItem(
-                (new CSpan($usageIcon . ' ' . htmlspecialchars($host['cpu_usage'])))->setAttribute('style', 'font-weight: 600; color: ' . $usageColor . ';')
+                (new CSpan($usageIcon . ' ' . $escapedCpuUsage))->setAttribute('style', 'font-weight: 600; color: ' . $usageColor . ';')->setAttribute('title', $escapedCpuUsage)
             );
         } else {
             $cpuUsageCol->addItem((new CSpan('⚪ -'))->setAttribute('style', 'color: #6c757d;'));
@@ -860,8 +873,9 @@ if (empty($data['hosts'])) {
         // 内存总量
         $memoryCol = new CCol();
         if ($host['memory_total'] !== '-') {
+            $escapedMemoryTotal = htmlspecialchars($host['memory_total']);
             $memoryCol->addItem(
-                (new CSpan(htmlspecialchars($host['memory_total'])))->setAttribute('style', 'font-weight: 600; color: #059669;')
+                (new CSpan($escapedMemoryTotal))->setAttribute('style', 'font-weight: 600; color: #059669;')->setAttribute('title', $escapedMemoryTotal)
             );
         } else {
             $memoryCol->addItem((new CSpan('-'))->setAttribute('style', 'color: #6c757d;'));
@@ -880,8 +894,9 @@ if (empty($data['hosts'])) {
                 $usageColor = '#ffc107'; // 黄色
                 $usageIcon = '🟡'; // 中等负载
             }
+            $escapedMemoryUsage = htmlspecialchars($host['memory_usage']);
             $memoryUsageCol->addItem(
-                (new CSpan($usageIcon . ' ' . htmlspecialchars($host['memory_usage'])))->setAttribute('style', 'font-weight: 600; color: ' . $usageColor . ';')
+                (new CSpan($usageIcon . ' ' . $escapedMemoryUsage))->setAttribute('style', 'font-weight: 600; color: ' . $usageColor . ';')->setAttribute('title', $escapedMemoryUsage)
             );
         } else {
             $memoryUsageCol->addItem((new CSpan('⚪ -'))->setAttribute('style', 'color: #6c757d;'));
@@ -924,6 +939,8 @@ if (empty($data['hosts'])) {
         // 主机分组
         $groupCol = new CCol();
         $groupContainer = (new CDiv())->setAttribute('style', 'display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; max-height: 3.8em;');
+        $groupTitle = implode(', ', $groupNames);
+        $groupContainer->setAttribute('title', htmlspecialchars($groupTitle));
         foreach ($groupNames as $groupName) {
             $groupContainer->addItem(
                 (new CSpan(htmlspecialchars($groupName)))->addClass('group-tag')
@@ -1029,7 +1046,7 @@ function buildPaginationContainer($page, $pageSize, $totalCount, $totalPages, $d
     $sizeSelect->setAttribute('id', 'page-size-select' . $idSuffix);
     $sizeSelect->setAttribute('onchange', 'handlePageSizeChange(this)');
 
-    foreach ([10, 20, 50, 100] as $size) {
+    foreach ([10, 20, 50, 100, 200] as $size) {
         $opt = new CTag('option', true, (string)$size);
         $opt->setAttribute('value', (string)$size);
         if ($size == $pageSize) {
@@ -1043,17 +1060,16 @@ function buildPaginationContainer($page, $pageSize, $totalCount, $totalPages, $d
     return $paginationContainer;
 }
 
-// 表格上方分页
-if ($totalCount > 0) {
-    $content->addItem(buildPaginationContainer($page, $pageSize, $totalCount, $totalPages, $data, '-top'));
-}
+// 表格上方分页（始终显示以便切换每页条数）
+$content->addItem(buildPaginationContainer($page, $pageSize, $totalCount, $totalPages, $data, '-top'));
 
-$content->addItem($table);
+// 表格包装容器
+$tableWrap = (new CDiv())->addClass('cmdb-table-wrap');
+$tableWrap->addItem($table);
+$content->addItem($tableWrap);
 
-// 表格下方分页
-if ($totalCount > 0) {
-    $content->addItem(buildPaginationContainer($page, $pageSize, $totalCount, $totalPages, $data, '-bottom'));
-}
+// 表格下方分页（始终显示以便切换每页条数）
+$content->addItem(buildPaginationContainer($page, $pageSize, $totalCount, $totalPages, $data, '-bottom'));
 
 // 添加JavaScript
 $content->addItem(new CJsScript('<script>

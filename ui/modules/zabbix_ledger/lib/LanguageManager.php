@@ -95,6 +95,8 @@ class LanguageManager {
             'pk_hint' => '标记为主键后，导入时将根据该字段值自动去重',
             'pk_label' => '主键（导入去重）',
             'import_skipped' => '跳过 {skipped} 条重复记录',
+            'Lock Fields' => '锁定表头',
+            'Unlock Fields' => '解锁表头',
         ],
         'en_US' => [
             'Device Ledger' => 'Device Ledger',
@@ -179,6 +181,8 @@ class LanguageManager {
             'pk_hint' => 'When set as PK, duplicates will be skipped during import based on this field',
             'pk_label' => 'Primary Key (dedup)',
             'import_skipped' => '{skipped} duplicate records skipped',
+            'Lock Fields' => 'Lock Fields',
+            'Unlock Fields' => 'Unlock Fields',
         ],
     ];
 

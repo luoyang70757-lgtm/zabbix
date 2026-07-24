@@ -82,16 +82,20 @@ class IpamView extends CController {
             'offset' => $offset,
         ]);
 
+        // 读取配置（所有模式共享）
+        $fieldsLocked = IpamDb::getConfig('fields_locked', '0') === '1';
+
         // 构建响应数据
         $response = new CControllerResponseData([
-            'fields'      => $fields,
-            'items'       => $items,
-            'search'      => $search,
-            'page'        => $page,
-            'page_size'   => $pageSize,
-            'total_count' => $totalCount,
-            'total_pages' => $totalPages,
-            'type'        => $type,  // 'planning' 或 'domain'
+            'fields'        => $fields,
+            'items'         => $items,
+            'search'        => $search,
+            'page'          => $page,
+            'page_size'     => $pageSize,
+            'total_count'   => $totalCount,
+            'total_pages'   => $totalPages,
+            'type'          => $type,  // 'planning' | 'domain' | 'f5map'
+            'fields_locked' => $fieldsLocked,
         ]);
 
         $pageTitle = match ($type) {

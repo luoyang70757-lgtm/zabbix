@@ -16,7 +16,7 @@ use Modules\ZabbixNetworkLine\Lib\LanguageManager;
 
 class NetlinView extends CController {
 
-    private const PAGE_SIZE_DEFAULT = 50;
+    private const PAGE_SIZE_DEFAULT = 10;
     private const PAGE_SIZE_MAX = 500;
 
     /**
@@ -67,14 +67,17 @@ class NetlinView extends CController {
             'offset' => $offset,
         ]);
 
+        $fieldsLocked = NetlinDb::getConfig('fields_locked', '0') === '1';
+
         $response = new CControllerResponseData([
-            'fields'      => $fields,
-            'items'       => $items,
-            'search'      => $search,
-            'page'        => $page,
-            'page_size'   => $pageSize,
-            'total_count' => $totalCount,
-            'total_pages' => $totalPages,
+            'fields'        => $fields,
+            'items'         => $items,
+            'search'        => $search,
+            'page'          => $page,
+            'page_size'     => $pageSize,
+            'total_count'   => $totalCount,
+            'total_pages'   => $totalPages,
+            'fields_locked' => $fieldsLocked,
         ]);
 
         $response->setTitle(LanguageManager::t('network_dedicated_line'));

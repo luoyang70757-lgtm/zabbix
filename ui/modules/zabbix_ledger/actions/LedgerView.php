@@ -67,15 +67,19 @@ class LedgerView extends CController {
             'offset' => $offset,
         ]);
 
+        // 读取配置
+        $fieldsLocked = LedgerDb::getConfig('fields_locked', '0') === '1';
+
         // 构建响应数据，传递给视图
         $response = new CControllerResponseData([
-            'fields'      => $fields,
-            'devices'     => $devices,
-            'search'      => $search,
-            'page'        => $page,
-            'page_size'   => $pageSize,
-            'total_count' => $totalCount,
-            'total_pages' => $totalPages,
+            'fields'        => $fields,
+            'devices'       => $devices,
+            'search'        => $search,
+            'page'          => $page,
+            'page_size'     => $pageSize,
+            'total_count'   => $totalCount,
+            'total_pages'   => $totalPages,
+            'fields_locked' => $fieldsLocked,
         ]);
         $response->setTitle(LanguageManager::t('device_ledger'));
         $this->setResponse($response);

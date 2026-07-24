@@ -21,7 +21,7 @@ class Cmdb extends CController {
     /** 分页常量 */
     const PAGE_SIZE_DEFAULT = 50;
     const PAGE_SIZE_MIN     = 10;
-    const PAGE_SIZE_MAX     = 100;
+    const PAGE_SIZE_MAX     = 200;
 
     public function init(): void {
         // 兼容Zabbix 6和7

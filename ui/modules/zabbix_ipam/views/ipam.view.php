@@ -25,6 +25,7 @@ $page       = $data['page'] ?? 1;
 $pageSize   = $data['page_size'] ?? 10;
 $totalCount = $data['total_count'] ?? 0;
 $totalPages = $data['total_pages'] ?? 1;
+$fieldsLocked = $data['fields_locked'] ?? false;
 $type       = $data['type'] ?? 'planning'; // 'planning' or 'domain'
 
 $pageTitle = match ($type) {
@@ -42,7 +43,7 @@ $ipamAction = match ($type) {
 
 $css = '
 :root { --ipam-bg: #f5f6fa; --ipam-card: #fff; --ipam-border: #e2e6ed; --ipam-text: #1a1a2e; --ipam-muted: #6b7280; --ipam-primary: #2563eb; --ipam-primary-hover: #1d4ed8; --ipam-danger: #dc2626; --ipam-success: #16a34a; --ipam-radius: 8px; --ipam-shadow: 0 1px 3px rgba(0,0,0,0.06); }
-body { background: var(--ipam-bg); }
+body { background: var(--ipam-bg); font-family: Arial, Tahoma, Verdana, sans-serif; }
 .ipam-container { max-width: 1400px; margin: 0 auto; padding: 20px; }
 .ipam-header { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 16px; gap: 8px; }
 .ipam-title { font-size: 22px; font-weight: 700; color: var(--ipam-text); margin: 0; }
@@ -67,12 +68,12 @@ a.ipam-btn-primary, a.ipam-btn-primary:hover { color: #fff; text-decoration: non
 .ipam-btn-outline:focus, .ipam-btn-outline:active { background: #fff !important; color: var(--ipam-text) !important; outline: none !important; box-shadow: none !important; }
 button.ipam-btn:focus { outline: none !important; box-shadow: none !important; }
 .ipam-btn-sm { padding: 4px 10px; font-size: 12px; }
-.ipam-table-wrap { background: var(--ipam-card); border: 1px solid var(--ipam-border); border-radius: var(--ipam-radius); overflow-x: auto; box-shadow: var(--ipam-shadow); margin-bottom: 16px; }
-.ipam-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-.ipam-table th { background: #f8fafc; padding: 10px 12px; text-align: left; font-weight: 600; color: var(--ipam-muted); border-bottom: 2px solid var(--ipam-border); white-space: nowrap; }
+.ipam-table-wrap { background: var(--ipam-card); border: 1px solid var(--ipam-border); border-radius: var(--ipam-radius); overflow-x: auto; box-shadow: var(--ipam-shadow); margin-bottom: 16px; max-width: 100%; }
+.ipam-table { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
+.ipam-table th { background: #f8fafc; padding: 10px 12px; text-align: left; font-weight: 600; color: var(--ipam-muted); border-bottom: 2px solid var(--ipam-border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ipam-table th a { color: var(--ipam-muted); text-decoration: none; }
 .ipam-table th a:hover { color: var(--ipam-primary); }
-.ipam-table td { padding: 10px 12px; border-bottom: 1px solid var(--ipam-border); color: var(--ipam-text); vertical-align: middle; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.ipam-table td { padding: 10px 12px; border-bottom: 1px solid var(--ipam-border); color: var(--ipam-text); vertical-align: middle; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .ipam-table tbody tr { cursor: pointer; }
 .ipam-table tbody tr:hover td { background: #f8fafc; }
 .actions-col { white-space: nowrap; text-align: right; }
@@ -140,9 +141,6 @@ button.ipam-btn:focus { outline: none !important; box-shadow: none !important; }
 .ipam-table td { border-right: 1px solid var(--ipam-border); }
 .ipam-table th:last-child,
 .ipam-table td:last-child { border-right: none; }
-.ipam-table td:nth-child(1) { width: 40px; text-align: center; }
-.ipam-table input[type="checkbox"] { outline: none; box-shadow: none; border: none; background: transparent; accent-color: var(--ipam-primary); }
-.ipam-table td:nth-child(2) { width: 40px; text-align: center; }
 .ipam-col-resize { position: relative; }
 .ipam-col-resize-handle {
     position: absolute; right: -3px; top: 0; bottom: 0; width: 7px;
@@ -170,7 +168,7 @@ $topBar->addItem($stats);
 
 $topBar->addItem(
     (new CDiv())
-        ->addItem((new CTag('button', true, LanguageManager::t('Manage Fields')))->setAttribute('onclick', 'FieldManager.openModal()')->addClass('ipam-btn ipam-btn-primary'))
+        ->addItem((new CTag('button', true, ($fieldsLocked ? '🔒 ' : '') . LanguageManager::t('Manage Fields')))->setAttribute('onclick', 'FieldManager.openModal()')->addClass('ipam-btn ' . ($fieldsLocked ? 'ipam-btn-outline' : 'ipam-btn-primary')))
         ->addItem((new CTag('button', true, '+ ' . LanguageManager::t('Add Record')))->setAttribute('onclick', 'ItemManager.openAdd()')->addClass('ipam-btn ipam-btn-primary')->setAttribute('style', 'margin-left:8px'))
         ->addItem((new CTag('button', true, LanguageManager::t('Import')))->setAttribute('onclick', 'ImportManager.openModal()')->addClass('ipam-btn ipam-btn-primary')->setAttribute('style', 'margin-left:8px'))
 );
@@ -215,7 +213,7 @@ if (empty($fields)) {
 	$hdrCells[] = (new CCol(LanguageManager::t('#')))->addClass('ipam-th-index');
 	foreach ($fields as $field) {
 	    $fieldName = htmlspecialchars($field['name']);
-	    $hdrCells[] = (new CCol($fieldName))->addClass('ipam-th-field')->setAttribute('data-field-id', (string)$field['field_id']);
+	    $hdrCells[] = (new CCol($fieldName))->addClass('ipam-th-field')->setAttribute('data-field-id', (string)$field['field_id'])->setAttribute('title', $fieldName);
 	}
 	$table->setHeader($hdrCells);
 
@@ -235,7 +233,8 @@ if (empty($fields)) {
 
         foreach ($fields as $field) {
             $val = $item['field_values'][$field['field_id']] ?? '';
-            $row[] = new CCol(htmlspecialchars((string)$val));
+            $displayVal = htmlspecialchars((string)$val);
+            $row[] = (new CCol($displayVal))->setAttribute('title', $displayVal);
         }
 
 
@@ -247,19 +246,22 @@ if (empty($fields)) {
 $container->addItem($tableWrap);
 
 // Pagination
-if ($totalPages > 1) {
+{
     $pagination = (new CDiv())->addClass('ipam-pagination');
     $pgBase = "zabbix.php?action={$ipamAction}" . ($search !== '' ? '&search=' . urlencode($search) : '');
     $pagination->addItem((new CSpan(LanguageManager::t('Total') . ' ' . $totalCount . ' ' . LanguageManager::t('records'))));
     $sizeSel = (new CDiv())->setAttribute('style', 'display:flex;align-items:center;gap:6px;font-size:13px');
     $sizeSel->addItem((new CSpan(LanguageManager::t('Show'))));
     $sizeSel->addItem((new CSelect('page_size'))->setAttribute('onchange', "location.href='{$pgBase}&page=1&page_size='+this.value")
+        ->addOption(new CSelectOption('10', '10'))
         ->addOption(new CSelectOption('50', '50'))
         ->addOption(new CSelectOption('100', '100'))
+        ->addOption(new CSelectOption('200', '200'))
         ->addOption(new CSelectOption('500', '500'))
         ->setValue((string)$pageSize)
         ->addClass('ipam-form-control')->setAttribute('style', 'width:80px;padding:4px 8px'));
     $pagination->addItem($sizeSel);
+    if ($totalPages > 1) {
     $pageLinks = (new CDiv())->addClass('page-links');
     $prevUrl = "{$pgBase}&page=" . ($page - 1) . "&page_size={$pageSize}";
     $pageLinks->addItem($page > 1 ? (new CLink(LanguageManager::t('Prev'), $prevUrl)) : (new CSpan(LanguageManager::t('Prev')))->addClass('disabled'));
@@ -270,6 +272,7 @@ if ($totalPages > 1) {
     $nextUrl = "{$pgBase}&page=" . ($page + 1) . "&page_size={$pageSize}";
     $pageLinks->addItem($page < $totalPages ? (new CLink(LanguageManager::t('Next'), $nextUrl)) : (new CSpan(LanguageManager::t('Next')))->addClass('disabled'));
     $pagination->addItem($pageLinks);
+    }
     $container->addItem($pagination);
 }
 
@@ -292,11 +295,15 @@ $itemModal->addItem((new CDiv())->addClass('ipam-modal')
 $container->addItem($itemModal);
 
 // ── Field Modal ──
+$fieldLockIcon = $fieldsLocked ? '🔒' : '🔓';
+$fieldLockBtnText = LanguageManager::t($fieldsLocked ? 'Unlock Fields' : 'Lock Fields');
 $fieldModal = (new CDiv())->addClass('ipam-modal-overlay')->setAttribute('id', 'field-modal');
 $fieldModal->addItem((new CDiv())->addClass('ipam-modal')
     ->addItem((new CDiv())->addClass('ipam-modal-header')
         ->addItem((new CTag('h3', true, LanguageManager::t('Manage Fields'))))
-        ->addItem((new CTag('button', true, '×'))->setAttribute('onclick', 'FieldManager.closeModal()')->addClass('ipam-modal-close')))
+        ->addItem((new CDiv())->setAttribute('style', 'display:flex;align-items:center;gap:6px')
+            ->addItem((new CTag('button', true, $fieldLockIcon . ' ' . $fieldLockBtnText))->setAttribute('id', 'field-lock-btn')->setAttribute('onclick', 'FieldManager.toggleLock()')->addClass('ipam-btn ipam-btn-outline ipam-btn-sm'))
+            ->addItem((new CTag('button', true, '×'))->setAttribute('onclick', 'FieldManager.closeModal()')->addClass('ipam-modal-close'))))
     ->addItem((new CDiv())->addClass('ipam-modal-body')
         ->addItem((new CDiv())->setAttribute('id', 'field-batch-bar')->setAttribute('style', 'margin-bottom:8px;display:flex;align-items:center;gap:6px')
             ->addItem((new CTag('button', true, LanguageManager::t('Select All')))->setAttribute('onclick', 'FieldManager.selectAll()')->addClass('ipam-btn ipam-btn-outline ipam-btn-sm'))
@@ -349,6 +356,7 @@ $importModal->addItem((new CDiv())->addClass('ipam-modal')->setAttribute('style'
 $container->addItem($importModal);
 
 // ── JavaScript ──
+$fieldsLockedJson = $fieldsLocked ? 'true' : 'false';
 $fieldsJson = json_encode($fields, JSON_UNESCAPED_UNICODE);
 $itemsJson  = json_encode($items, JSON_UNESCAPED_UNICODE);
 $typeJson   = json_encode($type, JSON_UNESCAPED_UNICODE);
@@ -401,6 +409,8 @@ $js = <<<JS
     var itemsRaw = {$itemsJson};
     var ipamType = {$typeJson};
     itemsRaw.forEach(function(d) { allItemsData[d.item_id] = d; });
+    var fieldsLocked = {$fieldsLockedJson};
+    window.fieldsLocked = fieldsLocked;
 
     var Common = {
         _deleteCallback: null,
@@ -524,7 +534,7 @@ $js = <<<JS
     window.ItemManager = ItemManager;
 
     var FieldManager = {
-        openModal: function(){ FieldManager.renderList(); document.getElementById('field-modal').classList.add('active'); },
+        openModal: function(){ FieldManager.renderList(); FieldManager.updateLockUI(); document.getElementById('field-modal').classList.add('active'); },
         closeModal: function(){ document.getElementById('field-modal').classList.remove('active'); },
         renderList: function() {
             var list = document.getElementById('field-list'); list.innerHTML = '';
@@ -532,19 +542,24 @@ $js = <<<JS
             if (!fieldsData.length) { list.innerHTML='<p style="color:var(--ipam-muted);text-align:center">{$noFieldsMsg}</p>'; return; }
             fieldsData.forEach(function(field) {
                 var row = document.createElement('div'); row.className = 'ipam-field-row'; row.setAttribute('data-fid', field.field_id);
+                if (!fieldsLocked) {
                 var cb = document.createElement('input'); cb.type='checkbox'; cb.value=field.field_id; cb.className='field-checkbox'; cb.style.marginRight='8px'; cb.onchange=function(){FieldManager.updateBatchBar()}; row.appendChild(cb);
+                }
                 var info = document.createElement('div'); info.className = 'field-info';
                 info.innerHTML = '<span class="field-name">'+FieldManager.esc(field.name)+'</span> <span class="field-meta">('+(i18n[field.field_type]||field.field_type);
                 if(field.required==1) info.innerHTML+=', required';
                 if(field.field_type==='select'&&field.options){try{var o=JSON.parse(field.options);if(Array.isArray(o))info.innerHTML+=': '+o.join(', ')}catch(e){}}
                 info.innerHTML+=')</span>'; row.appendChild(info);
+                if (!fieldsLocked) {
                 var btns = document.createElement('div');
                 var eb = document.createElement('button'); eb.className='ipam-btn ipam-btn-primary ipam-btn-sm'; eb.textContent='{$editLabel}'; eb.onclick=function(){FieldManager.startEdit(field)}; btns.appendChild(eb);
                 row.appendChild(btns);
+                }
                 list.appendChild(row);
             });
         },
         startEdit: function(field) {
+            if (fieldsLocked) return;
             var row = document.querySelector('#field-list [data-fid="'+field.field_id+'"]');
             row.innerHTML = '';
             row.className = 'ipam-field-row';
@@ -601,6 +616,7 @@ $js = <<<JS
             document.getElementById('field-selected-count').textContent = c.length + ' selected';
         },
         batchDelete: function() {
+            if (fieldsLocked) return;
             var c = document.querySelectorAll('#field-list .field-checkbox:checked');
             if(!c.length) return;
             var ids = Array.from(c).map(function(cb){return cb.value});
@@ -608,10 +624,30 @@ $js = <<<JS
             Common.showConfirm(msg,function(){var fd=new FormData();fd.append('action','ipam.field.batchdelete');fd.append('ids',ids.join(','));fd.append('mode', ipamType);fetch('zabbix.php',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(d){if(!d.success){alert(d.error||'{$deleteFailedLabel}');return}if(d.message){alert(d.message);if(d.deleted===0)return}location.reload()}).catch(function(){alert('{$deleteFailedLabel}')})});
         },
         batchCreate: function() {
+            if (fieldsLocked) return;
             var names=document.getElementById('batch-field-names').value.trim();
             if(!names){alert('{$fieldNameRequired}');return}
             var fd=new FormData();fd.append('action','ipam.field.batch');fd.append('names',names);fd.append('field_type',document.getElementById('batch-field-type').value);fd.append('mode', ipamType);
             fetch('zabbix.php',{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(d){if(d.success)location.reload();else alert(d.error||'{$saveFailedLabel}')}).catch(function(){alert('{$saveFailedLabel}')});
+        },
+        toggleLock: function() {
+            var newVal = fieldsLocked ? '0' : '1';
+            var fd = new FormData();
+            fd.append('action', 'ipam.config.toggle');
+            fd.append('key', 'fields_locked');
+            fd.append('value', newVal);
+            fetch('zabbix.php', {method:'POST', body:fd})
+                .then(function(r){return r.json()})
+                .then(function(d){
+                    if(d.success) { location.reload(); }
+                    else alert(d.error || 'Toggle failed');
+                }).catch(function(){alert('Toggle failed');});
+        },
+        updateLockUI: function() {
+            if (fieldsLocked) {
+                var bar = document.getElementById('field-batch-bar');
+                if (bar) bar.style.display = 'none';
+            }
         },
         esc: function(s){var d=document.createElement('div');d.appendChild(document.createTextNode(s));return d.innerHTML}
     };
@@ -746,6 +782,31 @@ $js = <<<JS
     });
 })();
 
+// ── 自定义提示框 ──
+(function() {
+    var tipEl = null;
+    document.addEventListener('mouseover', function(e) {
+        var td = e.target.closest('td[title]');
+        if (!td) { if (tipEl) { tipEl.remove(); tipEl = null; } return; }
+        var text = td.getAttribute('title');
+        if (!text) return;
+        if (!tipEl) {
+            tipEl = document.createElement('div');
+            tipEl.style.cssText = 'position:fixed;background:#1f2937;color:#fff;padding:8px 14px;border-radius:6px;font-size:28px;line-height:1.5;max-width:500px;white-space:pre-wrap;word-break:break-word;z-index:99999;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,0.25);font-family:Arial,Tahoma,Verdana,sans-serif;';
+            document.body.appendChild(tipEl);
+        }
+        tipEl.textContent = text;
+        var x = e.clientX + 15, y = e.clientY + 15;
+        var w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+        if (x + w > window.innerWidth) x = e.clientX - w - 15;
+        if (y + h > window.innerHeight) y = e.clientY - h - 15;
+        tipEl.style.left = x + 'px'; tipEl.style.top = y + 'px'; tipEl.style.display = 'block';
+    });
+    document.addEventListener('mouseout', function(e) {
+        if (tipEl && !e.target.closest('td[title]')) tipEl.style.display = 'none';
+    });
+})();
+
 // ── 表头列宽拖动 ──
 (function() {
     var table = document.querySelector('.ipam-table');
@@ -795,7 +856,7 @@ $js = <<<JS
 
     // ── 列头拖动排序 ──
     (function() {
-        var table = document.getElementById('ipam-data-table');
+        var table = document.querySelector('.ipam-table');
         if (!table) return;
         var thead = table.querySelector('thead');
         if (!thead) return;
@@ -810,6 +871,7 @@ $js = <<<JS
             cell.style.cursor = 'grab';
 
             cell.addEventListener('dragstart', function(e) {
+                if (window.fieldsLocked) { e.preventDefault(); return; }
                 if (e.target.classList.contains('ipam-col-resize-handle')) { e.preventDefault(); return; }
                 dragSrc = this; dragSrcIdx = idx;
                 this.style.opacity = '0.4';

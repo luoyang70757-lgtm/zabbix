@@ -53,6 +53,9 @@
         },
         "ipam.template": {
             "class": "IpamTemplate"
+        },
+        "ipam.config.toggle": {
+            "class": "IpamConfigToggle"
         }
     }
 }

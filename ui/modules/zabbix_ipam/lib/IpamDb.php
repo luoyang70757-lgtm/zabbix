@@ -303,6 +303,16 @@ class IpamDb {
             try { $pdo->exec("ALTER TABLE {$tt->values} ADD CONSTRAINT fk_{$mm}_v_field FOREIGN KEY (field_id) REFERENCES {$tt->fields}(field_id) ON DELETE CASCADE"); } catch (\Throwable $e) {}
         }
 
+        // 配置表（所有模式共享同一份配置）
+        $pdo->exec("CREATE TABLE IF NOT EXISTS ipam_config (
+            key_name    VARCHAR(64) PRIMARY KEY,
+            value       TEXT DEFAULT ''
+        )");
+        // 默认插入 fields_locked=false（仅首次）
+        try {
+            $pdo->exec("INSERT INTO ipam_config (key_name, value) VALUES ('fields_locked', '0')");
+        } catch (\Throwable $e) {}
+
         // 审计日志表
         \Modules\ZabbixIpam\Lib\AuditLog::install();
     }
@@ -635,5 +645,41 @@ class IpamDb {
         }
 
         return ['imported' => $imported, 'errors' => $errors];
+    }
+
+    // ══════════════════════════════════════
+    //  配置管理
+    // ══════════════════════════════════════
+
+    /**
+     * 获取配置值
+     */
+    public static function getConfig(string $key, string $default = ''): string {
+        try {
+            $stmt = self::getPdo()->prepare("SELECT value FROM ipam_config WHERE key_name=?");
+            $stmt->execute([$key]);
+            $row = $stmt->fetch();
+            return $row ? $row['value'] : $default;
+        } catch (\Throwable $e) {
+            return $default;
+        }
+    }
+
+    /**
+     * 设置配置值（UPSERT）
+     */
+    public static function setConfig(string $key, string $value): bool {
+        try {
+            $pdo = self::getPdo();
+            if (self::isPostgres()) {
+                $stmt = $pdo->prepare("INSERT INTO ipam_config (key_name, value) VALUES (?, ?) ON CONFLICT (key_name) DO UPDATE SET value=EXCLUDED.value");
+            } else {
+                $stmt = $pdo->prepare("INSERT INTO ipam_config (key_name, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value=?");
+            }
+            $stmt->execute(self::isMysql() ? [$key, $value, $value] : [$key, $value]);
+            return true;
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 }

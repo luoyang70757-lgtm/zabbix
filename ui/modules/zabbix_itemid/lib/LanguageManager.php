@@ -2,7 +2,12 @@
 /**
  * 语言管理器
  *
- * 提供中英文双语翻译
+ * 提供中英文（zh_CN / en_US）双语翻译支持。
+ * 自动检测 Zabbix 当前用户的语言设置，选择对应的翻译。
+ * 未匹配的 key 回退显示原始英文文本。
+ *
+ * 检测优先级：
+ *   CWebUser（Zabbix 会话）→ $_SESSION → 数据库 users.lang → 系统默认语言 → en_US
  *
  * @package Modules\ZabbixItemId\Lib
  */
@@ -11,11 +16,20 @@ namespace Modules\ZabbixItemId\Lib;
 
 class LanguageManager {
 
+    /** @var string 让上层系统自动选择的标记 */
     private const LANG_DEFAULT = 'default';
+    /** @var string Zabbix 默认语言 */
     private const ZBX_DEFAULT_LANG = 'en_US';
 
+    /** @var string|null 缓存当前已检测的语言 */
     private static $currentLanguage = null;
 
+    /**
+     * 翻译表
+     *
+     * 支持 zh_CN（中文）和 en_US（英文）两种语言。
+     * 键为英文原词，值为对应语言翻译。
+     */
     private static $translations = [
         'zh_CN' => [
             'ItemID' => '原始故障ID',
@@ -151,6 +165,19 @@ class LanguageManager {
         ]
     ];
 
+    /**
+     * 检测当前用户的首选语言
+     *
+     * 检测链（逐个尝试，命中即返回）：
+     *   1. CWebUser::get('lang') —— Zabbix 用户会话
+     *   2. GLOBALS['USER_DETAILS']['lang']
+     *   3. $_SESSION 中的语言设置
+     *   4. 数据库 users 表
+     *   5. 系统默认语言 CSettingsHelper::get('default_lang')
+     *   6. 回退到 en_US
+     *
+     * @return string 检测到的语言代码（zh_CN / en_US）
+     */
     public static function detectLanguage() {
         if (self::$currentLanguage !== null) {
             return self::$currentLanguage;
@@ -178,6 +205,11 @@ class LanguageManager {
         return self::$currentLanguage;
     }
 
+    /**
+     * 从 Zabbix 会话获取用户语言
+     *
+     * 尝试多个来源获取当前用户的 Zabbix 语言设置。
+     */
     private static function getUserLanguageFromZabbix() {
         try {
             if (class_exists('CWebUser') || class_exists('\CWebUser')) {
@@ -218,6 +250,9 @@ class LanguageManager {
         return self::getUserLanguageFromDatabase();
     }
 
+    /**
+     * 通过 Zabbix API 获取指定用户的语言
+     */
     private static function getUserLanguageByAPI($userid) {
         try {
             $apiClass = null;
@@ -244,6 +279,9 @@ class LanguageManager {
         return null;
     }
 
+    /**
+     * 从数据库 users 表获取用户语言
+     */
     private static function getUserLanguageFromDatabase() {
         if (!function_exists('DBselect')) {
             return null;
@@ -279,6 +317,9 @@ class LanguageManager {
         return null;
     }
 
+    /**
+     * 获取 Zabbix 系统默认语言
+     */
     private static function getSystemDefaultLanguage() {
         try {
             if (class_exists('CSettingsHelper') || class_exists('\CSettingsHelper')) {
@@ -290,7 +331,7 @@ class LanguageManager {
                 }
             }
 
-            // Fallback: use Zabbix native DB functions (cross-database)
+            // 降级：直接查数据库 settings 表
             if (function_exists('DBselect')) {
                 $result = DBselect(
                     "SELECT value_str FROM settings WHERE name='default_lang'",
@@ -309,6 +350,12 @@ class LanguageManager {
         return self::ZBX_DEFAULT_LANG;
     }
 
+    /**
+     * 将 Zabbix 语言代码映射为模块支持的语言代码
+     *
+     * Zabbix 可能使用 zh_CN / zh-cn / chinese 等多种格式，
+     * 统一映射为 zh_CN 或 en_US。
+     */
     private static function mapZabbixLangToOurs($zabbixLang) {
         $lowerLang = strtolower(trim($zabbixLang));
 
@@ -338,6 +385,7 @@ class LanguageManager {
             return $langMap[$lowerLang];
         }
 
+        // 模糊匹配
         if (strpos($lowerLang, 'zh') === 0 || strpos($lowerLang, 'cn') !== false || strpos($lowerLang, 'chinese') !== false) {
             return 'zh_CN';
         }
@@ -349,6 +397,9 @@ class LanguageManager {
         return self::ZBX_DEFAULT_LANG;
     }
 
+    /**
+     * 确保语言受支持，否则回退到 en_US
+     */
     private static function ensureSupportedOrFallback($lang) {
         $mapped = self::mapZabbixLangToOurs($lang);
         if (self::isSupportedLocale($mapped)) {
@@ -357,10 +408,19 @@ class LanguageManager {
         return self::ZBX_DEFAULT_LANG;
     }
 
+    /**
+     * 判断语言是否在翻译表中存在
+     */
     private static function isSupportedLocale($lang) {
         return in_array($lang, array_keys(self::$translations), true);
     }
 
+    /**
+     * 翻译：根据当前语言获取 key 对应的文本
+     *
+     * @param string $key 英文原词
+     * @return string 翻译后的文本（未找到时返回原 key）
+     */
     public static function t($key) {
         $lang = self::detectLanguage();
 
@@ -368,6 +428,7 @@ class LanguageManager {
             return self::$translations[$lang][$key];
         }
 
+        // 当前语言未找到时，回退到英文
         if ($lang !== 'en_US' && isset(self::$translations['en_US'][$key])) {
             return self::$translations['en_US'][$key];
         }
@@ -375,19 +436,45 @@ class LanguageManager {
         return $key;
     }
 
+    /**
+     * 带格式化参数的翻译
+     *
+     * 支持 sprintf 风格参数替换，例如：
+     *   LanguageManager::tf('Total events: %d', 42)
+     *   → '共 42 个事件'
+     *
+     * @param string $key 英文原词
+     * @param mixed ...$args 格式化参数
+     * @return string 格式化后的翻译文本
+     */
     public static function tf($key, ...$args) {
         $translation = self::t($key);
         return sprintf($translation, ...$args);
     }
 
+    /**
+     * 获取当前检测到的语言代码
+     *
+     * @return string zh_CN / en_US
+     */
     public static function getCurrentLanguage() {
         return self::detectLanguage();
     }
 
+    /**
+     * 重置语言检测缓存
+     *
+     * 在用户切换语言后调用，强制下一次检测重新读取。
+     */
     public static function resetLanguage() {
         self::$currentLanguage = null;
     }
 
+    /**
+     * 快速判断当前是否为中文环境
+     *
+     * @return bool
+     */
     public static function isChinese() {
         return self::detectLanguage() === 'zh_CN';
     }

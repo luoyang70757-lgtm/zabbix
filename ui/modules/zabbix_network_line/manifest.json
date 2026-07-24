@@ -45,6 +45,9 @@
         },
         "netlin.template": {
             "class": "NetlinTemplate"
+        },
+        "netlin.config.toggle": {
+            "class": "NetlinConfigToggle"
         }
     }
 }

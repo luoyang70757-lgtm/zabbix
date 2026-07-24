@@ -214,6 +214,16 @@ class LedgerDb {
         try { $pdo->exec("DELETE FROM ledger_field_values WHERE device_id NOT IN (SELECT device_id FROM ledger_devices)"); } catch (\Throwable $e) {}
         try { $pdo->exec("ALTER TABLE ledger_field_values ADD CONSTRAINT fk_lv_device_cascade FOREIGN KEY (device_id) REFERENCES ledger_devices(device_id) ON DELETE CASCADE"); } catch (\Throwable $e) {}
 
+        // 配置表
+        $pdo->exec("CREATE TABLE IF NOT EXISTS ledger_config (
+            key_name    VARCHAR(64) PRIMARY KEY,
+            value       TEXT DEFAULT ''
+        )");
+        // 默认插入 fields_locked=false（仅首次）
+        try {
+            $pdo->exec("INSERT INTO ledger_config (key_name, value) VALUES ('fields_locked', '0')");
+        } catch (\Throwable $e) {}
+
         // 审计日志表
         \Modules\ZabbixLedger\Lib\AuditLog::install();
     }
@@ -583,5 +593,35 @@ class LedgerDb {
         }
 
         return ['imported' => $imported, 'skipped' => $skipped, 'errors' => $errors];
+    }
+
+    // ══════════════════════════════════════
+    //  配置管理
+    // ══════════════════════════════════════
+
+    public static function getConfig(string $key, string $default = ''): string {
+        try {
+            $stmt = self::getPdo()->prepare("SELECT value FROM ledger_config WHERE key_name=?");
+            $stmt->execute([$key]);
+            $row = $stmt->fetch();
+            return $row ? $row['value'] : $default;
+        } catch (\Throwable $e) {
+            return $default;
+        }
+    }
+
+    public static function setConfig(string $key, string $value): bool {
+        try {
+            $pdo = self::getPdo();
+            if (self::isPostgres()) {
+                $stmt = $pdo->prepare("INSERT INTO ledger_config (key_name, value) VALUES (?, ?) ON CONFLICT (key_name) DO UPDATE SET value=EXCLUDED.value");
+            } else {
+                $stmt = $pdo->prepare("INSERT INTO ledger_config (key_name, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value=?");
+            }
+            $stmt->execute(self::isMysql() ? [$key, $value, $value] : [$key, $value]);
+            return true;
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 }

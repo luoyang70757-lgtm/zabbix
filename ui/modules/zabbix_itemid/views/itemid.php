@@ -1,6 +1,9 @@
 <?php
 /**
- * ItemID — query item details and problem events
+ * ItemID 主页面视图
+ *
+ * 渲染查询页面：搜索输入框 + 监控项信息卡片 + 故障事件统计和表格。
+ * CSS 样式内嵌，不依赖外部样式表，确保模块独立运行。
  *
  * @package Modules\ZabbixItemId\Views
  */
@@ -27,6 +30,11 @@ $valueTypes = [0=>'Float',1=>'Character',2=>'Log',3=>'Integer',4=>'Text'];
 $title = LanguageManager::t('ItemID');
 ?>
 <style>
+/* ============================================================
+   ItemID 模块全局样式
+   采用 Zabbix 前端兼容配色，不依赖外部 CSS 框架。
+   命名空间前缀 .iid-* 避免与 Zabbix 原生样式冲突。
+   ============================================================ */
 .iid-wrap { padding:20px 20px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; border-left:1px solid #e2e8f0; border-right:1px solid #e2e8f0; }
 .iid-hdr { margin-bottom:20px; }
 .iid-hdr h1 { margin:0; font-size:20px; font-weight:700; color:#0f172a; }
@@ -91,6 +99,10 @@ $title = LanguageManager::t('ItemID');
 .iid-empty .iid-empty-desc { font-size:13px; color:#94a3b8; }
 </style>
 <div class="iid-wrap">
+<!-- ============================================================
+     搜索表单
+     通过 GET 提交 itemid 参数到 zabbix.php?action=itemid
+     ============================================================ -->
 <form method="get" action="zabbix.php">
 <input type="hidden" name="action" value="itemid">
 <div class="iid-input-row">
@@ -99,6 +111,10 @@ $title = LanguageManager::t('ItemID');
 </div>
 </form>
 <div id="iid-result">
+<!-- ============================================================
+     结果区域 — 由 itemid.result.php 渲染
+     包括：空状态提示 / 错误信息 / 监控项卡片 / 事件统计 / 事件表格
+     ============================================================ -->
 <?php
 $ri=$itemid;$rit=$item;$rev=$events;$rip=$hostIp;$rer=$error;
 if(!$ri&&!$rer&&!$rit){echo '<div class="iid-empty"><div class="iid-empty-icon">&#x1F50D;</div></div>';}

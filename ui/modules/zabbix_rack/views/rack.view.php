@@ -37,6 +37,11 @@ $pageTitle = LanguageManager::t('rack_view');
 
 // 添加CSS样式 - 参考 CMDB 模块风格
 $styleTag = new CTag('style', true, '
+/* ==================== 基本样式 ==================== */
+body {
+    font-family: Arial, Tahoma, Verdana, sans-serif;
+}
+
 /* 页面容器 */
 .rack-page-wrapper {
     width: 100%;

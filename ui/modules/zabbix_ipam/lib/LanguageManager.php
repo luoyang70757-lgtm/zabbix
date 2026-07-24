@@ -96,6 +96,8 @@ class LanguageManager {
             'Save Order' => '保存顺序',
             'Add Record' => '添加记录',
             'Edit Record' => '编辑记录',
+            'Lock Fields' => '锁定表头',
+            'Unlock Fields' => '解锁表头',
         ],
         'en_US' => [
             'IP Address Management' => 'IP Address Management',
@@ -179,6 +181,8 @@ class LanguageManager {
             'Save Order' => 'Save Order',
             'Add Record' => 'Add Record',
             'Edit Record' => 'Edit Record',
+            'Lock Fields' => 'Lock Fields',
+            'Unlock Fields' => 'Unlock Fields',
         ],
     ];
 

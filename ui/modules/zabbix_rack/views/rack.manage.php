@@ -65,6 +65,11 @@ $racksJson = json_encode($racksMap, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS 
 
 // CSS 样式
 $styleTag = new CTag('style', true, '
+/* ==================== 基本样式 ==================== */
+body {
+    font-family: Arial, Tahoma, Verdana, sans-serif;
+}
+
 /* ==================== 自适应布局 ==================== */
 .manage-wrapper {
     width: 100%;
@@ -258,6 +263,7 @@ $styleTag = new CTag('style', true, '
 .data-table {
     width: 100%;
     border-collapse: collapse;
+    table-layout: fixed;
 }
 
 .data-table th {
@@ -269,6 +275,8 @@ $styleTag = new CTag('style', true, '
     color: #495057;
     border-bottom: 2px solid #e9ecef;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .data-table td {
@@ -278,6 +286,8 @@ $styleTag = new CTag('style', true, '
     font-size: 14px;
     color: #212529;
     vertical-align: middle;
+    white-space: pre-wrap;
+    word-break: break-word;
 }
 
 .data-table tbody tr {
@@ -834,11 +844,11 @@ if (empty($rooms)) {
 } else {
     $roomTable = (new CTable())->addClass('data-table');
     $roomTable->setHeader([
-        LanguageManager::t('room_name'),
-        LanguageManager::t('description'),
-        LanguageManager::t('rack_count'),
-        LanguageManager::t('created_at'),
-        (new CCol(LanguageManager::t('actions')))->setAttribute('style', 'width:120px;')
+        (new CCol(LanguageManager::t('room_name')))->setAttribute('title', LanguageManager::t('room_name')),
+        (new CCol(LanguageManager::t('description')))->setAttribute('title', LanguageManager::t('description')),
+        (new CCol(LanguageManager::t('rack_count')))->setAttribute('title', LanguageManager::t('rack_count')),
+        (new CCol(LanguageManager::t('created_at')))->setAttribute('title', LanguageManager::t('created_at')),
+        (new CCol(LanguageManager::t('actions')))->setAttribute('style', 'width:120px;')->setAttribute('title', LanguageManager::t('actions'))
     ]);
 
     foreach ($rooms as $room) {
@@ -846,14 +856,21 @@ if (empty($rooms)) {
         $roomId = htmlspecialchars($room['id'], ENT_QUOTES);
         $roomName = htmlspecialchars($room['name'], ENT_QUOTES);
 
+        $nameVal = htmlspecialchars($room['name']);
         $nameCol = new CCol(
-            (new CDiv(htmlspecialchars($room['name'])))->addClass('cell-main')
+            (new CDiv($nameVal))->addClass('cell-main')
         );
-        $descCol = new CCol(htmlspecialchars($room['description'] ?? '-'));
+        $nameCol->setAttribute('title', $nameVal);
+        $descVal = htmlspecialchars($room['description'] ?? '-');
+        $descCol = new CCol($descVal);
+        $descCol->setAttribute('title', $descVal);
         $countCol = new CCol(
             (new CSpan('🗄️ ' . $rackCount))->addClass('badge badge-blue')
         );
-        $dateCol = new CCol(htmlspecialchars($room['created_at'] ?? '-'));
+        $countCol->setAttribute('title', $rackCount . ' racks');
+        $dateVal = htmlspecialchars($room['created_at'] ?? '-');
+        $dateCol = new CCol($dateVal);
+        $dateCol->setAttribute('title', $dateVal);
 
         $actionBtns = (new CDiv())->addClass('action-btns');
         $actionBtns->addItem(
@@ -903,13 +920,13 @@ if (empty($racks)) {
 } else {
     $rackTable = (new CTable())->addClass('data-table');
     $rackTable->setHeader([
-        LanguageManager::t('rack_name'),
-        LanguageManager::t('room'),
-        LanguageManager::t('height'),
-        LanguageManager::t('used'),
-        LanguageManager::t('description'),
-        LanguageManager::t('created_at'),
-        (new CCol(LanguageManager::t('actions')))->setAttribute('style', 'width:120px;')
+        (new CCol(LanguageManager::t('rack_name')))->setAttribute('title', LanguageManager::t('rack_name')),
+        (new CCol(LanguageManager::t('room')))->setAttribute('title', LanguageManager::t('room')),
+        (new CCol(LanguageManager::t('height')))->setAttribute('title', LanguageManager::t('height')),
+        (new CCol(LanguageManager::t('used')))->setAttribute('title', LanguageManager::t('used')),
+        (new CCol(LanguageManager::t('description')))->setAttribute('title', LanguageManager::t('description')),
+        (new CCol(LanguageManager::t('created_at')))->setAttribute('title', LanguageManager::t('created_at')),
+        (new CCol(LanguageManager::t('actions')))->setAttribute('style', 'width:120px;')->setAttribute('title', LanguageManager::t('actions'))
     ]);
 
     foreach ($racks as $rack) {
@@ -926,18 +943,28 @@ if (empty($racks)) {
             $usageBadgeClass = 'badge-yellow';
         }
 
+        $nameVal = htmlspecialchars($rack['name']);
         $nameCol = new CCol(
-            (new CDiv(htmlspecialchars($rack['name'])))->addClass('cell-main')
+            (new CDiv($nameVal))->addClass('cell-main')
         );
-        $roomCol = new CCol(htmlspecialchars($rack['room_name'] ?? '-'));
+        $nameCol->setAttribute('title', $nameVal);
+        $roomVal = htmlspecialchars($rack['room_name'] ?? '-');
+        $roomCol = new CCol($roomVal);
+        $roomCol->setAttribute('title', $roomVal);
         $heightCol = new CCol(
             (new CSpan('📐 ' . $rackHeight . 'U'))->addClass('badge badge-green')
         );
+        $heightCol->setAttribute('title', $rackHeight . 'U');
         $usedCol = new CCol(
             (new CSpan('📊 ' . $rackUsedU . 'U (' . $rackUsagePercent . '%)'))->addClass('badge ' . $usageBadgeClass)
         );
-        $descCol = new CCol(htmlspecialchars($rack['description'] ?? '-'));
-        $dateCol = new CCol(htmlspecialchars($rack['created_at'] ?? '-'));
+        $usedCol->setAttribute('title', $rackUsedU . 'U used (' . $rackUsagePercent . '%)');
+        $descVal = htmlspecialchars($rack['description'] ?? '-');
+        $descCol = new CCol($descVal);
+        $descCol->setAttribute('title', $descVal);
+        $dateVal = htmlspecialchars($rack['created_at'] ?? '-');
+        $dateCol = new CCol($dateVal);
+        $dateCol->setAttribute('title', $dateVal);
 
         $actionBtns = (new CDiv())->addClass('action-btns');
         $actionBtns->addItem(

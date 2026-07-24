@@ -66,6 +66,15 @@ $pageTitle = $data['title'] ?? 'Host Groups';
 
 // 添加与Zabbix主题一致的CSS
 $styleTag = new CTag('style', true, '
+body { font-family: Arial, Tahoma, Verdana, sans-serif; margin: 0; padding: 0; }
+
+/* ── 表格包装容器 ── */
+.cmdb-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    margin-bottom: 16px;
+}
+
 .cmdb-container {
     padding: 20px;
     width: 100%;
@@ -183,8 +192,9 @@ $styleTag = new CTag('style', true, '
     max-width: 300px;
     word-break: break-all;
     overflow-wrap: break-word;
-    white-space: normal;
-    overflow: visible;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     min-height: 20px;
     line-height: 1.4;
 }
@@ -195,9 +205,9 @@ $styleTag = new CTag('style', true, '
     font-size: 13px;
     vertical-align: top;
     max-width: 300px;
-    word-break: break-all;
+    word-break: break-word;
     overflow-wrap: break-word;
-    white-space: normal;
+    white-space: pre-wrap;
     overflow: hidden;
     min-height: 20px;
     line-height: 1.4;
@@ -308,13 +318,13 @@ $content->addItem(
 $table = new CTable();
 $table->addClass('groups-table');
 
-// 添加表头
+// 添加表头（带title属性）
 $header = [
-    LanguageManager::t('Group Name'),
-    createSortLink(LanguageManager::t('Host Count'), 'host_count', $data),
-    createSortLink(LanguageManager::t('CPU Total'), 'total_cpu', $data),
-    createSortLink(LanguageManager::t('Memory Total'), 'total_memory', $data),
-    LanguageManager::t('Status')
+    (new CCol(LanguageManager::t('Group Name')))->setAttribute('title', LanguageManager::t('Group Name')),
+    (new CCol(createSortLink(LanguageManager::t('Host Count'), 'host_count', $data)))->setAttribute('title', LanguageManager::t('Host Count')),
+    (new CCol(createSortLink(LanguageManager::t('CPU Total'), 'total_cpu', $data)))->setAttribute('title', LanguageManager::t('CPU Total')),
+    (new CCol(createSortLink(LanguageManager::t('Memory Total'), 'total_memory', $data)))->setAttribute('title', LanguageManager::t('Memory Total')),
+    (new CCol(LanguageManager::t('Status')))->setAttribute('title', LanguageManager::t('Status'))
 ];
 $table->setHeader($header);
 
@@ -330,9 +340,11 @@ if (empty($data['groups'])) {
     foreach ($data['groups'] as $group) {
         // 分组名称
         $groupNameCol = new CCol();
+        $escapedGroupName = htmlspecialchars($group['name']);
         $groupNameCol->addItem(
-            (new CLink(htmlspecialchars($group['name']), 'zabbix.php?action=hostgroup.edit&groupid=' . $group['groupid']))
+            (new CLink($escapedGroupName, 'zabbix.php?action=hostgroup.edit&groupid=' . $group['groupid']))
                 ->addClass('group-link')
+                ->setAttribute('title', LanguageManager::t('Edit') . ': ' . $escapedGroupName)
         );
 
         // 主机数量
@@ -388,7 +400,10 @@ if (empty($data['groups'])) {
     }
 }
 
-$content->addItem($table);
+// 表格包装容器
+$tableWrap = (new CDiv())->addClass('cmdb-table-wrap');
+$tableWrap->addItem($table);
+$content->addItem($tableWrap);
 
 // 添加JavaScript
 $content->addItem(new CJsScript('<script>
