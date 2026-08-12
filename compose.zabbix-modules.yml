@@ -1,0 +1,84 @@
+name: zabbix-modules
+
+services:
+  postgres:
+    image: postgres:18.4
+    container_name: zabbix-postgres-modules
+    networks:
+      - zabbix-net
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    environment:
+      POSTGRES_DB: zabbix
+      POSTGRES_USER: zabbix
+      POSTGRES_PASSWORD: zabbix
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "zabbix"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  server:
+    image: zabbix/zabbix-server-pgsql:7.0.28-centos-1
+    container_name: zabbix-server-modules
+    networks:
+      - zabbix-net
+    ports:
+      - "10051:10051"
+    volumes:
+      - snmptraps:/var/lib/zabbix/snmptraps
+      - ./grafana/send_163mail.sh:/usr/lib/zabbix/alertscripts/send_163mail.sh
+      - export:/var/lib/zabbix/export
+    environment:
+      POSTGRES_PASSWORD: zabbix
+      POSTGRES_DB: zabbix
+      POSTGRES_USER: zabbix
+      DB_SERVER_HOST: postgres
+      ZBX_CACHESIZE: 256M
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    image: zabbix/zabbix-web-nginx-pgsql:7.0.28-centos-1
+    container_name: zabbix-web-modules
+    networks:
+      - zabbix-net
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./ui/modules:/usr/share/zabbix/modules
+    environment:
+      POSTGRES_PASSWORD: zabbix
+      POSTGRES_DB: zabbix
+      POSTGRES_USER: zabbix
+      DB_SERVER_HOST: postgres
+      ZBX_SERVER_HOST: server
+      PHP_TZ: Asia/Shanghai
+      TZ: Asia/Shanghai
+    depends_on:
+      postgres:
+        condition: service_healthy
+      server:
+        condition: service_started
+    restart: unless-stopped
+
+  snmp-bmc:
+    image: zabbix7028-snmp-bmc
+    container_name: zabbix7028-snmp-bmc-1
+    networks:
+      - zabbix-net
+    ports:
+      - "1161:161/udp"
+    restart: unless-stopped
+
+networks:
+  zabbix-net:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  snmptraps:
+  export:

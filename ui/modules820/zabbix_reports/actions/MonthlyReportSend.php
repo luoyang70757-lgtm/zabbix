@@ -1,0 +1,147 @@
+<?php
+
+namespace Modules\ZabbixReports\Actions;
+
+use CController,
+    API;
+
+require_once dirname(__DIR__) . '/lib/LanguageManager.php';
+require_once dirname(__DIR__) . '/lib/ProblemFinder.php';
+use Modules\ZabbixReports\Lib\LanguageManager;
+use Modules\ZabbixReports\Lib\ProblemFinder;
+
+class MonthlyReportSend extends CController {
+
+    public function init(): void {
+        // 兼容Zabbix 6和7
+        if (method_exists($this, 'disableCsrfValidation')) {
+            $this->disableCsrfValidation(); // Zabbix 7
+        } elseif (method_exists($this, 'disableSIDvalidation')) {
+            $this->disableSIDvalidation(); // Zabbix 6
+        }
+    }
+
+    protected function checkInput(): bool {
+        return true;
+    }
+
+    protected function checkPermissions(): bool {
+        return $this->getUserType() >= USER_TYPE_ZABBIX_USER;
+    }
+
+    protected function doAction(): void {
+        $monthStart = mktime(0, 0, 0, date('m'), 1, date('Y'));
+        $monthEnd = mktime(23, 59, 59, date('m') + 1, 0, date('Y'));
+        $from = $monthStart;
+        $till = $monthEnd;
+
+        // 使用 ProblemFinder 获取与报表周期有交集的所有告警
+        $problemResult = ProblemFinder::getSimpleProblemsInPeriod($from, $till);
+        $problemCount = $problemResult['problemCount'];
+        $resolvedCount = $problemResult['resolvedCount'];
+        $events = $problemResult['events'];
+
+        $hostCounts = [];
+        if (!empty($events)) {
+            $triggerIds = array_unique(array_column($events, 'objectid'));
+            $triggerHosts = [];
+            foreach ($triggerIds as $triggerId) {
+                $hosts = API::Host()->get([
+                    'output' => ['hostid', 'name'],
+                    'triggerids' => $triggerId,
+                    'limit' => 1
+                ]);
+                if (!empty($hosts)) {
+                    $triggerHosts[$triggerId] = $hosts[0];
+                }
+            }
+            
+            foreach ($events as $event) {
+                $host = isset($triggerHosts[$event['objectid']]) ? $triggerHosts[$event['objectid']] : null;
+                if (!$host) {
+                    $hostName = LanguageManager::t('Unknown Host');
+                } else {
+                    $hostName = $host['name'];
+                }
+                $hostCounts[$hostName] = ($hostCounts[$hostName] ?? 0) + 1;
+            }
+        }
+        arsort($hostCounts);
+        $topHosts = array_slice($hostCounts, 0, 10, true);
+
+        $hosts = API::Host()->get([
+            'output' => ['hostid', 'name'],
+            'filter' => ['status' => HOST_STATUS_MONITORED]
+        ]);
+
+        $cpuUsage = [];
+        $memUsage = [];
+        foreach ($hosts as $host) {
+            $cpuItems = API::Item()->get([
+                'output' => ['itemid'],
+                'hostids' => $host['hostid'],
+                'search' => ['name' => 'CPU utilization'],
+                'filter' => ['status' => ITEM_STATUS_ACTIVE]
+            ]);
+            if ($cpuItems) {
+                $history = API::History()->get([
+                    'output' => ['value'],
+                    'itemids' => $cpuItems[0]['itemid'],
+                    'time_from' => $from,
+                    'time_till' => $till,
+                    'sortfield' => 'clock',
+                    'sortorder' => 'DESC',
+                    'limit' => 1
+                ]);
+                if ($history) {
+                    $cpuUsage[$host['name']] = $history[0]['value'];
+                }
+            }
+
+            $memItems = API::Item()->get([
+                'output' => ['itemid'],
+                'hostids' => $host['hostid'],
+                'search' => ['key_' => 'vm.memory.size'],
+                'filter' => ['status' => ITEM_STATUS_ACTIVE, 'key_' => 'vm.memory.size[used]']
+            ]);
+            if ($memItems) {
+                $history = API::History()->get([
+                    'output' => ['value'],
+                    'itemids' => $memItems[0]['itemid'],
+                    'time_from' => $from,
+                    'time_till' => $till,
+                    'sortfield' => 'clock',
+                    'sortorder' => 'DESC',
+                    'limit' => 1
+                ]);
+                if ($history) {
+                    $memUsage[$host['name']] = $history[0]['value'];
+                }
+            }
+        }
+        arsort($cpuUsage);
+        arsort($memUsage);
+        $topCpuHosts = array_slice($cpuUsage, 0, 10, true);
+        $topMemHosts = array_slice($memUsage, 0, 10, true);
+
+        $to = 'admin@example.com';
+        $subject = LanguageManager::t('Zabbix Monthly Report') . ' - ' . date('Y-m', $monthStart);
+        $message = "
+        <h1>" . LanguageManager::t('Zabbix Monthly Report') . "</h1>
+        <p>Problem Count: $problemCount</p>
+        <p>Resolved Count: $resolvedCount</p>
+        <p>Top Problem Hosts: " . implode(', ', array_keys($topHosts)) . "</p>
+        <p>Top CPU Usage Hosts: " . implode(', ', array_keys($topCpuHosts)) . "</p>
+        <p>Top Memory Usage Hosts: " . implode(', ', array_keys($topMemHosts)) . "</p>
+        ";
+        $headers = "MIME-Version: 1.0" . "\r\n";
+        $headers .= "Content-type:text/html;charset=UTF-8" . "\r\n";
+        $headers .= 'From: zabbix@example.com' . "\r\n";
+
+        mail($to, $subject, $message, $headers);
+
+        $data = ['message' => 'Report sent successfully'];
+        $response = new CControllerResponseData($data);
+        $this->setResponse($response);
+    }
+}

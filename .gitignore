@@ -70,3 +70,6 @@ README
 
 # PHP module lock files
 ui/modules/**/composer.lock
+
+# Claude Code local settings
+.claude/

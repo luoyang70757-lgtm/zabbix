@@ -1,0 +1,32 @@
+{
+    "_comment": "Zabbix Spreadsheet Module - Excel-like inline editing",
+    "manifest_version": 2.0,
+    "id": "zabbix-spreadsheet",
+    "name": "Zabbix Spreadsheet",
+    "version": "1.0.0",
+    "namespace": "ZabbixSpreadsheet",
+    "author": "Major",
+    "url": "",
+    "description": "Excel-like spreadsheet module with inline cell editing, copy/paste from Excel, sort/filter, import/export CSV/XLSX.",
+    "actions": {
+        "spreadsheet.view": {
+            "class": "SpreadsheetView",
+            "view": "spreadsheet.view"
+        },
+        "spreadsheet.save": {
+            "class": "SpreadsheetSave"
+        },
+        "spreadsheet.delete": {
+            "class": "SpreadsheetDelete"
+        },
+        "spreadsheet.import": {
+            "class": "SpreadsheetImport"
+        },
+        "spreadsheet.export": {
+            "class": "SpreadsheetExport"
+        },
+        "spreadsheet.template": {
+            "class": "SpreadsheetTemplate"
+        }
+    }
+}
