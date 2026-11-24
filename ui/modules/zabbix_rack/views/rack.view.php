@@ -1879,6 +1879,7 @@ if ($showOverview) {
                     'groups' => implode(', ', $host['groups']),
                     'u_start' => $host['u_start'],
                     'u_end' => $host['u_end'],
+                    'sn' => $host['sn'] ?? '',
                     'status' => $host['status'] == 0 ? LanguageManager::t('enabled') : LanguageManager::t('disabled'),
                     'problem_count' => $problemCount
                 ]);
@@ -2094,6 +2095,19 @@ $uEndGroup->addItem(
 $formRow->addItem($uEndGroup);
 $assignModalBody->addItem($formRow);
 
+// SN 码
+$snGroup = (new CDiv())->addClass('form-group');
+$snGroup->addItem(
+    (new CTag('label', true, '🔖 ' . LanguageManager::t('sn')))
+);
+$snGroup->addItem(
+    (new CTag('input', false))
+        ->setAttribute('type', 'text')
+        ->setAttribute('id', 'modal-sn')
+        ->setAttribute('placeholder', LanguageManager::t('sn_placeholder'))
+);
+$assignModalBody->addItem($snGroup);
+
 $assignModalContent->addItem($assignModalBody);
 
 // 弹窗底部
@@ -2166,6 +2180,7 @@ $i18n = [
     'ip_label' => LanguageManager::t('ip_label'),
     'host_group_label' => LanguageManager::t('host_group_label'),
     'position_label' => LanguageManager::t('position_label'),
+    'sn_label' => LanguageManager::t('sn'),
     'status_label' => LanguageManager::t('status_label'),
     'unnamed_host' => LanguageManager::t('unnamed_host'),
     'enabled' => LanguageManager::t('enabled'),
@@ -2247,6 +2262,7 @@ $content->addItem(new CJsScript('<script>
                 "<p><span class=\\"label\\">" + i18n.ip_label + "</span> " + escapeHtml(hostData.ip) + "</p>" +
                 "<p><span class=\\"label\\">" + i18n.host_group_label + "</span> " + escapeHtml(hostData.groups) + "</p>" +
                 "<p><span class=\\"label\\">" + i18n.position_label + "</span> U" + hostData.u_start + "-U" + hostData.u_end + "</p>" +
+                "<p><span class=\\"label\\">" + i18n.sn_label + "</span> " + escapeHtml(hostData.sn || "-") + "</p>" +
                 "<p><span class=\\"label\\">" + i18n.status_label + "</span> " + escapeHtml(hostData.status) + "</p>";
             tooltip.classList.add("visible");
         });
@@ -2373,6 +2389,7 @@ $content->addItem(new CJsScript('<script>
                     groups: host.groups || "",
                     u_start: uStart,
                     u_end: uEnd,
+                    sn: host.sn || "",
                     status: hostStatus === 0 ? i18n.enabled : i18n.disabled,
                     problem_count: problemCount
                 }).replace(/\x27/g, "\\\x27").replace(/"/g, "&quot;");
@@ -2423,6 +2440,7 @@ $content->addItem(new CJsScript('<script>
         document.getElementById("edit-host-ip").textContent = (hostData.ip || "-") + " | " + (hostData.groups || "-");
         document.getElementById("modal-u-start").value = hostData.u_start;
         document.getElementById("modal-u-end").value = hostData.u_end;
+        document.getElementById("modal-sn").value = hostData.sn || "";
         document.getElementById("host-select-section").style.display = "none";
         document.getElementById("edit-host-info").style.display = "block";
         document.getElementById("btn-remove-host").style.display = "inline-block";
@@ -2453,6 +2471,7 @@ $content->addItem(new CJsScript('<script>
         document.getElementById("modal-title").textContent = i18n.assign_host;
         document.getElementById("modal-u-start").value = u;
         document.getElementById("modal-u-end").value = u;
+        document.getElementById("modal-sn").value = "";
         document.getElementById("modal-group-select").value = "";
         document.getElementById("modal-host-search").value = "";
         document.getElementById("host-select-list").innerHTML = "";
@@ -2474,6 +2493,7 @@ $content->addItem(new CJsScript('<script>
         document.getElementById("edit-host-ip").textContent = hostData.ip + " | " + hostData.groups;
         document.getElementById("modal-u-start").value = hostData.u_start;
         document.getElementById("modal-u-end").value = hostData.u_end;
+        document.getElementById("modal-sn").value = hostData.sn || "";
         document.getElementById("host-select-section").style.display = "none";
         document.getElementById("edit-host-info").style.display = "block";
         document.getElementById("btn-remove-host").style.display = "inline-block";
@@ -2584,6 +2604,7 @@ $content->addItem(new CJsScript('<script>
         formData.append("rack_id", currentRackId);
         formData.append("u_start", uStart);
         formData.append("u_end", uEnd);
+        formData.append("sn", document.getElementById("modal-sn").value.trim());
 
         fetch("zabbix.php", {
             method: "POST",

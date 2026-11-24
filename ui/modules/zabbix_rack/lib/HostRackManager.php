@@ -15,6 +15,7 @@ class HostRackManager {
     const TAG_RACK = 'rack_name';
     const TAG_U_START = 'rack_u_start';
     const TAG_U_END = 'rack_u_end';
+    const TAG_SN = 'rack_sn';
     
     /**
      * 获取主机组查询参数名（兼容 Zabbix 6/7）
@@ -46,6 +47,29 @@ class HostRackManager {
     }
     
     /**
+     * 清理 API 返回的标签对象，仅保留 tag/value 两个字段
+     *
+     * Zabbix 7 的 host.get(selectTags=extend) 会附带只读字段 automatic，
+     * 原样回传给 host.update 会被校验拒绝（"automatic" 参数异常）。
+     *
+     * @param array $tags API 返回的标签数组
+     * @return array 干净的标签数组
+     */
+    private static function normalizeTags(array $tags): array {
+        $clean = [];
+        foreach ($tags as $tag) {
+            if (!isset($tag['tag'])) {
+                continue;
+            }
+            $clean[] = [
+                'tag' => (string)$tag['tag'],
+                'value' => (string)($tag['value'] ?? '')
+            ];
+        }
+        return $clean;
+    }
+
+    /**
      * 获取机柜中的所有主机
      * 
      * @param string $roomName 机房名称
@@ -56,6 +80,7 @@ class HostRackManager {
         $hosts = \API::Host()->get([
             'output' => ['hostid', 'host', 'name', 'status'],
             'selectTags' => 'extend',
+            'selectInventory' => ['serialno_a'],
             self::getSelectGroupsParam() => ['groupid', 'name'],
             'selectInterfaces' => 'extend',
             'tags' => [
@@ -75,14 +100,21 @@ class HostRackManager {
         foreach ($hosts as $host) {
             $uStart = null;
             $uEnd = null;
-            
+            $tagSn = '';
+
             foreach ($host['tags'] as $tag) {
                 if ($tag['tag'] === self::TAG_U_START) {
                     $uStart = (int)$tag['value'];
                 } elseif ($tag['tag'] === self::TAG_U_END) {
                     $uEnd = (int)$tag['value'];
+                } elseif ($tag['tag'] === self::TAG_SN) {
+                    $tagSn = $tag['value'];
                 }
             }
+
+            // SN 显示优先级：手工覆盖标签 rack_sn > Zabbix 资产清单 serialno_a
+            $invSn = $host['inventory']['serialno_a'] ?? '';
+            $sn = ($tagSn !== '') ? $tagSn : $invSn;
             
             // 获取主接口IP
             $mainIp = '';
@@ -109,6 +141,7 @@ class HostRackManager {
                 'u_end' => $uEnd,
                 'u_height' => ($uStart && $uEnd) ? ($uEnd - $uStart + 1) : 1,
                 'main_ip' => $mainIp,
+                'sn' => $sn,
                 'groups' => $groups
             ];
         }
@@ -129,13 +162,15 @@ class HostRackManager {
      * @param string $rackName 机柜名称
      * @param int $uStart 起始U位
      * @param int $uEnd 结束U位
+     * @param string $sn SN 码（可选，空字符串表示清除）
      * @return bool 是否成功
      */
-    public static function assignHost(string $hostId, string $roomName, string $rackName, int $uStart, int $uEnd): bool {
-        // 获取当前主机标签
+    public static function assignHost(string $hostId, string $roomName, string $rackName, int $uStart, int $uEnd, string $sn = ''): bool {
+        // 获取当前主机标签与资产清单
         $hosts = \API::Host()->get([
             'output' => ['hostid'],
             'selectTags' => 'extend',
+            'selectInventory' => ['serialno_a'],
             'hostids' => [$hostId]
         ]);
         
@@ -144,7 +179,7 @@ class HostRackManager {
         }
         
         $host = $hosts[0];
-        $tags = $host['tags'] ?? [];
+        $tags = self::normalizeTags($host['tags'] ?? []);
         
         // 移除旧的机柜标签
         $tags = array_filter($tags, function($tag) {
@@ -152,16 +187,26 @@ class HostRackManager {
                 self::TAG_ROOM,
                 self::TAG_RACK,
                 self::TAG_U_START,
-                self::TAG_U_END
+                self::TAG_U_END,
+                self::TAG_SN
             ]);
         });
         $tags = array_values($tags);
-        
+
         // 添加新的机柜标签
         $tags[] = ['tag' => self::TAG_ROOM, 'value' => $roomName];
         $tags[] = ['tag' => self::TAG_RACK, 'value' => $rackName];
         $tags[] = ['tag' => self::TAG_U_START, 'value' => (string)$uStart];
         $tags[] = ['tag' => self::TAG_U_END, 'value' => (string)$uEnd];
+
+        // SN 显示以资产清单 serialno_a 为基础，手工修改时写 rack_sn 标签覆盖。
+        // 注意：serialno_a 有监控项自动填充时 Zabbix 会忽略对其的手动写入，故不走资产清单。
+        // 手工值虽与资产清单一致时不写标签，避免不必要的重复。
+        $inventorySn = (string)($host['inventory']['serialno_a'] ?? '');
+
+        if ($sn !== '' && $sn !== $inventorySn) {
+            $tags[] = ['tag' => self::TAG_SN, 'value' => $sn];
+        }
         
         // 更新主机标签
         $result = \API::Host()->update([
@@ -191,7 +236,7 @@ class HostRackManager {
         }
         
         $host = $hosts[0];
-        $tags = $host['tags'] ?? [];
+        $tags = self::normalizeTags($host['tags'] ?? []);
         
         // 移除机柜相关标签
         $tags = array_filter($tags, function($tag) {

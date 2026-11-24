@@ -32,7 +32,8 @@ class HostAssign extends CController {
             'room_id' => 'required|string',
             'rack_id' => 'required|string',
             'u_start' => 'required|int32',
-            'u_end' => 'required|int32'
+            'u_end' => 'required|int32',
+            'sn' => 'string'
         ];
         
         $ret = $this->validateInput($fields);
@@ -59,6 +60,7 @@ class HostAssign extends CController {
         $rackId = $this->getInput('rack_id');
         $uStart = $this->getInput('u_start');
         $uEnd = $this->getInput('u_end');
+        $sn = trim((string) $this->getInput('sn', ''));
         
         // 获取机房和机柜信息
         $room = RackConfig::getRoom($roomId);
@@ -94,7 +96,7 @@ class HostAssign extends CController {
         }
         
         // 分配主机
-        $success = HostRackManager::assignHost($hostId, $room['name'], $rack['name'], $uStart, $uEnd);
+        $success = HostRackManager::assignHost($hostId, $room['name'], $rack['name'], $uStart, $uEnd, $sn);
         
         header('Content-Type: application/json');
         echo json_encode([
