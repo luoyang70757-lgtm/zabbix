@@ -109,6 +109,30 @@ cp -r ui/modules/* /usr/share/zabbix/ui/modules/
 | MIB 浏览 | `zabbix.php?action=snmp` |
 | SNMP Walk | `zabbix.php?action=snmp.walk` |
 
+### 表头管理入口链接
+
+EAV 模块（IPAM / 设备台账 / 网络专线）默认锁定表头并隐藏「管理表头」按钮，在页面链接后追加 `&fields=1` 才会显示表头编辑入口：
+
+| 模块 | 表头管理链接 |
+|------|-------------|
+| 设备台账 | `zabbix.php?action=ledger.view&fields=1` |
+| IPAM - IP 总体规划 | `zabbix.php?action=ipam.planning&fields=1` |
+| IPAM - IP 域名管理 | `zabbix.php?action=ipam.domain&fields=1` |
+| IPAM - IP-F5 映射 | `zabbix.php?action=ipam.f5map&fields=1` |
+| 网络专线 | `zabbix.php?action=netlin.view&fields=1` |
+
+- `&fields=1` 只负责显示「管理表头」按钮，弹窗内仍需点「解锁表头」才能增删改字段。
+- 也可直接调用配置开关解锁/锁定：
+
+```text
+zabbix.php?action=ledger.config.toggle&key=fields_locked&value=0   # 解锁
+zabbix.php?action=ledger.config.toggle&key=fields_locked&value=1   # 重新锁定
+```
+
+IPAM 对应 `ipam.config.toggle`，网络专线对应 `netlin.config.toggle`。
+
+- 带 `&fields=1` 进入后，搜索、排序、翻页链接会自动保留该参数。
+
 ---
 
 ## 模块开发规范

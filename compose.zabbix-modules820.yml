@@ -6,6 +6,9 @@ services:
     container_name: zabbix-postgres-modules820
     networks:
       - zabbix-net
+    ports:
+      # 仅供本机后台执行器（DNS 定时任务 runner）连接；不对外暴露
+      - "127.0.0.1:5433:5432"
     volumes:
       - postgres-data:/var/lib/postgresql
     environment:
@@ -49,7 +52,8 @@ services:
     ports:
       - "8082:8080"
     volumes:
-      - ./ui/modules820:/usr/share/zabbix/modules
+      # 当前开发项目直接挂载为 Zabbix 前端模块目录
+      - "/Users/major/Library/CloudStorage/飞牛同步-ORCA/orca/zabbix_modules:/usr/share/zabbix/modules"
     environment:
       POSTGRES_PASSWORD: zabbix
       POSTGRES_DB: zabbix

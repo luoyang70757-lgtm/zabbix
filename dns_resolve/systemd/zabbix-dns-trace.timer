@@ -1,0 +1,11 @@
+[Unit]
+Description=Periodic Zabbix DNS delegation trace
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=10min
+RandomizedDelaySec=60
+Unit=zabbix-dns-trace.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,25 @@
+# DNS 解析功能测试 — 期望值（真值表）示例
+#
+# 这是示例文件，安装后请替换成人工确认过的真实域名与记录值。
+#
+# 格式（YAML 子集，由 dns-check.sh 的 awk 解析）：
+#   顶级键（不缩进）       = 被监控域名
+#   缩进 2 空格的键        = 记录类型（A / AAAA / CNAME / MX / TXT / SOA / NS）
+#   negative               = 必须返回 NXDOMAIN 的名字（负向用例）
+#   值                     = 逗号分隔；外层 [] 与引号可省略
+#
+# 一期限制：
+#   - 值按逗号切分，含逗号的 TXT 记录暂不支持（如 v=spf1 ...,...）
+#   - 行内 # 会被当作注释截断，TXT 中含 # 的值请避免或转义
+#   - CNAME/MX 的尾部点会在比对时自动忽略；TXT 外层引号会被去掉
+#
+# 期望值来源建议：CMDB / IaC / 应用负责人确认；一期可先由权威当前答案
+# 起草初稿，但必须人工确认后再启用，避免把错误固化进基线。
+
+example.com:
+  A: [192.0.2.10, 192.0.2.11]
+  AAAA: [2001:db8::10]
+  CNAME: [www.example.com]
+  MX: [10 mail.example.com]
+  TXT: ["v=spf1 -all"]
+  negative: [should-not-exist.example.com]

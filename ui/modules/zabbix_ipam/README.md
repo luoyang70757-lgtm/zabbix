@@ -124,6 +124,20 @@ audit_log                              — 统一审计日志（三个模块共�
 
 **实现方式**：mousedown/mousemove/mouseup 事件模拟拖拽，同步 XHR 保存到后端。
 
+## 表头管理入口
+
+「管理表头」按钮默认隐藏，需要在页面链接后追加 `&fields=1` 才会显示表头编辑入口：
+
+```text
+zabbix.php?action=ipam.planning&fields=1      # IP 总体规划
+zabbix.php?action=ipam.domain&fields=1        # IP 域名管理
+zabbix.php?action=ipam.f5map&fields=1         # IP-F5 映射
+```
+
+- 默认锁定表头，打开弹窗后需点「解锁表头」才能增删改字段。
+- 也可直接调用配置开关：`zabbix.php?action=ipam.config.toggle&key=fields_locked&value=0`（`value=1` 重新锁定）。
+- 带 `&fields=1` 进入后，搜索、排序、翻页链接会自动保留该参数。
+
 ## 安装
 
 1. 将 `zabbix_ipam` 目录复制到 Zabbix 的 `ui/modules/` 目录。

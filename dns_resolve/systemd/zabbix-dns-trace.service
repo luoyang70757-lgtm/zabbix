@@ -1,0 +1,14 @@
+[Unit]
+Description=Zabbix DNS delegation trace (fingerprint push)
+Documentation=file:/usr/share/doc/zabbix-dns-resolve/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=zabbix
+Group=zabbix
+EnvironmentFile=-/etc/zabbix/dns-trace.env
+ExecStart=/usr/local/bin/dns-trace.sh push
+Nice=10
+IOSchedulingClass=idle

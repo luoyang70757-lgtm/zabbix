@@ -1,0 +1,36 @@
+{
+    "manifest_version": 2.0,
+    "id": "zabbix-dns-resolve",
+    "name": "DNS Resolve Test",
+    "author": "Major",
+    "version": "0.2.0",
+    "namespace": "ZabbixDnsResolve",
+    "description": "Domain-centric DNS resolution test page with manually configured tasks, 3-second checks and email alerts on failure.",
+    "actions": {
+        "dnsresolve.view": {
+            "class": "DnsResolveView",
+            "view": "dnsresolve.view"
+        },
+        "dnsresolve.check": {
+            "class": "DnsResolveCheck"
+        },
+        "dnsresolve.tasks.run": {
+            "class": "TasksRun"
+        },
+        "dnsresolve.tasks.list": {
+            "class": "TasksList"
+        },
+        "dnsresolve.task.save": {
+            "class": "TaskSave"
+        },
+        "dnsresolve.task.delete": {
+            "class": "TaskDelete"
+        },
+        "dnsresolve.task.toggle": {
+            "class": "TaskToggle"
+        },
+        "dnsresolve.mail.test": {
+            "class": "MailTest"
+        }
+    }
+}

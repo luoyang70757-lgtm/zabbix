@@ -1,0 +1,403 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+  - uuid: 156bdda427764ba8925598495f2081e1
+    name: Templates/Network devices
+  templates:
+  - uuid: 5585cfa8bf1b48259b00ed8efa6b6431
+    template: DNS Resolve Test
+    name: DNS Resolve Test
+    description: |
+      DNS 解析功能测试 — 一期骨架。
+
+      判据是「内容正确性」，不是「DNS 服务活着」：
+        - 直连权威 IP +norecurse，绕过所有缓存（FR-07）
+        - 规范化后与 /etc/zabbix/dns-expect.yaml 的真值表做双向集合比对（FR-01）
+        - 负向用例断言 NXDOMAIN（FR-02）
+        - RCODE 原样上报（FR-03）
+        - 权威间答案集合一致性（FR-04，简化为聚合 item）
+        - NS 自动发现（FR-05）
+        - TTL 随答案上报，供 on-call 判断是否命中缓存（FR-07）
+        - 递归侧用户视角探针（FR-08）
+
+      前置：探测机安装 dig，部署 dns-check.sh / dns-trace.sh，agent 加载 dns.conf，
+      并在 /etc/zabbix/dns-expect.yaml 维护人工确认过的期望值。
+    groups:
+    - name: Templates/Network devices
+    macros:
+    - macro: '{$DNS.CHECK_INTERVAL}'
+      value: 60s
+      description: 单个权威 IP / 记录类型的采集间隔
+    - macro: '{$DNS.DISCOVERY_INTERVAL}'
+      value: 1h
+      description: 权威 NS 与域名目标发现间隔
+    - macro: '{$DNS.CONSISTENCY_INTERVAL}'
+      value: 5m
+      description: 权威间一致性检查间隔
+    - macro: '{$DNS.RECURSIVE_INTERVAL}'
+      value: 1m
+      description: 递归侧用户视角探针间隔
+    - macro: '{$DNS.SELFCHECK_INTERVAL}'
+      value: 1m
+      description: 探测环境自检间隔
+    - macro: '{$DNS.ITEM_TIMEOUT}'
+      value: 3s
+      description: 探测 item 级超时（Zabbix 7.0+，1-600s）
+    items:
+    - uuid: b954a26d757c45ac82d9cc5e19b258b2
+      name: DNS probe self-check
+      type: ZABBIX_PASSIVE
+      key: dns.selfcheck
+      delay: '{$DNS.SELFCHECK_INTERVAL}'
+      history: 7d
+      value_type: TEXT
+      description: dig 可用 / 53 出站 / 期望文件可解析的自检结果（JSON）
+      tags:
+      - tag: component
+        value: dns
+    - uuid: 0c697cc9f2874e1d916113b7446f0db5
+      name: DNS probe self-check OK
+      type: DEPENDENT
+      key: dns.selfcheck.ok
+      delay: 0
+      history: 7d
+      value_type: UNSIGNED
+      description: 1=探测环境可用, 0=不可用
+      master_item:
+        key: dns.selfcheck
+      preprocessing:
+      - type: JSONPATH
+        parameters:
+        - '$.ok'
+      tags:
+      - tag: component
+        value: dns
+      triggers:
+      - uuid: 3401becf46c54e06be7f42b7ea480baa
+        expression: 'last(/DNS Resolve Test/dns.selfcheck.ok)=0'
+        name: DNS probe environment unavailable
+        priority: WARNING
+        description: dig 不可用、53 出站不通或期望文件不可解析。该告警会通过 trigger dependency 抑制权威层业务告警。
+        tags:
+        - tag: component
+          value: dns
+    discovery_rules:
+    - uuid: c657d57eeac343739620faafe4fb122c
+      name: DNS authority targets
+      type: ZABBIX_PASSIVE
+      key: dns.discover
+      delay: '{$DNS.DISCOVERY_INTERVAL}'
+      description: 按 (域名, 记录类型, 权威 NS IP) 生成探测目标；负向用例以 RTYPE=NX 标记。
+      item_prototypes:
+      - uuid: 26c7f4b672c7422785cdcd384797fb2e
+        name: 'DNS answer {#DOMAIN} {#RTYPE} @{#NSIP}'
+        type: ZABBIX_PASSIVE
+        key: 'dns.check[{#DOMAIN},{#RTYPE},{#NSIP}]'
+        delay: '{$DNS.CHECK_INTERVAL}'
+        timeout: '{$DNS.ITEM_TIMEOUT}'
+        history: 7d
+        value_type: TEXT
+        description: 直连权威 +norecurse 的判定结果（JSON：ok/rcode/detail/answers/ttl）
+        tags:
+        - tag: component
+          value: dns
+        - tag: dns_domain
+          value: '{#DOMAIN}'
+        - tag: dns_ns
+          value: '{#NSNAME}'
+      - uuid: 3ff5c79a758b48f4850a788fd05f9dad
+        name: 'DNS answer ok {#DOMAIN} {#RTYPE} @{#NSIP}'
+        type: DEPENDENT
+        key: 'dns.check.ok[{#DOMAIN},{#RTYPE},{#NSIP}]'
+        delay: 0
+        history: 7d
+        value_type: UNSIGNED
+        description: 1=与期望一致, 0=缺失/多出/RCODE 异常
+        master_item:
+          key: 'dns.check[{#DOMAIN},{#RTYPE},{#NSIP}]'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - '$.ok'
+        tags:
+        - tag: component
+          value: dns
+        - tag: dns_domain
+          value: '{#DOMAIN}'
+      - uuid: 1c78b4b4bbbd43629fd97b1fcae87af0
+        name: 'DNS rcode {#DOMAIN} {#RTYPE} @{#NSIP}'
+        type: DEPENDENT
+        key: 'dns.check.rcode[{#DOMAIN},{#RTYPE},{#NSIP}]'
+        delay: 0
+        history: 7d
+        value_type: TEXT
+        description: 原样上报 RCODE（NOERROR / NXDOMAIN / SERVFAIL / REFUSED / ...）
+        master_item:
+          key: 'dns.check[{#DOMAIN},{#RTYPE},{#NSIP}]'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - '$.rcode'
+        tags:
+        - tag: component
+          value: dns
+      - uuid: a84241701b164eaea9a28433dca0d81d
+        name: 'DNS detail {#DOMAIN} {#RTYPE} @{#NSIP}'
+        type: DEPENDENT
+        key: 'dns.check.detail[{#DOMAIN},{#RTYPE},{#NSIP}]'
+        delay: 0
+        history: 7d
+        value_type: TEXT
+        description: 差异明细（missing=... / unexpected=... / rcode=...）
+        master_item:
+          key: 'dns.check[{#DOMAIN},{#RTYPE},{#NSIP}]'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - '$.detail'
+        tags:
+        - tag: component
+          value: dns
+      - uuid: c10364f3506d47dba08e909381e7a42d
+        name: 'DNS answers {#DOMAIN} {#RTYPE} @{#NSIP}'
+        type: DEPENDENT
+        key: 'dns.check.answers[{#DOMAIN},{#RTYPE},{#NSIP}]'
+        delay: 0
+        history: 7d
+        value_type: TEXT
+        description: 规范化后的实际答案集合（分号分隔）
+        master_item:
+          key: 'dns.check[{#DOMAIN},{#RTYPE},{#NSIP}]'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - '$.answers'
+        tags:
+        - tag: component
+          value: dns
+      trigger_prototypes:
+      - uuid: 4a54c30cf6a044a280e846a0f46536f5
+        expression: 'last(/DNS Resolve Test/dns.check.ok[{#DOMAIN},{#RTYPE},{#NSIP}])=0'
+        name: 'DNS resolve mismatch: {#DOMAIN} {#RTYPE} @{#NSIP}'
+        priority: DISASTER
+        description: 记录缺失、记录多出、期望为空而实际非空、负向用例返回 NOERROR，或 RCODE 非预期。
+        dependencies:
+        - name: DNS probe environment unavailable
+          expression: 'last(/DNS Resolve Test/dns.selfcheck.ok)=0'
+          recovery_expression: ''
+        tags:
+        - tag: component
+          value: dns
+        - tag: dns_domain
+          value: '{#DOMAIN}'
+      - uuid: 11eedab9b2e44fe88339a15bd0ad6145
+        expression: 'last(/DNS Resolve Test/dns.check.rcode[{#DOMAIN},{#RTYPE},{#NSIP}])<>"NOERROR" and last(/DNS Resolve Test/dns.check.rcode[{#DOMAIN},{#RTYPE},{#NSIP}])<>"NXDOMAIN"'
+        name: 'DNS rcode abnormal: {#DOMAIN} {#RTYPE} @{#NSIP}'
+        priority: DISASTER
+        description: SERVFAIL / REFUSED / FORMERR / NOTIMP / 无响应等，告警文案中的 rcode 明细见 DNS detail item。
+        dependencies:
+        - name: DNS probe environment unavailable
+          expression: 'last(/DNS Resolve Test/dns.selfcheck.ok)=0'
+          recovery_expression: ''
+        tags:
+        - tag: component
+          value: dns
+        - tag: dns_domain
+          value: '{#DOMAIN}'
+    - uuid: 995abe3a872142328d8f98507d7a01e2
+      name: DNS domain targets
+      type: ZABBIX_PASSIVE
+      key: dns.discover.domain
+      delay: '{$DNS.DISCOVERY_INTERVAL}'
+      description: 按 (域名, 记录类型) 生成一致性检查与递归侧探针目标（不含负向用例）。
+      item_prototypes:
+      - uuid: c6b85f263aeb4cbfa46416e6edeea2ea
+        name: 'DNS authority consistency {#DOMAIN} {#RTYPE}'
+        type: ZABBIX_PASSIVE
+        key: 'dns.consistency[{#DOMAIN},{#RTYPE}]'
+        delay: '{$DNS.CONSISTENCY_INTERVAL}'
+        timeout: '{$DNS.ITEM_TIMEOUT}'
+        history: 7d
+        value_type: TEXT
+        description: 所有已发现权威 IP 上规范化答案集合是否一致（JSON：ok/detail）
+        tags:
+        - tag: component
+          value: dns
+        - tag: dns_domain
+          value: '{#DOMAIN}'
+      - uuid: d5bc4f132d494070b2712d97806a7258
+        name: 'DNS consistency ok {#DOMAIN} {#RTYPE}'
+        type: DEPENDENT
+        key: 'dns.consistency.ok[{#DOMAIN},{#RTYPE}]'
+        delay: 0
+        history: 7d
+        value_type: UNSIGNED
+        description: 1=各权威答案一致, 0=权威间不一致
+        master_item:
+          key: 'dns.consistency[{#DOMAIN},{#RTYPE}]'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - '$.ok'
+        tags:
+        - tag: component
+          value: dns
+        - tag: dns_domain
+          value: '{#DOMAIN}'
+      - uuid: f22d612daab443419e26b2ca18e46d13
+        name: 'DNS consistency detail {#DOMAIN} {#RTYPE}'
+        type: DEPENDENT
+        key: 'dns.consistency.detail[{#DOMAIN},{#RTYPE}]'
+        delay: 0
+        history: 7d
+        value_type: TEXT
+        description: 各权威的 RCODE 与规范化答案集合
+        master_item:
+          key: 'dns.consistency[{#DOMAIN},{#RTYPE}]'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - '$.detail'
+        tags:
+        - tag: component
+          value: dns
+      - uuid: 4afed6a63687413aa4f6ec5539685ab7
+        name: 'DNS recursive probe {#DOMAIN} {#RTYPE}'
+        type: ZABBIX_PASSIVE
+        key: 'dns.recursive[{#DOMAIN},{#RTYPE}]'
+        delay: '{$DNS.RECURSIVE_INTERVAL}'
+        timeout: '{$DNS.ITEM_TIMEOUT}'
+        history: 7d
+        value_type: TEXT
+        description: 用户视角（走真实递归、保留缓存）的解析结果（JSON：ok/rcode/answers）
+        tags:
+        - tag: component
+          value: dns
+        - tag: dns_domain
+          value: '{#DOMAIN}'
+      - uuid: bff11345db1d42179ff897b8225e74af
+        name: 'DNS recursive ok {#DOMAIN} {#RTYPE}'
+        type: DEPENDENT
+        key: 'dns.recursive.ok[{#DOMAIN},{#RTYPE}]'
+        delay: 0
+        history: 7d
+        value_type: UNSIGNED
+        description: 1=递归侧可解析且有答案, 0=不可解析
+        master_item:
+          key: 'dns.recursive[{#DOMAIN},{#RTYPE}]'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - '$.ok'
+        tags:
+        - tag: component
+          value: dns
+      - uuid: 3646984cc5184bfd84186d5ebd175e82
+        name: 'DNS recursive rcode {#DOMAIN} {#RTYPE}'
+        type: DEPENDENT
+        key: 'dns.recursive.rcode[{#DOMAIN},{#RTYPE}]'
+        delay: 0
+        history: 7d
+        value_type: TEXT
+        description: 递归侧 RCODE
+        master_item:
+          key: 'dns.recursive[{#DOMAIN},{#RTYPE}]'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - '$.rcode'
+        tags:
+        - tag: component
+          value: dns
+      - uuid: a23eb24ca444496ab5b7b3f2e5013839
+        name: 'DNS delegation trace {#DOMAIN}'
+        type: TRAP
+        key: 'dns.trace[{#DOMAIN}]'
+        delay: 0
+        history: 7d
+        value_type: TEXT
+        description: 由 dns-trace.sh push 推送的委派链指纹 JSON（fingerprint/changed/old/detail）
+        tags:
+        - tag: component
+          value: dns
+        - tag: dns_domain
+          value: '{#DOMAIN}'
+      - uuid: e6c7156ef0144f1381ebd80ee36374ad
+        name: 'DNS delegation changed {#DOMAIN}'
+        type: DEPENDENT
+        key: 'dns.trace.changed[{#DOMAIN}]'
+        delay: 0
+        history: 7d
+        value_type: UNSIGNED
+        description: 1=委派链指纹与基线不同, 0=未变化或首跑写基线
+        master_item:
+          key: 'dns.trace[{#DOMAIN}]'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - '$.changed'
+        tags:
+        - tag: component
+          value: dns
+        - tag: dns_domain
+          value: '{#DOMAIN}'
+      - uuid: 54bfe4b8d8e64cb79ca2dda662bb2f40
+        name: 'DNS delegation detail {#DOMAIN}'
+        type: DEPENDENT
+        key: 'dns.trace.detail[{#DOMAIN}]'
+        delay: 0
+        history: 7d
+        value_type: TEXT
+        description: 每跳 NS 集合与新/旧指纹
+        master_item:
+          key: 'dns.trace[{#DOMAIN}]'
+        preprocessing:
+        - type: JSONPATH
+          parameters:
+          - '$.detail'
+        tags:
+        - tag: component
+          value: dns
+      trigger_prototypes:
+      - uuid: 17e2a70b93e142f49088d8ab3aa74ce4
+        expression: 'last(/DNS Resolve Test/dns.consistency.ok[{#DOMAIN},{#RTYPE}])=0'
+        name: 'DNS authority inconsistency: {#DOMAIN} {#RTYPE}'
+        priority: HIGH
+        description: 不同权威返回的规范化答案集合不一致（权威侧数据分叉）。注意：GeoDNS/Anycast 分地域解析场景可能属于预期行为。
+        dependencies:
+        - name: DNS probe environment unavailable
+          expression: 'last(/DNS Resolve Test/dns.selfcheck.ok)=0'
+          recovery_expression: ''
+        tags:
+        - tag: component
+          value: dns
+        - tag: dns_domain
+          value: '{#DOMAIN}'
+      - uuid: a31d1697786c4c149d8ca09744df8f77
+        expression: 'last(/DNS Resolve Test/dns.recursive.ok[{#DOMAIN},{#RTYPE}])=0'
+        name: 'DNS recursive resolve failed: {#DOMAIN} {#RTYPE}'
+        priority: WARNING
+        description: 用户视角（递归侧）不可解析；仅用于确认影响面与恢复判定，不参与内容正确性判定。
+        dependencies:
+        - name: DNS probe environment unavailable
+          expression: 'last(/DNS Resolve Test/dns.selfcheck.ok)=0'
+          recovery_expression: ''
+        tags:
+        - tag: component
+          value: dns
+        - tag: dns_domain
+          value: '{#DOMAIN}'
+      - uuid: e69609f07c6847c4ad04d3764b938c08
+        expression: 'last(/DNS Resolve Test/dns.trace.changed[{#DOMAIN}])=1'
+        name: 'DNS delegation chain changed: {#DOMAIN}'
+        priority: HIGH
+        description: 委派链指纹与基线不同；确认变更后执行 dns-trace.sh trace <domain> --accept-baseline 更新基线。
+        dependencies:
+        - name: DNS probe environment unavailable
+          expression: 'last(/DNS Resolve Test/dns.selfcheck.ok)=0'
+          recovery_expression: ''
+        tags:
+        - tag: component
+          value: dns
+        - tag: dns_domain
+          value: '{#DOMAIN}'
