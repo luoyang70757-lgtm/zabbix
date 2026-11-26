@@ -22,6 +22,8 @@ $searchResults = $data['search_results'];
 $hostGroups = $data['host_groups'];
 $showOverview = $data['show_overview'] ?? false;
 $allRacksData = $data['all_racks_data'] ?? [];
+$placeholders = $data['placeholders'] ?? [];
+$devices = $data['devices'] ?? [];
 
 // 构建机柜占用映射
 $occupiedSlots = [];
@@ -358,6 +360,27 @@ z-select .list {
     border-color: #2980b9;
     box-shadow: 0 0 8px rgba(52, 152, 219, 0.5);
 }
+/* 占位设备（配线架 / 空面板 / 预留位）—— 不创建 Zabbix 主机，仅占 U 位 */
+.rack-unit-slot.placeholder {
+    background: repeating-linear-gradient(45deg, #eef1f4, #eef1f4 6px, #e2e6ea 6px, #e2e6ea 12px);
+    border: 1px dashed #adb5bd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #5f6a76;
+}
+.rack-unit-slot.placeholder:hover {
+    border-color: #6c757d;
+    background: repeating-linear-gradient(45deg, #e6eaee, #e6eaee 6px, #d9dee3 6px, #d9dee3 12px);
+}
+.rack-unit-slot.placeholder .placeholder-name {
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .rack-unit-slot.occupied {
     background: linear-gradient(135deg, #27ae60 0%, #1e8449 100%);
     border: 1px solid #1e8449;
@@ -629,6 +652,44 @@ z-select .list {
 }
 .form-row .form-group {
     flex: 1;
+}
+
+/* 可搜索设备选择器 */
+.device-pick-list {
+    display: none;
+    margin-top: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+    background: #fff;
+}
+.device-pick-list.visible {
+    display: block;
+}
+.device-pick-item {
+    padding: 9px 12px;
+    font-size: 13px;
+    color: #212529;
+    cursor: pointer;
+    border-bottom: 1px solid #f1f3f5;
+}
+.device-pick-item:last-child {
+    border-bottom: 0;
+}
+.device-pick-item:hover,
+.device-pick-item.active {
+    background: #eef4fb;
+}
+.device-pick-item .device-pick-type {
+    color: #7f8c8d;
+    font-size: 12px;
+    margin-left: 6px;
+}
+.device-pick-empty {
+    padding: 10px 12px;
+    font-size: 12px;
+    color: #95a5a6;
 }
 
 /* 主机选择列表 */
@@ -1498,6 +1559,10 @@ $usedU = 0;
 foreach ($hosts as $host) {
     $usedU += ($host['u_end'] - $host['u_start'] + 1);
 }
+// 空间占用包含占位设备；主机总数不包含
+foreach ($placeholders as $ph) {
+    $usedU += ((int)$ph['u_end'] - (int)$ph['u_start'] + 1);
+}
 $rackHeight = $currentRack ? ($currentRack['height'] ?? 42) : 42;
 $usagePercent = $rackHeight > 0 ? round(($usedU / $rackHeight) * 100, 1) : 0;
 
@@ -1810,14 +1875,28 @@ if ($showOverview) {
         }
     }
 
+    // 占位设备占用映射（不创建 Zabbix 主机，仅占 U 位）
+    $placeholderSlots = [];
+    foreach ($placeholders as $ph) {
+        for ($pu = (int)$ph['u_start']; $pu <= (int)$ph['u_end']; $pu++) {
+            $placeholderSlots[$pu] = $ph;
+        }
+    }
+
     if ($currentRack) {
         $rackHeight = $currentRack['height'] ?? 42;
 
         $rackVisual = (new CDiv())->addClass('rack-visual');
-        $rackVisual->addItem(
-            (new CDiv('🗄️ ' . htmlspecialchars($currentRack['name']) . ' (' . $rackHeight . 'U)'))
-                ->addClass('rack-header')
+
+        $rackHeader = (new CDiv('🗄️ ' . htmlspecialchars($currentRack['name']) . ' (' . $rackHeight . 'U)'))
+            ->addClass('rack-header');
+        $rackHeader->addItem(
+            (new CTag('button', true, '🔗 ' . LanguageManager::t('add_placement')))
+                ->addClass('btn btn-secondary')
+                ->setAttribute('style', 'float:right;font-size:12px;padding:2px 10px;')
+                ->setAttribute('onclick', 'openNewPlacementModal(' . (int)$currentRack['id'] . ')')
         );
+        $rackVisual->addItem($rackHeader);
 
         $rackUnits = (new CDiv())->addClass('rack-units');
 
@@ -1909,6 +1988,35 @@ if ($showOverview) {
                 }
 
                 $unitRow->addItem($slotDiv);
+            } elseif (isset($placeholderSlots[$u])) {
+                // 占位设备（配线架/空面板等），不创建 Zabbix 主机
+                $ph = $placeholderSlots[$u];
+                $phIsStart = ($u == $ph['u_end']);
+                $phIsEnd = ($u == $ph['u_start']);
+                $phIsMiddle = !$phIsStart && !$phIsEnd;
+                $phHeight = (int)$ph['u_end'] - (int)$ph['u_start'] + 1;
+
+                $phClasses = ['rack-unit-slot', 'placeholder'];
+                if ($phIsStart) $phClasses[] = 'placeholder-start';
+                if ($phIsEnd) $phClasses[] = 'placeholder-end';
+                if ($phIsMiddle) $phClasses[] = 'placeholder-middle';
+
+                if ($phHeight > 1 && ($phIsMiddle || $phIsEnd)) {
+                    $unitRow->addClass('rack-unit-no-gap');
+                }
+
+                $phDiv = (new CDiv())
+                    ->addClass(implode(' ', $phClasses))
+                    ->setAttribute('onclick', 'openPlacementModal(' . (int)$ph['id'] . ')')
+                    ->setAttribute('title', $ph['name'] . ' (U' . $ph['u_start'] . '-U' . $ph['u_end'] . ')');
+
+                if ($phIsStart) {
+                    $phDiv->addItem(
+                        (new CSpan(htmlspecialchars($ph['name'])))->addClass('placeholder-name')
+                    );
+                }
+
+                $unitRow->addItem($phDiv);
             } else {
                 $unitRow->addItem(
                     (new CDiv())
@@ -2137,6 +2245,152 @@ $assignModalContent->addItem($assignModalFooter);
 $assignModal->addItem($assignModalContent);
 $content->addItem($assignModal);
 
+// ==================== 设备位置弹窗 ====================
+$phModal = (new CDiv())
+    ->setAttribute('id', 'placeholder-modal')
+    ->addClass('modal-overlay');
+
+$phModalContent = (new CDiv())->addClass('modal-content');
+
+// 头部
+$phModalContent->addItem(
+    (new CDiv())
+        ->addClass('modal-header')
+        ->addItem(
+            (new CTag('h3', true))
+                ->setAttribute('id', 'placeholder-modal-title')
+                ->addItem('🧩 ' . LanguageManager::t('add_placement'))
+        )
+        ->addItem(
+            (new CTag('button', true, '×'))
+                ->addClass('modal-close')
+                ->setAttribute('onclick', 'closePlaceholderModal()')
+        )
+);
+
+$phModalBody = (new CDiv())->addClass('modal-body');
+
+// 说明
+$phModalBody->addItem(
+    (new CDiv(LanguageManager::t('placeholder_hint')))
+        ->setAttribute('style', 'font-size:12px;color:#6c757d;margin-bottom:14px;line-height:1.5;')
+);
+
+// 设备选择（可搜索；设备库全局共享，任意机柜共用同一批设备）
+$phDeviceGroup = (new CDiv())->addClass('form-group');
+$phDeviceGroup->addItem((new CTag('label', true, '🧩 ' . LanguageManager::t('device'))));
+$phDeviceGroup->addItem(
+    (new CTag('input', false))
+        ->setAttribute('type', 'hidden')
+        ->setAttribute('id', 'placement-device')
+        ->setAttribute('value', '')
+);
+$phDeviceGroup->addItem(
+    (new CTag('input', false))
+        ->setAttribute('type', 'text')
+        ->setAttribute('id', 'placement-device-search')
+        ->setAttribute('autocomplete', 'off')
+        ->setAttribute('placeholder', LanguageManager::t('search_device'))
+        ->setAttribute('oninput', 'filterPlacementDevices()')
+        ->setAttribute('onfocus', 'filterPlacementDevices()')
+);
+$phDeviceGroup->addItem(
+    (new CDiv())
+        ->setAttribute('id', 'placement-device-list')
+        ->addClass('device-pick-list')
+);
+if (empty($devices)) {
+    $phDeviceGroup->addItem(
+        (new CDiv(
+            (new CTag('a', true, LanguageManager::t('device_library')))
+                ->setAttribute('href', 'zabbix.php?action=device.list')
+                ->setAttribute('style', 'font-size:12px;')
+        ))
+            ->setAttribute('style', 'margin-top:6px;')
+    );
+}
+else {
+    $phDeviceGroup->addItem(
+        (new CDiv(LanguageManager::t('device_global_hint')))
+            ->setAttribute('style', 'font-size:12px;color:#6c757d;margin-top:6px;line-height:1.5;')
+    );
+}
+$phModalBody->addItem($phDeviceGroup);
+
+// 机柜选择（当前机房的机柜）
+$phRackGroup = (new CDiv())->addClass('form-group');
+$phRackGroup->addItem((new CTag('label', true, '🗄️ ' . LanguageManager::t('rack'))));
+$phRackSelect = (new CTag('select', true, ''))->setAttribute('id', 'placement-rack');
+foreach ($racks as $r) {
+    $phRackSelect->addItem(
+        (new CTag('option', true, htmlspecialchars($r['name'])))
+            ->setAttribute('value', (string)(int)$r['id'])
+    );
+}
+$phRackGroup->addItem($phRackSelect);
+$phModalBody->addItem($phRackGroup);
+
+// U 位范围
+$phFormRow = (new CDiv())->addClass('form-row');
+
+$phUStartGroup = (new CDiv())->addClass('form-group');
+$phUStartGroup->addItem((new CTag('label', true, '⬆️ ' . LanguageManager::t('u_start'))));
+$phUStartGroup->addItem(
+    (new CTag('input', false))
+        ->setAttribute('type', 'number')
+        ->setAttribute('id', 'placement-u-start')
+        ->setAttribute('min', '1')
+);
+$phFormRow->addItem($phUStartGroup);
+
+$phUEndGroup = (new CDiv())->addClass('form-group');
+$phUEndGroup->addItem((new CTag('label', true, '⬇️ ' . LanguageManager::t('u_end'))));
+$phUEndGroup->addItem(
+    (new CTag('input', false))
+        ->setAttribute('type', 'number')
+        ->setAttribute('id', 'placement-u-end')
+        ->setAttribute('min', '1')
+);
+$phFormRow->addItem($phUEndGroup);
+$phModalBody->addItem($phFormRow);
+
+// 备注
+$phDescGroup = (new CDiv())->addClass('form-group');
+$phDescGroup->addItem((new CTag('label', true, '📝 ' . LanguageManager::t('description'))));
+$phDescGroup->addItem(
+    (new CTag('textarea', true, ''))
+        ->setAttribute('id', 'placement-desc')
+        ->setAttribute('rows', '2')
+);
+$phModalBody->addItem($phDescGroup);
+
+$phModalContent->addItem($phModalBody);
+
+// 底部
+$phModalFooter = (new CDiv())->addClass('modal-footer');
+$phModalFooter->addItem(
+    (new CTag('button', true, '🗑️ ' . LanguageManager::t('remove')))
+        ->setAttribute('id', 'btn-delete-placement')
+        ->addClass('btn btn-danger')
+        ->setAttribute('style', 'display:none;')
+        ->setAttribute('onclick', 'deletePlacement()')
+);
+$phModalFooter->addItem((new CDiv())->setAttribute('style', 'flex:1;'));
+$phModalFooter->addItem(
+    (new CTag('button', true, '❌ ' . LanguageManager::t('cancel')))
+        ->addClass('btn btn-secondary')
+        ->setAttribute('onclick', 'closePlaceholderModal()')
+);
+$phModalFooter->addItem(
+    (new CTag('button', true, '✅ ' . LanguageManager::t('confirm')))
+        ->addClass('btn btn-success')
+        ->setAttribute('onclick', 'savePlacement()')
+);
+$phModalContent->addItem($phModalFooter);
+
+$phModal->addItem($phModalContent);
+$content->addItem($phModal);
+
 // ==================== 告警弹窗 ====================
 $problemModal = (new CDiv())
     ->setAttribute('id', 'problem-modal')
@@ -2195,8 +2449,25 @@ $i18n = [
     'loading' => LanguageManager::t('loading'),
     'no_active_problems' => LanguageManager::t('no_active_problems'),
     'fetch_problems_failed' => LanguageManager::t('fetch_problems_failed'),
+    'placeholder' => LanguageManager::t('placeholder'),
+    'add_placeholder' => LanguageManager::t('add_placeholder'),
+    'edit_placeholder' => LanguageManager::t('edit_placeholder'),
+    'placeholder_name' => LanguageManager::t('placeholder_name'),
+    'placeholder_type' => LanguageManager::t('placeholder_type'),
+    'placeholder_patch_panel' => LanguageManager::t('placeholder_patch_panel'),
+    'placeholder_blank' => LanguageManager::t('placeholder_blank'),
+    'placeholder_reserved' => LanguageManager::t('placeholder_reserved'),
+    'placeholder_hint' => LanguageManager::t('placeholder_hint'),
+    'confirm_delete_placeholder' => LanguageManager::t('confirm_delete_placeholder'),
+    'add_placement' => LanguageManager::t('add_placement'),
+    'edit_placement' => LanguageManager::t('edit_placement'),
+    'no_devices' => LanguageManager::t('no_devices'),
+    'no_matching_device' => LanguageManager::t('no_matching_device'),
+    'select_device_required' => LanguageManager::t('select_device_required'),
 ];
 $i18nJson = json_encode($i18n, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+$placeholdersJson = json_encode($placeholders, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+$devicesJson = json_encode($devices, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 
 $content->addItem(new CJsScript('<script>
 (function() {
@@ -2204,6 +2475,22 @@ $content->addItem(new CJsScript('<script>
 
     var allRacksData = ' . $allRacksDataJson . ';
     var i18n = ' . $i18nJson . ';
+    var placeholderData = ' . $placeholdersJson . ';
+    var placementDevices = ' . $devicesJson . ';
+
+    // 占位设备按 ID 索引（单机柜模式来自 PHP，概览模式从 allRacksData 补充）
+    var placeholderById = {};
+    (function () {
+        for (var i = 0; i < placeholderData.length; i++) {
+            placeholderById[placeholderData[i].id] = placeholderData[i];
+        }
+        for (var r = 0; r < allRacksData.length; r++) {
+            var phs = allRacksData[r].placeholders || [];
+            for (var p = 0; p < phs.length; p++) {
+                placeholderById[phs[p].id] = phs[p];
+            }
+        }
+    })();
 
     var selectedHostId = null;
     var debounceTimer = null;
@@ -2314,6 +2601,16 @@ $content->addItem(new CJsScript('<script>
             }
         }
 
+        // 构建占位设备映射
+        var placeholderMap = {};
+        var rackPlaceholders = rackData.placeholders || [];
+        for (var p = 0; p < rackPlaceholders.length; p++) {
+            var ph = rackPlaceholders[p];
+            for (var pu = parseInt(ph.u_start); pu <= parseInt(ph.u_end); pu++) {
+                placeholderMap[pu] = ph;
+            }
+        }
+
         detailRackData = rackData;
         currentRackId = rackData.id;
         currentRoomId = rackData.room_id;
@@ -2333,6 +2630,12 @@ $content->addItem(new CJsScript('<script>
                     var _uEnd = parseInt(_host.u_end);
                     var _uHeight = _uEnd - parseInt(_host.u_start) + 1;
                     if (_uHeight > 1 && (u != _uEnd)) {
+                        unitClasses += " rack-unit-no-gap";
+                    }
+                } else if (placeholderMap[u]) {
+                    var _ph = placeholderMap[u];
+                    var _phH = parseInt(_ph.u_end) - parseInt(_ph.u_start) + 1;
+                    if (_phH > 1 && (u != parseInt(_ph.u_end))) {
                         unitClasses += " rack-unit-no-gap";
                     }
                 }
@@ -2408,6 +2711,24 @@ $content->addItem(new CJsScript('<script>
                         html += "<span class=\\"problem-badge\\" onclick=\\"event.stopPropagation();showProblemsFromDetail(\x27" + hostId + "\x27,\x27" + escapeHtml(hostName).replace(/\x27/g, "\\\x27") + "\x27)\\">" + problemCount + "</span>";
                     }
                     html += "</div>";
+                }
+                html += "</div>";
+            } else if (placeholderMap[u]) {
+                var ph = placeholderMap[u];
+                var phStart = parseInt(ph.u_start);
+                var phEnd = parseInt(ph.u_end);
+                var phIsStart = (u == phEnd);
+                var phIsEnd = (u == phStart);
+                var phMiddle = !phIsStart && !phIsEnd;
+
+                var phClasses = "rack-unit-slot placeholder";
+                if (phIsStart) phClasses += " placeholder-start";
+                if (phIsEnd) phClasses += " placeholder-end";
+                if (phMiddle) phClasses += " placeholder-middle";
+
+                html += "<div class=\\"" + phClasses + "\\" onclick=\\"openPlacementModal(" + ph.id + ")\\" style=\\"cursor:pointer;\\" title=\\"" + escapeHtml(ph.name) + " (U" + phStart + "-U" + phEnd + ")\\">";
+                if (phIsStart) {
+                    html += "<span class=\\"placeholder-name\\">" + escapeHtml(ph.name) + "</span>";
                 }
                 html += "</div>";
             } else {
@@ -2502,6 +2823,208 @@ $content->addItem(new CJsScript('<script>
 
     window.closeAssignModal = function() {
         document.getElementById("assign-modal").classList.remove("visible");
+    };
+
+    // ============ 设备位置（配线架等，不创建主机） ============
+    var currentPlacementId = null;
+
+    // 设备类型显示名
+    function deviceTypeLabel(type) {
+        switch (type) {
+            case "patch_panel": return i18n.placeholder_patch_panel;
+            case "blank": return i18n.placeholder_blank;
+            case "reserved": return i18n.placeholder_reserved;
+            default: return type || "";
+        }
+    }
+
+    function findPlacementDevice(id) {
+        for (var i = 0; i < placementDevices.length; i++) {
+            if (String(placementDevices[i].id) === String(id)) {
+                return placementDevices[i];
+            }
+        }
+        return null;
+    }
+
+    function hidePlacementDeviceList() {
+        var list = document.getElementById("placement-device-list");
+        if (list) {
+            list.classList.remove("visible");
+        }
+    }
+
+    // 设备库是全局共享的：任意机柜都能按名称搜索并选中同一批设备
+    window.selectPlacementDevice = function(id) {
+        var dev = findPlacementDevice(id);
+        if (!dev) {
+            return;
+        }
+        document.getElementById("placement-device").value = String(dev.id);
+        document.getElementById("placement-device-search").value = dev.name;
+        hidePlacementDeviceList();
+    };
+
+    window.filterPlacementDevices = function() {
+        var list = document.getElementById("placement-device-list");
+        if (!list) {
+            return;
+        }
+
+        var keyword = (document.getElementById("placement-device-search").value || "").toLowerCase().trim();
+        list.innerHTML = "";
+        var shown = 0;
+
+        for (var i = 0; i < placementDevices.length; i++) {
+            var dev = placementDevices[i];
+            var label = (dev.name + " " + deviceTypeLabel(dev.type)).toLowerCase();
+            if (keyword !== "" && label.indexOf(keyword) === -1) {
+                continue;
+            }
+
+            var item = document.createElement("div");
+            item.className = "device-pick-item";
+            item.setAttribute("data-deviceid", String(dev.id));
+            item.appendChild(document.createTextNode(dev.name));
+            var typeSpan = document.createElement("span");
+            typeSpan.className = "device-pick-type";
+            typeSpan.textContent = deviceTypeLabel(dev.type);
+            item.appendChild(typeSpan);
+            item.onclick = (function (deviceId) {
+                return function () { window.selectPlacementDevice(deviceId); };
+            })(dev.id);
+            list.appendChild(item);
+            shown++;
+        }
+
+        if (shown === 0) {
+            var empty = document.createElement("div");
+            empty.className = "device-pick-empty";
+            empty.textContent = placementDevices.length === 0 ? i18n.no_devices : i18n.no_matching_device;
+            list.appendChild(empty);
+        }
+
+        list.classList.add("visible");
+    };
+
+    // 点击搜索框和列表以外的区域时收起列表
+    document.addEventListener("click", function (e) {
+        var target = e.target;
+        var inside = target && target.closest
+            ? target.closest("#placement-device-search, #placement-device-list")
+            : null;
+        if (!inside) {
+            hidePlacementDeviceList();
+        }
+    });
+
+    window.openNewPlacementModal = function(rackId) {
+        currentPlacementId = null;
+
+        if (placementDevices.length === 0) {
+            alert(i18n.no_devices);
+            return;
+        }
+
+        var rackSel = document.getElementById("placement-rack");
+        if (rackSel && rackId) {
+            rackSel.value = String(rackId);
+        }
+
+        document.getElementById("placement-device").value = "";
+        document.getElementById("placement-device-search").value = "";
+
+        document.getElementById("placeholder-modal-title").textContent = "🧩 " + i18n.add_placement;
+        document.getElementById("placement-u-start").value = "";
+        document.getElementById("placement-u-end").value = "";
+        document.getElementById("placement-desc").value = "";
+        document.getElementById("btn-delete-placement").style.display = "none";
+        document.getElementById("placeholder-modal").classList.add("visible");
+    };
+
+    window.openPlacementModal = function(id) {
+        var p = placeholderById[id];
+        if (!p) {
+            return;
+        }
+
+        currentPlacementId = p.id;
+
+        document.getElementById("placeholder-modal-title").textContent = "🧩 " + i18n.edit_placement;
+        document.getElementById("placement-device").value = String(p.deviceid);
+        var dev = findPlacementDevice(p.deviceid);
+        document.getElementById("placement-device-search").value =
+            dev ? dev.name : (p.name || p.device_name || "");
+        document.getElementById("placement-rack").value = String(p.rackid);
+        document.getElementById("placement-u-start").value = p.u_start;
+        document.getElementById("placement-u-end").value = p.u_end;
+        document.getElementById("placement-desc").value = p.description || "";
+        document.getElementById("btn-delete-placement").style.display = "inline-block";
+        document.getElementById("placeholder-modal").classList.add("visible");
+    };
+
+    window.closePlaceholderModal = function() {
+        document.getElementById("placeholder-modal").classList.remove("visible");
+    };
+
+    window.savePlacement = function() {
+        var deviceId = document.getElementById("placement-device").value;
+        if (!deviceId) {
+            alert(i18n.select_device_required);
+            document.getElementById("placement-device-search").focus();
+            window.filterPlacementDevices();
+            return;
+        }
+
+        var formData = new FormData();
+        formData.append("action", "placement.save");
+        if (currentPlacementId) {
+            formData.append("id", currentPlacementId);
+        }
+        formData.append("deviceid", deviceId);
+        formData.append("rackid", document.getElementById("placement-rack").value);
+        formData.append("u_start", document.getElementById("placement-u-start").value);
+        formData.append("u_end", document.getElementById("placement-u-end").value);
+        formData.append("description", document.getElementById("placement-desc").value);
+
+        fetch("zabbix.php", { method: "POST", body: formData })
+            .then(function(response) { return response.json(); })
+            .then(function(data) {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.error || data.message || i18n.operation_failed);
+                }
+            })
+            .catch(function() {
+                alert(i18n.operation_failed);
+            });
+    };
+
+    window.deletePlacement = function() {
+        if (!currentPlacementId) {
+            return;
+        }
+        if (!confirm(i18n.confirm_delete_placeholder)) {
+            return;
+        }
+
+        var formData = new FormData();
+        formData.append("action", "placement.delete");
+        formData.append("id", currentPlacementId);
+
+        fetch("zabbix.php", { method: "POST", body: formData })
+            .then(function(response) { return response.json(); })
+            .then(function(data) {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.error || data.message || i18n.operation_failed);
+                }
+            })
+            .catch(function() {
+                alert(i18n.operation_failed);
+            });
     };
 
     window.loadHosts = function() {
