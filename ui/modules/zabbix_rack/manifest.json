@@ -34,6 +34,22 @@
         "host.remove": {
             "class": "HostRemove"
         },
+        "device.list": {
+            "class": "DeviceList",
+            "view": "device.list"
+        },
+        "device.save": {
+            "class": "DeviceSave"
+        },
+        "device.delete": {
+            "class": "DeviceDelete"
+        },
+        "placement.save": {
+            "class": "PlacementSave"
+        },
+        "placement.delete": {
+            "class": "PlacementDelete"
+        },
         "hosts.get": {
             "class": "HostsGet"
         },

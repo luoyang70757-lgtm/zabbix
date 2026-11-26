@@ -7,6 +7,7 @@
 namespace Modules\ZabbixRack\Lib;
 
 require_once __DIR__ . '/ZabbixVersion.php';
+require_once __DIR__ . '/DeviceManager.php';
 
 class HostRackManager {
     
@@ -384,8 +385,33 @@ class HostRackManager {
                 return false;
             }
         }
-        
+
+        // 检查是否被占位设备占用
+        $rackId = self::resolveRackId($roomName, $rackName);
+        if ($rackId > 0 && DeviceManager::isOccupied($rackId, $uStart, $uEnd)) {
+            return false;
+        }
+
         return true;
+    }
+
+    /**
+     * 根据机房名+机柜名解析机柜ID
+     *
+     * @param string $roomName 机房名称
+     * @param string $rackName 机柜名称
+     * @return int 机柜ID，未找到返回 0
+     */
+    private static function resolveRackId(string $roomName, string $rackName): int {
+        $row = DBfetch(DBselect(
+            'SELECT r.rackid FROM rack_rack r'.
+            ' JOIN rack_room rm ON rm.roomid=r.roomid'.
+            ' WHERE rm.name='.zbx_dbstr($roomName).
+            ' AND r.name='.zbx_dbstr($rackName).
+            ' LIMIT 1'
+        ));
+
+        return ($row && isset($row['rackid'])) ? (int)$row['rackid'] : 0;
     }
     
     /**

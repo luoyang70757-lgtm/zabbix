@@ -61,7 +61,8 @@ class Module extends ModuleBase {
                             (new CMenuItem($lm->t('Rack Module')))->setSubMenu(
                                 new CMenu([
                                     (new CMenuItem($lm->t('Rack View')))->setAction('rack.view'),
-                                    (new CMenuItem($lm->t('Rack Config')))->setAction('rack.manage')
+                                    (new CMenuItem($lm->t('Rack Config')))->setAction('rack.manage'),
+                                    (new CMenuItem($lm->t('Device Library')))->setAction('device.list')
                                 ])
                             )
                         );

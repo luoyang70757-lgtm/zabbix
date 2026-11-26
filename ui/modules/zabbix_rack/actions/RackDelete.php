@@ -49,7 +49,19 @@ class RackDelete extends CController {
     
     protected function doAction(): void {
         $rackId = $this->getInput('id');
-        
+
+        // 安全保护：机柜中仍有主机时不允许删除
+        $hostCount = RackConfig::countHostsInRack($rackId);
+
+        if ($hostCount > 0) {
+            header('Content-Type: application/json');
+            echo json_encode([
+                'success' => false,
+                'error' => sprintf(LanguageManager::t('cannot_delete_rack_has_hosts'), $hostCount)
+            ]);
+            exit;
+        }
+
         $success = RackConfig::deleteRack($rackId);
         
         header('Content-Type: application/json');

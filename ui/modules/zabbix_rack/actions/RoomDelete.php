@@ -49,7 +49,19 @@ class RoomDelete extends CController {
     
     protected function doAction(): void {
         $roomId = $this->getInput('id');
-        
+
+        // 安全保护：机房下仍有主机时不允许删除（避免机柜被级联删除、主机标签变孤儿）
+        $hostCount = RackConfig::countHostsInRoom($roomId);
+
+        if ($hostCount > 0) {
+            header('Content-Type: application/json');
+            echo json_encode([
+                'success' => false,
+                'error' => sprintf(LanguageManager::t('cannot_delete_room_has_hosts'), $hostCount)
+            ]);
+            exit;
+        }
+
         $success = RackConfig::deleteRoom($roomId);
         
         header('Content-Type: application/json');

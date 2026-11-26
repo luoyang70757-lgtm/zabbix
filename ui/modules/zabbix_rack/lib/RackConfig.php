@@ -123,12 +123,71 @@ class RackConfig {
     }
 
     /**
+     * 统计机房下已分配机柜的主机数量（排除模板）
+     *
+     * @param string|int $roomId 机房ID
+     * @return int 主机数量
+     */
+    public static function countHostsInRoom($roomId): int {
+        $room = self::getRoom($roomId);
+        if (!$room) {
+            return 0;
+        }
+
+        $row = DBfetch(DBselect(
+            'SELECT COUNT(DISTINCT h.hostid) AS cnt FROM hosts h'.
+            ' JOIN host_tag t ON t.hostid=h.hostid AND t.tag='.zbx_dbstr('rack_room').
+            ' AND t.value='.zbx_dbstr($room['name']).
+            ' WHERE h.status IN (0,1)'
+        ));
+
+        return $row ? (int)$row['cnt'] : 0;
+    }
+
+    /**
+     * 统计机柜中已分配的主机数量（排除模板）
+     *
+     * @param string|int $rackId 机柜ID
+     * @return int 主机数量
+     */
+    public static function countHostsInRack($rackId): int {
+        $rack = self::getRack($rackId);
+        if (!$rack) {
+            return 0;
+        }
+
+        $room = self::getRoom($rack['room_id']);
+        if (!$room) {
+            return 0;
+        }
+
+        $row = DBfetch(DBselect(
+            'SELECT COUNT(DISTINCT h.hostid) AS cnt FROM hosts h'.
+            ' JOIN host_tag t1 ON t1.hostid=h.hostid AND t1.tag='.zbx_dbstr('rack_name').
+            ' AND t1.value='.zbx_dbstr($rack['name']).
+            ' JOIN host_tag t2 ON t2.hostid=h.hostid AND t2.tag='.zbx_dbstr('rack_room').
+            ' AND t2.value='.zbx_dbstr($room['name']).
+            ' WHERE h.status IN (0,1)'
+        ));
+
+        return $row ? (int)$row['cnt'] : 0;
+    }
+
+    /**
      * 删除机房及其所有机柜
+     *
+     * 安全保护：机房下仍有主机分配时拒绝删除，避免级联删除机柜后
+     * 主机标签变成孤儿、在机柜视图中静默消失。
      *
      * @param string|int $roomId 机房ID
      * @return bool 是否成功
      */
     public static function deleteRoom($roomId): bool {
+        if (self::countHostsInRoom($roomId) > 0) {
+            error_log('RackConfig::deleteRoom blocked: room '.$roomId.' still has assigned hosts');
+            return false;
+        }
+
         try {
             DBexecute('DELETE FROM rack_rack WHERE roomid='.(int)$roomId);
             DBexecute('DELETE FROM rack_room WHERE roomid='.(int)$roomId);
@@ -189,6 +248,11 @@ class RackConfig {
      * @return bool 是否成功
      */
     public static function deleteRack($rackId): bool {
+        if (self::countHostsInRack($rackId) > 0) {
+            error_log('RackConfig::deleteRack blocked: rack '.$rackId.' still has assigned hosts');
+            return false;
+        }
+
         try {
             $ret = DBexecute('DELETE FROM rack_rack WHERE rackid='.(int)$rackId);
             return $ret !== false;

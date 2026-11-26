@@ -12,11 +12,13 @@ use CControllerResponseData;
 require_once dirname(__DIR__) . '/lib/LanguageManager.php';
 require_once dirname(__DIR__) . '/lib/RackConfig.php';
 require_once dirname(__DIR__) . '/lib/HostRackManager.php';
+require_once dirname(__DIR__) . '/lib/DeviceManager.php';
 require_once dirname(__DIR__) . '/lib/ViewRenderer.php';
 
 use Modules\ZabbixRack\Lib\LanguageManager;
 use Modules\ZabbixRack\Lib\RackConfig;
 use Modules\ZabbixRack\Lib\HostRackManager;
+use Modules\ZabbixRack\Lib\DeviceManager;
 use Modules\ZabbixRack\Lib\ViewRenderer;
 
 class RackView extends CController {
@@ -82,10 +84,12 @@ class RackView extends CController {
         }
         
         // 获取机柜中的主机 - 单机柜模式
+        $placeholders = [];
         if ($currentRack) {
             $roomInfo = RackConfig::getRoom($currentRack['room_id']);
             $roomName = $roomInfo ? $roomInfo['name'] : '';
             $hosts = HostRackManager::getHostsInRack($roomName, $currentRack['name']);
+            $placeholders = DeviceManager::getPlacementsForRack($currentRack['id']);
             
             // 获取主机告警数据
             if (!empty($hosts)) {
@@ -122,10 +126,12 @@ class RackView extends CController {
             
             foreach ($racks as $rack) {
                 $rackHosts = HostRackManager::getHostsInRack($roomName, $rack['name']);
+                $rackPlaceholders = DeviceManager::getPlacementsForRack($rack['id']);
                 $rackProblems = 0;
                 $maxSeverity = -1; // -1 表示无告警
                 $hostCount = count($rackHosts);
-                $usedU = 0;
+                // 空间占用 = 主机占用的 U 位 + 占位设备占用的 U 位
+                $usedU = DeviceManager::countUForRack($rack['id']);
                 
                 // 获取主机告警
                 if (!empty($rackHosts)) {
@@ -178,7 +184,8 @@ class RackView extends CController {
                     'used_u' => $usedU,
                     'problem_count' => $rackProblems,
                     'max_severity' => $maxSeverity,
-                    'hosts' => $rackHosts
+                    'hosts' => $rackHosts,
+                    'placeholders' => $rackPlaceholders
                 ];
             }
         }
@@ -213,6 +220,9 @@ class RackView extends CController {
         
         // 获取主机组列表（用于添加主机弹窗）
         $hostGroups = HostRackManager::getHostGroups();
+
+        // 设备库列表（用于"关联设备"弹窗）
+        $devices = DeviceManager::listDevices();
         
         $data = [
             'rooms' => $rooms,
@@ -221,6 +231,8 @@ class RackView extends CController {
             'current_rack_id' => $rackId,
             'current_rack' => $currentRack,
             'hosts' => $hosts,
+            'placeholders' => $placeholders,
+            'devices' => $devices,
             'search' => $search,
             'search_results' => $searchResults,
             'host_groups' => $hostGroups,
