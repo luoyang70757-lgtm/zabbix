@@ -2,192 +2,606 @@
 /**
  * PDF 生成器
  *
- * 报表 PDF 导出（三层引擎回退）
+ * 月度运行报告 PDF 导出。
+ *
+ * 模块内置 TCPDF（lib/tcpdf），运行时不需要在 Zabbix 容器里额外安装
+ * composer 依赖。中文字体使用 DroidSansFallback，拉丁字符使用 TCPDF
+ * 自带的 Helvetica，以兼顾中文标签和主机名/数字。
  *
  * @package Modules\ZabbixReports\Lib
  */
 
 namespace Modules\ZabbixReports\Lib;
 
-require_once __DIR__ . '/ReportViewHelper.php';
+require_once __DIR__ . '/LanguageManager.php';
 
-/**
- * PDF / HTML 导出生成器
- * 
- * 复用 ReportViewHelper 的 CTag 组件构建导出内容，
- * 避免重复的 HTML 拼接，与页面视图保持完全一致。
- */
-class PdfGenerator {
-    
-    private $data;
-    private $title;
-    
-    public function __construct($title = 'Zabbix Report') {
-        $this->title = $title;
-    }
-    
-    public function setData($data) {
-        $this->data = $data;
-    }
-    
-    public function generate() {
-        // 检查是否有可用的PDF库
-        if (class_exists('TCPDF')) {
-            return $this->generateTCPDF();
-        } elseif (class_exists('FPDF')) {
-            return $this->generateFPDF();
-        } else {
-            // 如果没有PDF库，使用简单的HTML转PDF方案
-            return $this->generateHTML();
+// 先加载内置 TCPDF，再声明 PHP 子类。PHP 在声明 extends 时就需要父类存在。
+$tcpdfFile = __DIR__ . '/tcpdf/tcpdf.php';
+if (!class_exists('\TCPDF') && is_file($tcpdfFile)) {
+    require_once $tcpdfFile;
+}
+
+if (class_exists('\TCPDF')) {
+    /**
+     * 带页脚的 TCPDF 文档。
+     *
+     * TCPDF 默认页脚是 "Powered by TCPDF"，这里改成报告名称和页码。
+     */
+    class MonthlyReportPdfDocument extends \TCPDF {
+        public function __construct($orientation = 'P', $unit = 'mm', $format = 'A4', $unicode = true, $encoding = 'UTF-8', $diskcache = false, $pdfa = false) {
+            parent::__construct($orientation, $unit, $format, $unicode, $encoding, $diskcache, $pdfa);
+            // TCPDF 默认在最后一页写入 1pt 的 "Powered by TCPDF" 隐藏链接；本报告不需要。
+            $this->tcpdflink = false;
+        }
+
+        public function Footer() {
+            $this->SetY(-11);
+            $this->SetFont('helvetica', '', 8);
+            $this->SetTextColor(120, 128, 140);
+            $this->Cell(120, 6, 'Zabbix Reports', 0, 0, 'L');
+            $this->Cell(0, 6, 'Page ' . $this->getAliasNumPage() . ' / ' . $this->getAliasNbPages(), 0, 0, 'R');
         }
     }
-    
+}
+
+/**
+ * 生成月度运行报告 PDF。
+ */
+class PdfGenerator {
+    /** @var array */
+    private $data = [];
+
+    /** @var string */
+    private $title;
+
+    /** @var array 严重等级 => [中文/英文标签, 颜色] */
+    private $severityMap = [];
+
+    public function __construct($title = 'Zabbix Report') {
+        $this->title = (string)$title;
+    }
+
+    public function setData($data) {
+        $this->data = is_array($data) ? $data : [];
+    }
+
+    /**
+     * 生成 PDF 二进制内容。
+     *
+     * @return string
+     */
+    public function generate() {
+        if (!class_exists('\TCPDF')) {
+            throw new \RuntimeException('TCPDF library is not available.');
+        }
+
+        return $this->generateTCPDF();
+    }
+
+    /**
+     * @return string
+     */
     private function generateTCPDF() {
-        $pdf = new \TCPDF();
+        $this->severityMap = [
+            0 => [LanguageManager::t('Not classified'), '#6b7280'],
+            1 => [LanguageManager::t('Information'), '#0284c7'],
+            2 => [LanguageManager::t('Warning'), '#b45309'],
+            3 => [LanguageManager::t('Average'), '#c2410c'],
+            4 => [LanguageManager::t('High'), '#b42318'],
+            5 => [LanguageManager::t('Disaster'), '#7f1d1d'],
+        ];
+
+        $pdf = new MonthlyReportPdfDocument('L', 'mm', 'A4', true, 'UTF-8', false);
         $pdf->SetCreator('Zabbix Reports');
         $pdf->SetAuthor('Zabbix');
         $pdf->SetTitle($this->title);
-        $pdf->SetSubject('Zabbix Report');
-        
-        $pdf->SetDefaultMonospacedFont(PDF_FONT_MONOSPACED);
-        $pdf->SetMargins(15, 27, 15);
-        $pdf->SetHeaderMargin(5);
-        $pdf->SetFooterMargin(10);
-        $pdf->SetAutoPageBreak(TRUE, 25);
+        $pdf->SetSubject('Zabbix Monthly Operations Report');
+        $pdf->SetKeywords('Zabbix, report, operations, PDF');
+        $pdf->SetPrintHeader(false);
+        $pdf->SetPrintFooter(true);
+        $pdf->SetMargins(12, 12, 12);
+        $pdf->SetHeaderMargin(0);
+        $pdf->SetFooterMargin(11);
+        $pdf->SetAutoPageBreak(true, 16);
         $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
-        
+        $pdf->setFontSubsetting(true);
+
+        // 默认字体；HTML 内的 <font face> 会按字符类型切换。
+        $pdf->SetFont('helvetica', '', 9);
+
         $pdf->AddPage();
-        
-        $html = $this->generateHTML();
-        $pdf->writeHTML($html, true, false, true, false, '');
-        
+        $pdf->writeHTML($this->buildSummaryHtml(), true, false, true, false, '');
+
+        $pdf->AddPage();
+        $pdf->writeHTML($this->buildAlertsHtml(), true, false, true, false, '');
+
+        $pdf->AddPage();
+        $pdf->writeHTML($this->buildHostsHtml(), true, false, true, false, '');
+
         return $pdf->Output('', 'S');
     }
-    
-    private function generateFPDF() {
-        $pdf = new \FPDF();
-        $pdf->AddPage();
-        $pdf->SetFont('Arial', 'B', 16);
-        $pdf->Cell(0, 10, $this->title, 0, 1, 'C');
-        $pdf->Ln(10);
-        
-        $pdf->SetFont('Arial', '', 12);
-        
-        // 添加基本内容
-        if (isset($this->data['problemCount'])) {
-            $pdf->Cell(0, 8, LanguageManager::t('Problem Count') . ': ' . $this->data['problemCount'], 0, 1);
+
+    // ---------------------------------------------------------------------
+    // HTML builders
+    // ---------------------------------------------------------------------
+
+    private function buildSummaryHtml() {
+        $data = $this->normalizeData();
+        $totalHosts = 0;
+        foreach ($data['hosts_by_group'] as $hosts) {
+            $totalHosts += count($hosts);
         }
-        if (isset($this->data['resolvedCount'])) {
-            $pdf->Cell(0, 8, LanguageManager::t('Resolved Count') . ': ' . $this->data['resolvedCount'], 0, 1);
+        $groupCount = count($data['hosts_by_group']);
+        $alerts = $data['alert_info'];
+
+        $period = $data['period'] !== '' ? $data['period'] : date('Y-m');
+        $html = '<div style="font-size:20px;color:#1d2433;line-height:24px;">'
+            . $this->htmlText($this->title) . '</div>';
+        $html .= '<div style="font-size:9px;color:#667085;margin-top:5px;">'
+            . $this->htmlText(LanguageManager::t('Statistics Period') . ': ' . $period)
+            . '&nbsp;&nbsp;|&nbsp;&nbsp;'
+            . $this->htmlText(LanguageManager::t('Generated by Zabbix Reports Module'))
+            . '</div>';
+
+        // KPI 卡片
+        $cards = [
+            [
+                (string)$data['problem_count'],
+                LanguageManager::t('Problem Count'),
+                '#b42318',
+                '#fef3f2'
+            ],
+            [
+                (string)$data['resolved_count'],
+                LanguageManager::t('Resolved Count'),
+                '#0e7a5f',
+                '#ecfdf3'
+            ],
+            [
+                (string)$groupCount,
+                LanguageManager::t('Host Groups'),
+                '#175cd3',
+                '#eff8ff'
+            ],
+            [
+                (string)$totalHosts,
+                LanguageManager::t('Total Hosts'),
+                '#6941c6',
+                '#f4f3ff'
+            ],
+        ];
+
+        $html .= '<table border="0" cellpadding="0" cellspacing="5" style="margin-top:8px;"><tr>';
+        foreach ($cards as $card) {
+            $html .= '<td width="25%" style="background-color:' . $card[3] . ';padding:7px 8px;">'
+                . '<div style="font-size:20px;color:' . $card[2] . ';line-height:24px;">'
+                . $this->htmlText($card[0]) . '</div>'
+                . '<div style="font-size:9px;color:#475467;margin-top:2px;">'
+                . $this->htmlText($card[1]) . '</div>'
+                . '</td>';
         }
-        
-        $pdf->Ln(5);
-        
-        if (!empty($this->data['topHosts'])) {
-            $pdf->SetFont('Arial', 'B', 12);
-            $pdf->Cell(0, 8, LanguageManager::t('Top Problem Hosts') . ':', 0, 1);
-            $pdf->SetFont('Arial', '', 10);
-            
-            foreach ($this->data['topHosts'] as $host => $count) {
-                $pdf->Cell(0, 6, "  $host: $count " . LanguageManager::t('problems'), 0, 1);
+        $html .= '</tr></table>';
+
+        // 告警等级 + 主机组问题分布
+        $html .= '<table border="0" cellpadding="0" cellspacing="0" style="margin-top:8px;"><tr>';
+        $html .= '<td width="49%" valign="top">' . $this->buildSeverityTable($alerts) . '</td>';
+        $html .= '<td width="2%"></td>';
+        $html .= '<td width="49%" valign="top">' . $this->buildGroupProblemTable($data) . '</td>';
+        $html .= '</tr></table>';
+
+        // 问题最多的主机
+        $html .= '<div style="margin-top:8px;">' . $this->buildTopHostsTable($data['top_problem_hosts']) . '</div>';
+
+        // CPU / 内存双列
+        $html .= '<table border="0" cellpadding="0" cellspacing="0" style="margin-top:8px;"><tr>';
+        $html .= '<td width="49%" valign="top">'
+            . $this->buildResourceTable(
+                LanguageManager::t('CPU Information (TOP 5)'),
+                $data['top_cpu_hosts'],
+                $data['cpu_total'],
+                'cpu'
+            ) . '</td>';
+        $html .= '<td width="2%"></td>';
+        $html .= '<td width="49%" valign="top">'
+            . $this->buildResourceTable(
+                LanguageManager::t('Memory Information (TOP 5)'),
+                $data['top_mem_hosts'],
+                $data['mem_total'],
+                'mem'
+            ) . '</td>';
+        $html .= '</tr></table>';
+
+        return $html;
+    }
+
+    private function buildSeverityTable(array $alerts) {
+        $counts = array_fill(0, 6, 0);
+        foreach ($alerts as $alert) {
+            $severity = (int)($alert['severity'] ?? 0);
+            if (isset($counts[$severity])) {
+                $counts[$severity]++;
             }
         }
-        
-        return $pdf->Output('', 'S');
-    }
+        $total = array_sum($counts);
 
-    /**
-     * 将 Export 数据键名映射为 View 数据键名，以便复用 ReportViewHelper
-     */
-    private function normalizeData(): array {
-        $d = $this->data;
-        return [
-            'problem_count'      => $d['problemCount']  ?? $d['problem_count']     ?? 0,
-            'resolved_count'     => $d['resolvedCount'] ?? $d['resolved_count']    ?? 0,
-            'alert_info'         => $d['alertInfo']     ?? $d['alert_info']        ?? [],
-            'hosts_by_group'     => $d['hostsByGroup']  ?? $d['hosts_by_group']    ?? [],
-            'top_problem_hosts'  => $d['topHosts']      ?? $d['top_problem_hosts'] ?? [],
-            'top_cpu_hosts'      => $d['topCpuHosts']   ?? $d['top_cpu_hosts']     ?? [],
-            'top_mem_hosts'      => $d['topMemHosts']   ?? $d['top_mem_hosts']     ?? [],
-            'cpu_total'          => $d['cpuTotal']      ?? $d['cpu_total']         ?? [],
-            'mem_total'          => $d['memTotal']      ?? $d['mem_total']         ?? [],
-        ];
-    }
-    
-    /**
-     * 生成独立 HTML 文档 —— 复用 ReportViewHelper 的 CTag 组件
-     * 与页面视图共享相同的样式和 DOM 结构
-     */
-    private function generateHTML() {
-        $viewData = $this->normalizeData();
-
-        // ===== HTML 文档头部 =====
-        $html = '<!DOCTYPE html><html><head>';
-        $html .= '<meta charset="UTF-8">';
-        $html .= '<title>' . htmlspecialchars($this->title) . '</title>';
-
-        // 复用 ReportViewHelper 统一样式
-        $html .= ReportViewHelper::getStyleTag()->toString();
-
-        // 补充独立文档所需的 body 基础样式
-        $html .= '<style>'
-            . 'body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans SC",sans-serif;'
-            . 'background:var(--rpt-bg);color:var(--rpt-text);padding:30px;margin:0}'
-            . '.rpt-container{max-width:1100px}'
-            . '</style>';
-
-        $html .= '</head><body>';
-
-        // ===== 构建内容容器（CTag 方式，与视图页面一致）=====
-        $container = (new \CDiv())->addClass('rpt-container');
-
-        // 页面标题
-        $title = (new \CTag('h1', true))
-            ->addClass('rpt-title')
-            ->addItem((new \CSpan("\u{1F4CA}"))->addClass('rpt-title-icon'))
-            ->addItem($this->title);
-        $container->addItem(
-            (new \CDiv())->addClass('rpt-header')->addItem($title)
+        $html = $this->sectionHeader(
+            LanguageManager::t('Severity Distribution'),
+            (string)$total
         );
+        $html .= '<table border="1" cellpadding="3" cellspacing="0" style="border-color:#e4e7ec;font-size:9px;">';
+        $html .= '<thead><tr style="background-color:#f2f4f7;color:#344054;">'
+            . '<th width="48%" align="left">' . $this->htmlText(LanguageManager::t('Severity')) . '</th>'
+            . '<th width="22%" align="center">' . $this->htmlText(LanguageManager::t('Total')) . '</th>'
+            . '<th width="30%" align="center">' . $this->htmlText(LanguageManager::t('Share of all alerts')) . '</th>'
+            . '</tr></thead><tbody>';
 
-        // 统计摘要卡片
-        $container->addItem(ReportViewHelper::buildStatsGrid($viewData));
+        if ($total === 0) {
+            $html .= '<tr><td colspan="3" align="center" style="color:#667085;padding:8px;">'
+                . $this->htmlText(LanguageManager::t('No Alert Data')) . '</td></tr>';
+        } else {
+            for ($severity = 0; $severity <= 5; $severity++) {
+                $share = number_format($counts[$severity] * 100 / $total, 1) . '%';
+                $html .= '<tr>'
+                    . '<td><span style="color:' . $this->severityMap[$severity][1] . ';">'
+                    . $this->htmlText($this->severityMap[$severity][0]) . '</span></td>'
+                    . '<td align="center">' . $this->htmlText((string)$counts[$severity]) . '</td>'
+                    . '<td align="center">' . $this->htmlText($share) . '</td>'
+                    . '</tr>';
+            }
+        }
 
-        // Top CPU / Memory 双列
-        $container->addItem(ReportViewHelper::buildTopResourceSection($viewData));
-
-        // 告警级别雷达 + 主机组问题分布双列图表
-        $container->addItem(ReportViewHelper::buildChartsRow($viewData['alert_info'], $viewData['hosts_by_group']));
-
-        // 问题主机标签
-        $container->addItem(ReportViewHelper::buildTopProblemHosts($viewData['top_problem_hosts']));
-
-        // 告警信息
-        $container->addItem(ReportViewHelper::buildAlertSection($viewData['alert_info']));
-
-        // 主机群组信息
-        $container->addItem(ReportViewHelper::buildHostGroupSection($viewData['hosts_by_group']));
-
-        // 页脚
-        $footer = (new \CDiv())->addClass('rpt-footer');
-        $footer->addItem(
-            LanguageManager::t('Generated by Zabbix Reports Module') . ' - ' . date('Y-m-d H:i:s') . ' | '
-        );
-        $footer->addItem(
-            (new \CTag('a', true, 'https://github.com/X-Mars/zabbix_modules'))
-                ->setAttribute('href', 'https://github.com/X-Mars/zabbix_modules')
-                ->setAttribute('target', '_blank')
-                ->setAttribute('style', 'color:var(--rpt-primary);text-decoration:none;')
-        );
-        $container->addItem($footer);
-
-        $html .= $container->toString();
-
-        // JS 交互增强（搜索、排序、数字动画）
-        $html .= ReportViewHelper::getScriptTag();
-
-        $html .= '</body></html>';
-        
+        $html .= '</tbody></table>';
         return $html;
+    }
+
+    private function buildGroupProblemTable(array $data) {
+        $hostToGroup = [];
+        foreach ($data['hosts_by_group'] as $groupName => $hosts) {
+            foreach ($hosts as $host) {
+                if (!isset($hostToGroup[$host['name']])) {
+                    $hostToGroup[$host['name']] = $groupName;
+                }
+            }
+        }
+
+        $counts = [];
+        foreach ($data['alert_info'] as $alert) {
+            $hostName = (string)($alert['host'] ?? '');
+            $groupName = $hostToGroup[$hostName] ?? LanguageManager::t('Ungrouped');
+            $counts[$groupName] = ($counts[$groupName] ?? 0) + 1;
+        }
+        arsort($counts);
+
+        $total = array_sum($counts);
+        $limit = 10;
+        $shown = array_slice($counts, 0, $limit, true);
+        $otherCount = 0;
+        if (count($counts) > $limit) {
+            $otherCount = array_sum(array_slice($counts, $limit, null, true));
+        }
+
+        $html = $this->sectionHeader(
+            LanguageManager::t('Host Group Problem Distribution'),
+            (string)$total
+        );
+        $html .= '<table border="1" cellpadding="3" cellspacing="0" style="border-color:#e4e7ec;font-size:9px;">';
+        $html .= '<thead><tr style="background-color:#f2f4f7;color:#344054;">'
+            . '<th width="58%" align="left">' . $this->htmlText(LanguageManager::t('Host Group')) . '</th>'
+            . '<th width="20%" align="center">' . $this->htmlText(LanguageManager::t('Total')) . '</th>'
+            . '<th width="22%" align="center">' . $this->htmlText(LanguageManager::t('Share of all alerts')) . '</th>'
+            . '</tr></thead><tbody>';
+
+        if (empty($shown)) {
+            $html .= '<tr><td colspan="3" align="center" style="color:#667085;">'
+                . $this->htmlText(LanguageManager::t('No Alert Data')) . '</td></tr>';
+        } else {
+            foreach ($shown as $groupName => $count) {
+                $share = $total > 0 ? number_format($count * 100 / $total, 1) . '%' : '0.0%';
+                $html .= '<tr>'
+                    . '<td>' . $this->htmlText($groupName) . '</td>'
+                    . '<td align="center">' . $this->htmlText((string)$count) . '</td>'
+                    . '<td align="center">' . $this->htmlText($share) . '</td>'
+                    . '</tr>';
+            }
+            if ($otherCount > 0) {
+                $share = $total > 0 ? number_format($otherCount * 100 / $total, 1) . '%' : '0.0%';
+                $html .= '<tr>'
+                    . '<td style="color:#667085;">' . $this->htmlText(LanguageManager::t('Other Groups')) . '</td>'
+                    . '<td align="center">' . $this->htmlText((string)$otherCount) . '</td>'
+                    . '<td align="center">' . $this->htmlText($share) . '</td>'
+                    . '</tr>';
+            }
+        }
+
+        $html .= '</tbody></table>';
+        return $html;
+    }
+
+    private function buildTopHostsTable(array $topHosts) {
+        $html = $this->sectionHeader(LanguageManager::t('Top Problem Hosts'), (string)count($topHosts));
+        $html .= '<table border="1" cellpadding="3" cellspacing="0" style="border-color:#e4e7ec;font-size:9px;">';
+        $html .= '<thead><tr style="background-color:#f2f4f7;color:#344054;">'
+            . '<th width="7%" align="center">#</th>'
+            . '<th width="68%" align="left">' . $this->htmlText(LanguageManager::t('Host Name')) . '</th>'
+            . '<th width="25%" align="center">' . $this->htmlText(LanguageManager::t('Alert Count')) . '</th>'
+            . '</tr></thead><tbody>';
+
+        if (empty($topHosts)) {
+            $html .= '<tr><td colspan="3" align="center" style="color:#667085;">'
+                . $this->htmlText(LanguageManager::t('No data available')) . '</td></tr>';
+        } else {
+            $rank = 0;
+            foreach ($topHosts as $host => $count) {
+                if ($rank >= 10) {
+                    break;
+                }
+                $rank++;
+                $html .= '<tr>'
+                    . '<td align="center">' . $this->htmlText((string)$rank) . '</td>'
+                    . '<td>' . $this->htmlText($host) . '</td>'
+                    . '<td align="center">' . $this->htmlText((string)$count) . '</td>'
+                    . '</tr>';
+            }
+        }
+
+        $html .= '</tbody></table>';
+        return $html;
+    }
+
+    private function buildResourceTable($title, array $topHosts, array $totals, $type) {
+        $html = $this->sectionHeader($title, (string)min(count($topHosts), 5));
+        $usageLabel = $type === 'cpu' ? LanguageManager::t('CPU Usage') : LanguageManager::t('Memory Usage');
+        $totalLabel = $type === 'cpu' ? LanguageManager::t('CPU Total') : LanguageManager::t('Memory Total');
+
+        $html .= '<table border="1" cellpadding="3" cellspacing="0" style="border-color:#e4e7ec;font-size:9px;">';
+        $html .= '<thead><tr style="background-color:#f2f4f7;color:#344054;">'
+            . '<th width="8%" align="center">#</th>'
+            . '<th width="52%" align="left">' . $this->htmlText(LanguageManager::t('Host Name')) . '</th>'
+            . '<th width="22%" align="center">' . $this->htmlText($usageLabel) . '</th>'
+            . '<th width="18%" align="center">' . $this->htmlText($totalLabel) . '</th>'
+            . '</tr></thead><tbody>';
+
+        if (empty($topHosts)) {
+            $html .= '<tr><td colspan="4" align="center" style="color:#667085;">'
+                . $this->htmlText(LanguageManager::t('No data available')) . '</td></tr>';
+        } else {
+            $rank = 0;
+            foreach ($topHosts as $host => $usage) {
+                if ($rank >= 5) {
+                    break;
+                }
+                $rank++;
+                if ($type === 'cpu') {
+                    $totalVal = isset($totals[$host]) ? (string)$totals[$host] : 'N/A';
+                } else {
+                    $totalVal = isset($totals[$host])
+                        ? number_format($totals[$host] / (1024 * 1024 * 1024), 2) . ' GB'
+                        : 'N/A';
+                }
+                $usageVal = number_format((float)$usage, 2) . '%';
+                $html .= '<tr>'
+                    . '<td align="center">' . $this->htmlText((string)$rank) . '</td>'
+                    . '<td>' . $this->htmlText($host) . '</td>'
+                    . '<td align="center">' . $this->htmlText($usageVal) . '</td>'
+                    . '<td align="center">' . $this->htmlText($totalVal) . '</td>'
+                    . '</tr>';
+            }
+        }
+
+        $html .= '</tbody></table>';
+        return $html;
+    }
+
+    private function buildAlertsHtml() {
+        $data = $this->normalizeData();
+        $alerts = $data['alert_info'];
+        usort($alerts, function($a, $b) {
+            return strcmp((string)($b['time'] ?? ''), (string)($a['time'] ?? ''));
+        });
+
+        $total = count($alerts);
+        $limit = 500;
+        $shown = array_slice($alerts, 0, $limit);
+
+        $html = $this->sectionHeader(
+            LanguageManager::t('Alert Information'),
+            (string)$total
+        );
+
+        if ($total > $limit) {
+            $html .= '<div style="font-size:8px;color:#667085;margin-top:2px;">'
+                . $this->htmlText(sprintf(
+                    LanguageManager::t('Showing first %d alerts (total %d)'),
+                    $limit,
+                    $total
+                ))
+                . '</div>';
+        }
+
+        $html .= '<table border="1" cellpadding="3" cellspacing="0" style="border-color:#e4e7ec;font-size:8px;margin-top:3px;">';
+        $html .= '<thead><tr style="background-color:#f2f4f7;color:#344054;">'
+            . '<th width="5%" align="center">#</th>'
+            . '<th width="19%" align="left">' . $this->htmlText(LanguageManager::t('Host Name')) . '</th>'
+            . '<th width="9%" align="center">' . $this->htmlText(LanguageManager::t('Severity')) . '</th>'
+            . '<th width="36%" align="left">' . $this->htmlText(LanguageManager::t('Alert Name')) . '</th>'
+            . '<th width="16%" align="center">' . $this->htmlText(LanguageManager::t('Alert Time')) . '</th>'
+            . '<th width="15%" align="center">' . $this->htmlText(LanguageManager::t('Recovery Time')) . '</th>'
+            . '</tr></thead><tbody>';
+
+        if (empty($shown)) {
+            $html .= '<tr><td colspan="6" align="center" style="color:#667085;padding:12px;">'
+                . $this->htmlText(LanguageManager::t('No alerts in this period')) . '</td></tr>';
+        } else {
+            $rank = 0;
+            foreach ($shown as $alert) {
+                $rank++;
+                $severity = (int)($alert['severity'] ?? 0);
+                $severityInfo = $this->severityMap[$severity] ?? $this->severityMap[0];
+                $alertName = (string)($alert['alert'] ?? '');
+                if (!empty($alert['trigger_disabled'])) {
+                    $alertName .= ' (' . LanguageManager::t('Disabled or Deleted') . ')';
+                }
+                $recovery = !empty($alert['recovery_time']) ? (string)$alert['recovery_time'] : '-';
+
+                $html .= '<tr nobr="true">'
+                    . '<td align="center">' . $this->htmlText((string)$rank) . '</td>'
+                    . '<td>' . $this->htmlText((string)($alert['host'] ?? '')) . '</td>'
+                    . '<td align="center"><span style="color:' . $severityInfo[1] . ';">'
+                    . $this->htmlText($severityInfo[0]) . '</span></td>'
+                    . '<td>' . $this->htmlText($alertName) . '</td>'
+                    . '<td align="center">' . $this->htmlText((string)($alert['time'] ?? '')) . '</td>'
+                    . '<td align="center">' . $this->htmlText($recovery) . '</td>'
+                    . '</tr>';
+            }
+        }
+
+        $html .= '</tbody></table>';
+        return $html;
+    }
+
+    private function buildHostsHtml() {
+        $data = $this->normalizeData();
+        $hostsByGroup = $data['hosts_by_group'];
+        $total = 0;
+        foreach ($hostsByGroup as $hosts) {
+            $total += count($hosts);
+        }
+        $limit = 100;
+
+        $html = $this->sectionHeader(
+            LanguageManager::t('Host Group Information'),
+            (string)$total
+        );
+
+        if ($total > $limit) {
+            $html .= '<div style="font-size:8px;color:#667085;margin-top:2px;">'
+                . $this->htmlText(sprintf(
+                    LanguageManager::t('Showing first %d hosts (total %d)'),
+                    $limit,
+                    $total
+                ))
+                . '</div>';
+        }
+
+        $html .= '<table border="1" cellpadding="3" cellspacing="0" style="border-color:#e4e7ec;font-size:8px;margin-top:3px;">';
+        $html .= '<thead><tr style="background-color:#f2f4f7;color:#344054;">'
+            . '<th width="5%" align="center">#</th>'
+            . '<th width="19%" align="left">' . $this->htmlText(LanguageManager::t('Host Group')) . '</th>'
+            . '<th width="26%" align="left">' . $this->htmlText(LanguageManager::t('Host Name')) . '</th>'
+            . '<th width="12%" align="center">' . $this->htmlText(LanguageManager::t('CPU Usage')) . '</th>'
+            . '<th width="10%" align="center">' . $this->htmlText(LanguageManager::t('CPU Total')) . '</th>'
+            . '<th width="14%" align="center">' . $this->htmlText(LanguageManager::t('Memory Usage')) . '</th>'
+            . '<th width="14%" align="center">' . $this->htmlText(LanguageManager::t('Memory Total')) . '</th>'
+            . '</tr></thead><tbody>';
+
+        $rank = 0;
+        $hasRows = false;
+        foreach ($hostsByGroup as $groupName => $hosts) {
+            foreach ($hosts as $host) {
+                if ($rank >= $limit) {
+                    break 2;
+                }
+                $rank++;
+                $hasRows = true;
+                $html .= '<tr nobr="true">'
+                    . '<td align="center">' . $this->htmlText((string)$rank) . '</td>'
+                    . '<td>' . $this->htmlText((string)$groupName) . '</td>'
+                    . '<td>' . $this->htmlText((string)($host['name'] ?? '')) . '</td>'
+                    . '<td align="center">' . $this->htmlText((string)($host['cpu_usage'] ?? 'N/A')) . '</td>'
+                    . '<td align="center">' . $this->htmlText((string)($host['cpu_total'] ?? 'N/A')) . '</td>'
+                    . '<td align="center">' . $this->htmlText((string)($host['mem_usage'] ?? 'N/A')) . '</td>'
+                    . '<td align="center">' . $this->htmlText((string)($host['mem_total'] ?? 'N/A')) . '</td>'
+                    . '</tr>';
+            }
+        }
+
+        if (!$hasRows) {
+            $html .= '<tr><td colspan="7" align="center" style="color:#667085;padding:12px;">'
+                . $this->htmlText(LanguageManager::t('No host data available')) . '</td></tr>';
+        }
+
+        $html .= '</tbody></table>';
+        return $html;
+    }
+
+    private function sectionHeader($title, $badge = '') {
+        $html = '<div style="font-size:12px;color:#175cd3;border-bottom:1px solid #d0d5dd;'
+            . 'padding-bottom:2px;margin-bottom:3px;">'
+            . $this->htmlText($title);
+        if ($badge !== '') {
+            $html .= '&nbsp;<span style="color:#667085;font-size:8px;">['
+                . $this->htmlText($badge) . ']</span>';
+        }
+        $html .= '</div>';
+        return $html;
+    }
+
+    /**
+     * 将字符串拆成 ASCII / 非 ASCII 片段，分别使用 Helvetica 和中文 TTF。
+     *
+     * DroidSansFallback 只有 CJK 字形，英文/数字使用 Helvetica 才能正确显示；
+     * Noto/思源等完整字体体积过大，因此这里采用双字体方案。
+     */
+    private function htmlText($value) {
+        $value = (string)$value;
+        if ($value === '') {
+            return '';
+        }
+
+        $parts = preg_split('/([\x00-\x7F]+)/', $value, -1, PREG_SPLIT_DELIM_CAPTURE);
+        if ($parts === false) {
+            return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        }
+
+        $html = '';
+        foreach ($parts as $part) {
+            if ($part === '') {
+                continue;
+            }
+            $isAscii = preg_match('/^[\x00-\x7F]+$/', $part) === 1;
+            $escaped = htmlspecialchars($part, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            $escaped = str_replace(["\r\n", "\r", "\n"], '<br/>', $escaped);
+
+            if ($isAscii) {
+                $html .= '<font face="helvetica">' . $escaped . '</font>';
+            } else {
+                $html .= '<font face="droidsansfallback">' . $escaped . '</font>';
+            }
+        }
+        return $html;
+    }
+
+    /**
+     * 兼容 Export 数据键名和 View 数据键名。
+     */
+    private function normalizeData() {
+        $d = $this->data;
+
+        return [
+            'period'            => (string)($d['date'] ?? $d['report_date'] ?? ''),
+            'problem_count'     => (int)($d['problemCount'] ?? $d['problem_count'] ?? 0),
+            'resolved_count'    => (int)($d['resolvedCount'] ?? $d['resolved_count'] ?? 0),
+            'alert_info'        => is_array($d['alertInfo'] ?? $d['alert_info'] ?? null)
+                ? ($d['alertInfo'] ?? $d['alert_info'])
+                : [],
+            'hosts_by_group'    => is_array($d['hostsByGroup'] ?? $d['hosts_by_group'] ?? null)
+                ? ($d['hostsByGroup'] ?? $d['hosts_by_group'])
+                : [],
+            'top_problem_hosts' => is_array($d['topHosts'] ?? $d['top_problem_hosts'] ?? null)
+                ? ($d['topHosts'] ?? $d['top_problem_hosts'])
+                : [],
+            'top_cpu_hosts'     => is_array($d['topCpuHosts'] ?? $d['top_cpu_hosts'] ?? null)
+                ? ($d['topCpuHosts'] ?? $d['top_cpu_hosts'])
+                : [],
+            'top_mem_hosts'     => is_array($d['topMemHosts'] ?? $d['top_mem_hosts'] ?? null)
+                ? ($d['topMemHosts'] ?? $d['top_mem_hosts'])
+                : [],
+            'cpu_total'         => is_array($d['cpuTotal'] ?? $d['cpu_total'] ?? null)
+                ? ($d['cpuTotal'] ?? $d['cpu_total'])
+                : [],
+            'mem_total'         => is_array($d['memTotal'] ?? $d['mem_total'] ?? null)
+                ? ($d['memTotal'] ?? $d['mem_total'])
+                : [],
+        ];
     }
 }

@@ -8,6 +8,7 @@
 namespace Modules\ZabbixReports\Actions;
 
 use CController,
+    CControllerResponseData,
     API;
 
 require_once dirname(__DIR__) . '/lib/LanguageManager.php';
@@ -130,9 +131,9 @@ class MonthlyReportSend extends CController {
         $topMemHosts = array_slice($memUsage, 0, 10, true);
 
         $to = 'admin@example.com';
-        $subject = LanguageManager::t('Zabbix Monthly Report') . ' - ' . date('Y-m', $monthStart);
+        $subject = LanguageManager::t('Monthly Operations Report') . ' - ' . date('Y-m', $monthStart);
         $message = "
-        <h1>" . LanguageManager::t('Zabbix Monthly Report') . "</h1>
+        <h1>" . LanguageManager::t('Monthly Operations Report') . "</h1>
         <p>Problem Count: $problemCount</p>
         <p>Resolved Count: $resolvedCount</p>
         <p>Top Problem Hosts: " . implode(', ', array_keys($topHosts)) . "</p>
@@ -143,9 +144,16 @@ class MonthlyReportSend extends CController {
         $headers .= "Content-type:text/html;charset=UTF-8" . "\r\n";
         $headers .= 'From: zabbix@example.com' . "\r\n";
 
-        mail($to, $subject, $message, $headers);
+        // 容器里通常没有 sendmail，mail() 会返回 false；不要让接口误报“已发送”。
+        $mailSent = @mail($to, $subject, $message, $headers);
 
-        $data = ['message' => 'Report sent successfully'];
+        // layout.json 只渲染 $data['main_block']；直接给数组会得到空响应。
+        $data = [
+            'main_block' => json_encode([
+                'success' => (bool) $mailSent,
+                'message' => $mailSent ? 'Report sent successfully' : 'Mail transport is not configured'
+            ], JSON_UNESCAPED_UNICODE)
+        ];
         $response = new CControllerResponseData($data);
         $this->setResponse($response);
     }

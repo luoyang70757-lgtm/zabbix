@@ -11,10 +11,8 @@ use CController,
     CControllerResponseData,
     API;
 
-require_once dirname(__DIR__) . '/lib/ItemFinder.php';
 require_once dirname(__DIR__) . '/lib/LanguageManager.php';
 require_once dirname(__DIR__) . '/lib/ProblemFinder.php';
-use Modules\ZabbixReports\Lib\ItemFinder;
 use Modules\ZabbixReports\Lib\LanguageManager;
 use Modules\ZabbixReports\Lib\ProblemFinder;
 
@@ -101,103 +99,52 @@ class MonthlyReport extends CController {
         $topHosts = $alertResult['topHosts'];
 
         // 获取主机组映射（使用已过滤的主机）
+        // 一次查询带回组和成员关系，避免对每个组再执行一次 API::Host()->get()。
         $hostGroups = [];
         if (!empty($hosts)) {
             $hostids = array_column($hosts, 'hostid');
+            $filteredHostIdSet = array_flip($hostids);
             $hostGroupMap = API::HostGroup()->get([
                 'output' => ['groupid', 'name'],
-                'hostids' => $hostids
+                'hostids' => $hostids,
+                'selectHosts' => ['hostid']
             ]);
-            
-            // 建立主机到组的映射
+
             foreach ($hostGroupMap as $group) {
-                $groupHosts = API::Host()->get([
-                    'output' => ['hostid'],
-                    'groupids' => $group['groupid'],
-                    'filter' => ['status' => HOST_STATUS_MONITORED]
-                ]);
-                
-                foreach ($groupHosts as $gh) {
-                    if (!isset($hostGroups[$gh['hostid']])) {
-                        $hostGroups[$gh['hostid']] = [];
+                foreach (($group['hosts'] ?? []) as $gh) {
+                    if (!isset($filteredHostIdSet[$gh['hostid']])) {
+                        continue;
                     }
-                    $hostGroups[$gh['hostid']][] = $group;
+                    $hostGroups[$gh['hostid']][] = [
+                        'groupid' => $group['groupid'],
+                        'name' => $group['name']
+                    ];
                 }
             }
         }
 
-        $cpuUsage = [];
-        $memUsage = [];
-        foreach ($hosts as $host) {
-            // 使用ItemFinder获取CPU使用率
-            $cpuUtilResult = ItemFinder::findCpuUtilization($host['hostid'], $from, $till);
-            if ($cpuUtilResult && $cpuUtilResult['value'] !== null) {
-                $cpuUsage[$host['name']] = $cpuUtilResult['value'];
-            }
-
-            // 使用ItemFinder获取内存使用率
-            $memUtilResult = ItemFinder::findMemoryUtilization($host['hostid'], $from, $till);
-            if ($memUtilResult && $memUtilResult['value'] !== null) {
-                $memUsage[$host['name']] = $memUtilResult['value'];
-            }
-        }
-        arsort($cpuUsage);
-        arsort($memUsage);
-        $topCpuHosts = array_slice($cpuUsage, 0, 10, true);
-        $topMemHosts = array_slice($memUsage, 0, 10, true);
-
-        // 第二部分：按主机群组分组的主机信息
+        // 页面只展示按组汇总的主机数量，不展示 CPU/内存排行。
+        // 原本每个主机 4 次 ItemFinder 查询（CPU/内存使用率、CPU 数量、内存总量），
+        // 211 台主机就是 800+ 次串行 API 请求，是刷新耗时的主要来源；这里不再计算。
         $hostsByGroup = [];
-        $cpuTotal = [];
-        $memTotal = [];
-        
-        // 重新遍历主机，获取完整信息
         foreach ($hosts as $host) {
-            // 分组主机
             $groups = isset($hostGroups[$host['hostid']]) ? $hostGroups[$host['hostid']] : [];
             $hostGroupName = !empty($groups) ? $groups[0]['name'] : 'No Group';
             if (!isset($hostsByGroup[$hostGroupName])) {
                 $hostsByGroup[$hostGroupName] = [];
             }
-            
-            // 初始化主机信息
-            $hostInfo = [
+
+            $hostsByGroup[$hostGroupName][] = [
                 'name' => $host['name'],
                 'cpu_usage' => 'N/A',
                 'cpu_total' => 'N/A',
                 'mem_usage' => 'N/A',
                 'mem_total' => 'N/A'
             ];
-            
-            // 如果已经有CPU使用率数据，使用它
-            if (isset($cpuUsage[$host['name']])) {
-                $hostInfo['cpu_usage'] = number_format($cpuUsage[$host['name']], 2) . '%';
-            }
-            
-            // 如果已经有内存使用率数据，使用它
-            if (isset($memUsage[$host['name']])) {
-                $hostInfo['mem_usage'] = number_format($memUsage[$host['name']], 2) . '%';
-            }
-
-            // 使用ItemFinder获取CPU数量
-            $cpuCountResult = ItemFinder::findCpuCount($host['hostid'], $from, $till);
-            if ($cpuCountResult && $cpuCountResult['value'] !== null) {
-                $cpuTotal[$host['name']] = $cpuCountResult['value'];
-                $hostInfo['cpu_total'] = $cpuCountResult['value'];
-            }
-
-            // 使用ItemFinder获取内存总量
-            $memSizeResult = ItemFinder::findMemorySize($host['hostid'], $from, $till);
-            if ($memSizeResult && $memSizeResult['value'] !== null) {
-                $memTotal[$host['name']] = $memSizeResult['value'];
-                $hostInfo['mem_total'] = number_format($memSizeResult['value'] / (1024*1024*1024), 2);
-            }
-            
-            $hostsByGroup[$hostGroupName][] = $hostInfo;
         }
 
         $response = new CControllerResponseData([
-            'title' => LanguageManager::t('Monthly Report'),
+            'title' => LanguageManager::t('Monthly Operations Overview'),
             'report_period' => LanguageManager::formatPeriod('monthly', $monthStart),
             'report_period_raw' => date('Y-m', $monthStart),
             'problem_count' => $problemCount,
@@ -205,10 +152,10 @@ class MonthlyReport extends CController {
             'alert_info' => $alertInfo,
             'hosts_by_group' => $hostsByGroup,
             'top_problem_hosts' => $topHosts,
-            'top_cpu_hosts' => $topCpuHosts,
-            'top_mem_hosts' => $topMemHosts,
-            'cpu_total' => $cpuTotal,
-            'mem_total' => $memTotal,
+            'top_cpu_hosts' => [],
+            'top_mem_hosts' => [],
+            'cpu_total' => [],
+            'mem_total' => [],
             'language' => LanguageManager::getCurrentLanguage(),
             'is_chinese' => LanguageManager::isChinese(),
             'all_groups' => $allGroups,
@@ -219,7 +166,7 @@ class MonthlyReport extends CController {
         ]);
         
         // 显式设置响应标题（Zabbix 6.0 需要）
-        $response->setTitle(LanguageManager::t('Monthly Report'));
+        $response->setTitle(LanguageManager::t('Monthly Operations Overview'));
 
         $this->setResponse($response);
     }

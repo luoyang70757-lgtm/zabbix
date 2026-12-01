@@ -241,7 +241,7 @@ class MonthlyReportExport extends CController {
         ];
 
         // 生成PDF
-        $pdfTitle = LanguageManager::t('Zabbix Monthly Report') . ' - ' . date('Y-m', $monthStart);
+        $pdfTitle = LanguageManager::t('Monthly Operations Report') . ' - ' . date('Y-m', $monthStart);
         if ($groupName !== '') {
             $pdfTitle .= ' [' . $groupName . ']';
         }
@@ -249,17 +249,15 @@ class MonthlyReportExport extends CController {
         $pdfGenerator->setData($reportData);
         $pdfContent = $pdfGenerator->generate();
 
-        // 检查是否是HTML格式（当没有PDF库时的fallback）
-        if (strpos($pdfContent, '<!DOCTYPE html>') === 0) {
-            // 返回HTML文件，用户可以打印为PDF
-            header('Content-Type: text/html; charset=UTF-8');
-            header('Content-Disposition: attachment; filename="monthly_report_' . date('Y-m', $monthStart) . '.html"');
-        } else {
-            // 返回实际的PDF文件
-            header('Content-Type: application/pdf');
-            header('Content-Disposition: attachment; filename="monthly_report_' . date('Y-m', $monthStart) . '.pdf"');
+        if (substr($pdfContent, 0, 4) !== '%PDF') {
+            throw new \RuntimeException('PDF generation failed: invalid PDF content.');
         }
-        
+
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: attachment; filename="operations_report_' . date('Y-m', $monthStart) . '.pdf"');
+        header('Content-Length: ' . strlen($pdfContent));
+        header('X-Content-Type-Options: nosniff');
+
         echo $pdfContent;
         exit;
     }

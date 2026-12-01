@@ -2,7 +2,7 @@
 /**
  * 报表系统 — 模块入口文件
  *
- * 注册模块的菜单路由和自动加载逻辑
+ * 注册模块菜单：Reports → 月度运行态势
  *
  * @package Modules\ZabbixReports
  */
@@ -13,7 +13,6 @@ namespace Modules\ZabbixReports;
 require_once __DIR__ . '/lib/ZabbixVersion.php';
 use Modules\ZabbixReports\Lib\ZabbixVersion;
 use Modules\ZabbixReports\Lib\LanguageManager;
-use CMenu;
 use CMenuItem;
 
 // 根据实际存在的类来选择基类
@@ -47,14 +46,8 @@ class Module extends ModuleBase {
                         ->findOrAdd(_('Reports'))
                         ->getSubmenu()
                         ->insertAfter(_('Availability report'),
-                            (new CMenuItem($lm->t('Zabbix Reports')))->setSubMenu(
-                                new CMenu([
-                                    (new CMenuItem($lm->t('Daily Report')))->setAction('reports.daily'),
-                                    (new CMenuItem($lm->t('Weekly Report')))->setAction('reports.weekly'),
-                                    (new CMenuItem($lm->t('Monthly Report')))->setAction('reports.monthly'),
-                                    (new CMenuItem($lm->t('Custom Report')))->setAction('reports.custom')
-                                ])
-                            )
+                            (new CMenuItem($lm->t('Monthly Operations Overview')))
+                                ->setAction('reports.monthly')
                         );
                 }
             }

@@ -20,12 +20,6 @@ class LanguageManager {
     private static $translations = [
         'zh_CN' => [
             'Zabbix Reports' => 'Zabbix 报表',
-            'Daily Report' => '日报',
-            'Weekly Report' => '周报',
-            'Monthly Report' => '月报',
-            'Zabbix Daily Report' => 'Zabbix 日报',
-            'Zabbix Weekly Report' => 'Zabbix 周报',
-            'Zabbix Monthly Report' => 'Zabbix 月报',
             'Export PDF' => '导出PDF',
             'Send Email' => '发送邮件（开发中）',
             'Preview Data' => '预览数据',
@@ -39,7 +33,7 @@ class LanguageManager {
             'Alert Name' => '告警名称',
             'Alert Time' => '告警时间',
             'Recovery Time' => '恢复时间',
-            'Host Group' => '主机群组',
+            'Host Group' => '主机组',
             'CPU Usage' => 'CPU使用率',
             'CPU Total' => 'CPU总数',
             'Memory Usage' => '内存使用率',
@@ -59,23 +53,56 @@ class LanguageManager {
             'Part 1: Alert Information' => '一、告警信息',
             'Part 2: Host Group Information' => '二、主机群组信息',
             'Showing first 50 alerts, total %d alerts' => '（显示前50条告警信息，总计 %d 条）',
+            'Showing first %d alerts (total %d)' => '（显示前 %d 条告警，共 %d 条）',
+            'Showing first %d hosts (total %d)' => '（显示前 %d 台主机，共 %d 台）',
             'No alerts in this period' => '本周期内无告警信息',
             'Today' => '今日',
             'This Week' => '本周',
             'This Month' => '本月',
             'In Development' => '开发中',
             'problems' => '个问题',
-            // Custom Report translations
-            'Custom Report' => '自定义报表',
-            'Zabbix Custom Report' => 'Zabbix 自定义报表',
-            'Start Date' => '开始日期',
-            'End Date' => '结束日期',
-            'Generate Report' => '生成报表',
-            'Report Period' => '报表周期',
-            'Please select start and end dates to generate a custom report. Maximum date range is 90 days.' => '请选择开始和结束日期来生成自定义报表。最大日期范围为90天。',
-            'Invalid date format' => '无效的日期格式',
-            'Start date must be before end date' => '开始日期必须早于结束日期',
-            'The selected date range cannot exceed 90 days.' => '选择的日期范围不能超过90天。',
+            // Operations dashboard translations
+            'Monthly Operations Overview' => '月度运行态势',
+            'Monthly Operations Report' => '月度运行态势报告',
+            'Data Period' => '数据周期',
+            'All Host Groups' => '全部主机组',
+            'Active Problems' => '未恢复告警',
+            'Recovery Rate' => '恢复率',
+            'Monitored Hosts' => '监控主机',
+            'Alert Events' => '告警事件',
+            'Severity Distribution' => '告警等级分布',
+            'Latest Problems' => '最新告警',
+            'New Alerts This Month' => '本月新增告警',
+            'System Healthy' => '运行平稳',
+            'System Warning' => '存在未恢复告警',
+            'Switch' => '切换',
+            'Fullscreen' => '全屏',
+            'Exit Fullscreen' => '退出全屏',
+            'Refresh' => '刷新',
+            'Export Report' => '导出报告',
+            'Return to Dashboard' => '返回控制台',
+            'No alerts this period' => '本周期内没有告警',
+            'No new alerts this month' => '本月无新增告警',
+            'No host data' => '暂无主机数据',
+            'Ungrouped' => '未分组',
+            'Data source' => '数据来源',
+            'Generated at' => '生成时间',
+            'Total Alerts' => '告警总数',
+            'Resolved' => '已恢复',
+            'Unresolved' => '未恢复',
+            'Critical Alerts' => '高危告警',
+            'Share of all alerts' => '占全部告警',
+            'High severity share' => '高危占比',
+            'Latest 10 alerts' => '最近 10 条',
+            'This period total' => '本周期累计',
+            'Needs attention' => '需重点关注',
+            'Covering %d host groups' => '覆盖 %d 个主机组',
+            'Total %d hosts' => '共 %d 台主机',
+            'Status' => '状态',
+            'Trigger disabled' => '触发器失效',
+            'Total' => '总数',
+            'events' => '起',
+            'hosts' => '台',
             'Export HTML' => '导出HTML',
             'Summary' => '概要',
             'Problem Events' => '问题事件',
@@ -94,7 +121,7 @@ class LanguageManager {
             'CPU Information (TOP 10)' => 'CPU 信息(TOP 10)',
             'Memory Information (TOP 10)' => '内存信息(TOP 10)',
             'No Group' => '未分组',
-            'Host Groups' => '主机群组数',
+            'Host Groups' => '主机组',
             'Search...' => '搜索...',
             'Severity' => '严重等级',
             'Not classified' => '未分类',
@@ -121,12 +148,6 @@ class LanguageManager {
         ],
         'en_US' => [
             'Zabbix Reports' => 'Zabbix Reports',
-            'Daily Report' => 'Daily Report',
-            'Weekly Report' => 'Weekly Report', 
-            'Monthly Report' => 'Monthly Report',
-            'Zabbix Daily Report' => 'Zabbix Daily Report',
-            'Zabbix Weekly Report' => 'Zabbix Weekly Report',
-            'Zabbix Monthly Report' => 'Zabbix Monthly Report',
             'Export PDF' => 'Export PDF',
             'Send Email' => 'Send Email (In Development)',
             'Preview Data' => 'Preview Data',
@@ -160,23 +181,56 @@ class LanguageManager {
             'Part 1: Alert Information' => 'Part 1: Alert Information',
             'Part 2: Host Group Information' => 'Part 2: Host Group Information',
             'Showing first 50 alerts, total %d alerts' => '(Showing first 50 alerts, total %d alerts)',
+            'Showing first %d alerts (total %d)' => '(Showing first %d alerts, total %d)',
+            'Showing first %d hosts (total %d)' => '(Showing first %d hosts, total %d)',
             'No alerts in this period' => 'No alerts in this period',
             'Today' => 'Today',
             'This Week' => 'This Week',
             'This Month' => 'This Month',
             'In Development' => 'In Development',
             'problems' => 'problems',
-            // Custom Report translations
-            'Custom Report' => 'Custom Report',
-            'Zabbix Custom Report' => 'Zabbix Custom Report',
-            'Start Date' => 'Start Date',
-            'End Date' => 'End Date',
-            'Generate Report' => 'Generate Report',
-            'Report Period' => 'Report Period',
-            'Please select start and end dates to generate a custom report. Maximum date range is 90 days.' => 'Please select start and end dates to generate a custom report. Maximum date range is 90 days.',
-            'Invalid date format' => 'Invalid date format',
-            'Start date must be before end date' => 'Start date must be before end date',
-            'The selected date range cannot exceed 90 days.' => 'The selected date range cannot exceed 90 days.',
+            // Operations dashboard translations
+            'Monthly Operations Overview' => 'Monthly Operations Overview',
+            'Monthly Operations Report' => 'Monthly Operations Report',
+            'Data Period' => 'Data Period',
+            'All Host Groups' => 'All Host Groups',
+            'Active Problems' => 'Active Problems',
+            'Recovery Rate' => 'Recovery Rate',
+            'Monitored Hosts' => 'Monitored Hosts',
+            'Alert Events' => 'Alert Events',
+            'Severity Distribution' => 'Severity Distribution',
+            'Latest Problems' => 'Latest Problems',
+            'New Alerts This Month' => 'New Alerts This Month',
+            'System Healthy' => 'System Healthy',
+            'System Warning' => 'System Warning',
+            'Switch' => 'Switch',
+            'Fullscreen' => 'Fullscreen',
+            'Exit Fullscreen' => 'Exit Fullscreen',
+            'Refresh' => 'Refresh',
+            'Export Report' => 'Export Report',
+            'Return to Dashboard' => 'Return to Dashboard',
+            'No alerts this period' => 'No alerts this period',
+            'No new alerts this month' => 'No new alerts this month',
+            'No host data' => 'No host data',
+            'Ungrouped' => 'Ungrouped',
+            'Data source' => 'Data source',
+            'Generated at' => 'Generated at',
+            'Total Alerts' => 'Total Alerts',
+            'Resolved' => 'Resolved',
+            'Unresolved' => 'Unresolved',
+            'Critical Alerts' => 'High-severity Alerts',
+            'Share of all alerts' => 'Share of all alerts',
+            'High severity share' => 'High severity share',
+            'Latest 10 alerts' => 'Latest 10 alerts',
+            'This period total' => 'This period total',
+            'Needs attention' => 'Needs attention',
+            'Covering %d host groups' => 'Covering %d host groups',
+            'Total %d hosts' => 'Total %d hosts',
+            'Status' => 'Status',
+            'Trigger disabled' => 'Trigger disabled',
+            'Total' => 'Total',
+            'events' => 'events',
+            'hosts' => 'hosts',
             'Export HTML' => 'Export HTML',
             'Summary' => 'Summary',
             'Problem Events' => 'Problem Events',
@@ -209,7 +263,7 @@ class LanguageManager {
             'Unknown Host' => 'Unknown Host',
             'Disabled or Deleted' => 'Disabled or Deleted',
             'Severity Radar' => 'Severity Radar',
-            'Host Group Problem Distribution' => 'Host Group Problem Distribution',
+            'Host Group Problem Distribution' => 'Alerts by Host Group',
             'Other Groups' => 'Other Groups',
             'No Alert Data' => 'No Alert Data',
             'All Groups' => 'All Groups',
@@ -664,16 +718,6 @@ class LanguageManager {
         
         if (self::isChinese()) {
             switch ($type) {
-                case 'day':
-                case 'daily':
-                    return date('Y年m月d日', $timestamp);
-                case 'week':
-                case 'weekly':
-                    $year = date('Y', $timestamp);
-                    $week = date('W', $timestamp);
-                    $wkStart = date('Y-m-d', strtotime('last monday', strtotime('tomorrow', $timestamp)));
-                    $wkEnd = date('Y-m-d', strtotime('next sunday', strtotime('last monday', strtotime('tomorrow', $timestamp))));
-                    return $year . '年第' . $week . '周（' . $wkStart . ' ~ ' . $wkEnd . '）';
                 case 'month':
                 case 'monthly':
                     return date('Y年m月', $timestamp);
@@ -682,14 +726,6 @@ class LanguageManager {
             }
         } else {
             switch ($type) {
-                case 'day':
-                case 'daily':
-                    return date('Y-m-d', $timestamp);
-                case 'week':
-                case 'weekly':
-                    $wkStart = date('Y-m-d', strtotime('last monday', strtotime('tomorrow', $timestamp)));
-                    $wkEnd = date('Y-m-d', strtotime('next sunday', strtotime('last monday', strtotime('tomorrow', $timestamp))));
-                    return date('Y', $timestamp) . ' Week ' . date('W', $timestamp) . ' (' . $wkStart . ' ~ ' . $wkEnd . ')';
                 case 'month':
                 case 'monthly':
                     return date('Y-m', $timestamp);
